@@ -27,7 +27,7 @@ body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","SF Pro Text","Segoe UI",Roboto,sans-serif;
   background:linear-gradient(155deg,#eef4fc 0%,#e8effb 45%,#f3eef9 100%);
   color:#1c2333; font-size:14px; line-height:1.6; min-height:100vh;
-  padding-top:76px; /* 顶部导航 fixed 占位 */
+  padding-top:var(--navH,76px); /* 顶部导航 fixed 动态占位，折行也绝不遮挡内容 */
 }
 /* 全局 80% 舒适视觉比例（截图导出与全屏录屏舞台模式下自动归一为 100% 原始像素，保证 3x 导出与 1080p 录制零偏移） */
 body:not(.rec-stage):not(.capturing-png){
@@ -522,7 +522,10 @@ body.theme-light .sc-site-go{color:#92400e;}
 .link-btn:hover{color:#f43f5e;}
 
 /* ============ 右侧舞台（粘性固定 + 手动细节放大检视 & 抓手自由拖动） ============ */
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:560px;position:sticky;top:86px;align-self:flex-start;}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:560px;position:sticky;top:calc(var(--navH,76px) + 12px);align-self:flex-start;}
+@media (max-width:1620px){
+  #pill1,#pill2,#pill3{display:none !important;}
+}
 .stage-zoom-bar{
   display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
   padding:8px 12px;border-radius:16px;
@@ -6884,21 +6887,26 @@ function stopRecVideoAutoplay(){
   recStopDrawLoop();
 }
 /* ===== 扫描聊天记录中最长的视频及其时长（用于录制默认从头录到尾） ===== */
+function isRealVideoSrc(src){
+  if(!src || typeof src !== "string") return false;
+  return /^data:video\/|^blob:|\.(mp4|webm|mov|m4v|ogg)(\?|#|$)/i.test(src);
+}
 function getLongestChatVideoInfo(){
-  var maxDur = 0, bestMi = -1;
+  var maxDur = 0, bestMi = -1, probingAny = false;
   var list = (typeof st !== "undefined" && st && st.messages) ? st.messages : [];
   for(var i = 0; i < list.length; i++){
     var m = list[i];
-    if(m && m.type === "video" && m.img){
+    if(m && m.type === "video" && isRealVideoSrc(m.img)){
       var d = Number(m.dur) || 0;
       if(d > maxDur){
         maxDur = d;
         bestMi = i;
-      } else if(bestMi < 0){
+      } else if(bestMi < 0 && !m._probeFailed){
         bestMi = i;
       }
       /* 若该影片尚未解析出时长，后台自动补测并刷新下拉文案 */
-      if(!d && !m._probingDur && typeof grabVideoMeta === "function"){
+      if(!d && !m._probingDur && !m._probeFailed && typeof grabVideoMeta === "function"){
+        probingAny = true;
         (function(msg){
           msg._probingDur = true;
           grabVideoMeta(msg.img, function(poster, dur){
@@ -6906,14 +6914,18 @@ function getLongestChatVideoInfo(){
             if(poster && !msg.poster) msg.poster = poster;
             if(dur && dur > 0){
               msg.dur = dur;
-              syncAutoRecDurOption();
+            } else {
+              msg._probeFailed = true;
             }
+            syncAutoRecDurOption();
           });
         })(m);
+      } else if(m._probingDur){
+        probingAny = true;
       }
     }
   }
-  return { mi: bestMi, dur: maxDur };
+  return { mi: bestMi, dur: maxDur, probing: probingAny };
 }
 function syncAutoRecDurOption(){
   var opt = $("optRecDurAuto");
@@ -6922,7 +6934,7 @@ function syncAutoRecDurOption(){
   if(info.mi >= 0 && info.dur > 0){
     var secTxt = info.dur >= 10 ? Math.ceil(info.dur) : Number(info.dur.toFixed(1));
     opt.textContent = "自动 · 最长视频 " + secTxt + " 秒（从头到尾）";
-  } else if(info.mi >= 0){
+  } else if(info.probing){
     opt.textContent = "自动 · 跟随聊天内视频时长（解析中…）";
   } else {
     opt.textContent = "自动 · 跟随最长视频（无视频默认 10 秒）";
@@ -7443,6 +7455,21 @@ function applyUiBgTheme(mode, quiet){
     }
   });
   syncTransform();
+})();
+
+/* ================= 顶栏真实高度动态追踪（任何分辨率下绝不遮挡右侧细节放大控制栏） ================= */
+(function initTopnavHeightSync(){
+  var navEl = document.querySelector("header.topnav");
+  if(!navEl) return;
+  function syncNavH(){
+    var h = navEl.offsetHeight || 76;
+    document.documentElement.style.setProperty("--navH", h + "px");
+  }
+  syncNavH();
+  window.addEventListener("resize", syncNavH);
+  setTimeout(syncNavH, 150);
+  setTimeout(syncNavH, 800);
+  if(window.ResizeObserver){ new ResizeObserver(syncNavH).observe(navEl); }
 })();
 
 /* ================= 初始化 ================= */
