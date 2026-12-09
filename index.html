@@ -946,7 +946,7 @@ body.rec-stage .qnav{display:none !important;}
 }
 /* 对方：尾巴在左侧中点指向头像；我方：镜像到右侧中点。
    尖在竖直中点、气泡侧边是直线，三角整块留在气泡外即可，不往内压（内压会在
-   Laya 渐变气泡上露出单色小块）。7px 45° 收尖，高 14px。 */
+   渐变气泡上露出单色小块）。7px 45° 收尖，高 14px。 */
 .bubble-row.them .bubble::before{left:-7px;border-width:7px 7px 7px 0;border-color:transparent;}
 .bubble-row.me .bubble::before{right:-7px;border-width:7px 0 7px 7px;border-color:transparent;}
 /* 图片/视频气泡的底色是图片本身，纯色尾巴会变成一块色块，不加 */
@@ -974,7 +974,7 @@ body.rec-stage .qnav{display:none !important;}
 .th-wx .msg-label{color:#8a8a8a;}
 
 /* ============ 图标 & 真实感细节 ============ */
-.laya-svg{width:100%;height:100%;display:block;}
+.brand-svg{width:100%;height:100%;display:block;}
 .ic{display:inline-block;vertical-align:middle;flex:0 0 auto;}
 .nav-ico .ic{width:21px;height:21px;}
 .nav-back .ic{width:24px;height:24px;}
@@ -1204,7 +1204,7 @@ body.rec-stage .qnav{display:none !important;}
           <button class="vp-play" id="vpPlay">▶</button>
           <div class="vp-track" id="vpTrack"><div class="vp-fill" id="vpFill"></div></div>
           <span class="vp-time" id="vpTime">0:00 / 0:00</span>
-          <a class="vp-dl" id="vpDl" download="susu-chat.mp4">下载</a>
+          <a class="vp-dl" id="vpDl" download="chat-video.mp4">下载</a>
           <button type="button" class="vp-qr" id="vpQr" title="极速上传到 shanchuan.win 弹出大图二维码，手机扫码直接保存影片">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>
             扫码下载
@@ -5932,8 +5932,7 @@ $("btnPNG").addEventListener("click", function(){
     var scr = document.querySelector("#phone .screen");
     var a=document.createElement("a");
     a.href = canvas.toDataURL("image/png");
-    var prefix = (st.theme || "susu") + "-chat-";
-    a.download = prefix + Date.now() + ".png";
+    a.download = "chat-record-" + Date.now() + ".png";
     a.click();
     btn.disabled=false; btn.textContent="↓ 保存为 PNG 图片";
     var nMsg = scr ? scr.querySelectorAll(".bubble-row").length : 0;
@@ -5948,8 +5947,7 @@ $("btnPNG").addEventListener("click", function(){
 
 $("btnPNGQr").addEventListener("click", function(){
   if(!window.ShanchuanQR){ toast("二维码模块未加载"); return; }
-  var prefix = (st.theme || "susu") + "-chat-";
-  var fname = prefix + Date.now() + ".png";
+  var fname = "chat-record-" + Date.now() + ".png";
   ShanchuanQR.shareMedia({
     title: "聊天高清截图 · 手机扫码保存",
     filename: fname,
@@ -5993,7 +5991,7 @@ $("btnTextQr").addEventListener("click", function(){
   if(!fullTxt){ toast("当前还没有可导出的对话文字"); return; }
   ShanchuanQR.shareText({
     title: "完整对话文字 · 手机扫码复制",
-    filename: (st.theme || "susu") + "-对话记录.txt",
+    filename: "对话记录-" + Date.now() + ".txt",
     text: fullTxt
   });
 });
@@ -6352,7 +6350,7 @@ $("vpQr").addEventListener("click", function(){
   var ext = lastRecordedVideo.isMp4 ? "mp4" : "webm";
   ShanchuanQR.shareMedia({
     title: "录制影片 · 手机扫码直接保存",
-    filename: (st.theme || "susu") + "-chat-" + lastRecordedVideo.id + "." + ext,
+    filename: "chat-video-" + lastRecordedVideo.id + "." + ext,
     mimeType: lastRecordedVideo.blob.type || (lastRecordedVideo.isMp4 ? "video/mp4" : "video/webm"),
     type: "video",
     estimatedSize: lastRecordedVideo.blob.size,
@@ -6380,7 +6378,7 @@ function finishRecording(){
   var url = URL.createObjectURL(blob);
   var v = $("recVideo");
   v.src = url;
-  $("vpDl").setAttribute("download", (st.theme || "susu") + "-chat." + (isMp4 ? "mp4" : "webm"));
+  $("vpDl").setAttribute("download", "chat-video." + (isMp4 ? "mp4" : "webm"));
   $("vpDl").href = url;
   openModal("videoModal");
   if(!isMp4) toast("当前浏览器不支持直接导出 MP4，已保存为 WebM（VLC 可播放）");

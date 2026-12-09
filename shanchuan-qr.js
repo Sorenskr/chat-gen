@@ -1214,7 +1214,7 @@ var qrcodegen_default = qrcodegen;
     var mediaType = opts.type === "video" ? "video" : "image";
     var mimeType = opts.mimeType || (mediaType === "video" ? "video/mp4" : "image/png");
     var ext = safeExt(opts.filename, mimeType);
-    var filename = opts.filename || ((mediaType === "video" ? "susu-chat-video." : "susu-chat-image.") + ext);
+    var filename = opts.filename || ((mediaType === "video" ? "chat-video." : "chat-image.") + ext);
     var estSize = Math.max(1024, Math.min(99 * 1024 * 1024, Math.round(opts.estimatedSize || (mediaType === "video" ? 3 * 1024 * 1024 : 480 * 1024))));
 
     openQrModalUI(

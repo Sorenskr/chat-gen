@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>管理后台 · 聊天记录生成器</title>
 <link rel="icon" type="image/png" href="logo-susu.png">
-<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<!-- 已切换为纯本地配置模式 -->
 <style>
 :root{
   --blue:#0066ff; --blue2:#00aaff; --deep:#0b1e4b;
@@ -363,9 +363,9 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.7;}
       <div class="grid2">
         <div class="field"><label>聊天软件页面</label>
           <select class="inp" id="p_theme">
-            <option value="laya">Laya</option><option value="wa">WhatsApp</option>
+            <option value="susu">默认主题</option><option value="wa">WhatsApp</option>
             <option value="line">LINE</option><option value="tg">Telegram</option>
-            <option value="wx">微信 WeChat</option><option value="wk">Laya 白底（原 wakoo）</option>
+            <option value="wx">微信 WeChat</option>
           </select>
         </div>
         <div class="field"><label>手机型号</label>
@@ -415,7 +415,7 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.7;}
       <div class="field"><label>个性标签（4 个，空格分隔）</label><input class="inp" id="p_tags" placeholder="中二少女 人皮话多 古灵精怪 可御可甜"></div>
       <div class="grid2">
         <div class="field"><label>语音房横幅文字</label><input class="inp" id="p_bannerText"></div>
-        <div class="field"><label>品牌气态标题（Laya 顶栏）</label><input class="inp" id="p_brandTitle"></div>
+        <div class="field"><label>品牌标识文字（顶栏）</label><input class="inp" id="p_brandTitle"></div>
       </div>
       <div class="grid2">
         <div class="field"><label>品牌气泡文字颜色</label><input class="inp" id="p_brandColor" type="color" style="height:42px;padding:4px;"></div>
@@ -624,14 +624,6 @@ textarea.inp{resize:vertical;min-height:86px;line-height:1.7;}
 <script>
 /* ================= 云端客户端 ================= */
 var CLOUD = null;
-try{
-  if (typeof WorkBuddyCloud === "undefined" || !WorkBuddyCloud.createWorkBuddyCloud) throw new Error("SDK 未加载");
-  CLOUD = WorkBuddyCloud.createWorkBuddyCloud({
-    endpoint: "https://laya-chatgen.app.workbuddy.host",
-    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
-    publishableKey: "wbpk_SMLEY6wdo5TNG6Jhdcskvy_FwkF9URMwdyN8GwQzf5riyf9QK0vTKoR"
-  });
-}catch(e){}
 
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
@@ -654,11 +646,11 @@ function fmtTimeStr(d){
 }
 var TPL_SWEET = [
   { type:"time", text: fmtTimeStr(new Date(Date.now()-40*60000)) },
-  { type:"them", text:"咦～看到你也在 Laya，感覺我們真的很有緣" },
-  { type:"me",   text:"真的嗎？你也喜歡看海？" },
-  { type:"them", text:"超愛的！上週才去了海邊，拍了好多照片" },
+  { type:"them", text:"刚刷到你的主页，感觉我们爱好还挺像的" },
+  { type:"me",   text:"真的吗？你也喜欢看海？" },
+  { type:"them", text:"超爱的！上周才去了海边，拍了好多照片" },
   { type:"me",   text:"那下次一起去看海吧🌊" },
-  { type:"them", text:"好啊！Laya 上聊了這麼久，終於要見面了" },
+  { type:"them", text:"好呀！聊了这么久，终于要见面了" },
   { type:"me",   text:"心動連線成功，約起來！" }
 ];
 function defaultMessages(){
@@ -668,7 +660,7 @@ function defaultMessages(){
 }
 function defaultState(){
   return {
-    theme:"laya", device:"ip15pro", sex:"f",
+    theme:"susu", device:"ip15pro", sex:"f",
     avatar:null, myAvatar:null,
     name:"雨爱", note:"", nameEmoji:"🍓",
     showOnline:true, showIP:false,
@@ -691,13 +683,13 @@ function defaultState(){
 function defaultSite(){
   return {
     logo:null, logoStyle:"blue",
-    siteTitle:"Laya 聊天记录生成器",
-    siteSub:"一键生成超真实的聊天截图，随心点想聊",
-    pill1:"自行运用·单一·对话",
+    siteTitle:"聊天记录生成器",
+    siteSub:"一键生成超真实的聊天截图，所见即所得",
+    pill1:"单聊 · 群聊 · 动态卡",
     pill2:"一键出高清截图",
-    pill3:"100% 还原 iOS 风格",
-    footerSlogan:"Laya，让每一次相遇都成为可能",
-    wmTitle:"Laya 聊天记录生成器",
+    pill3:"100% 还原真机风格",
+    footerSlogan:"聊天记录生成器 · 一键生成超真实的聊天截图",
+    wmTitle:"聊天记录生成器",
     wmTime:"更新时间：2026-10-23 04:10",
     wmNew:"「个性签名」和「个性标签」终于不再翻来覆去那几句了，词库直接拉到千级：\n个性签名——手写句库 368 条（女生 132 / 男生 127 / 通用 109），再叠上 57 组句式模板 × 词库，组合空间过万，点一百次基本遇不到重复；\n个性标签——女生池 1539 个、男生池 1573 个，由手写标签 + 爱好派生（113 种爱好 × 8 种后缀，如「咖啡控 / 露营达人 / 爱冲浪」）+ 人设派生（甜系女孩 / 阳光系男友…）组合而成；\n骰子点下去照样记住上一轮结果，连续两次绝不会给出同一个签名或同一组标签。",
         wmOpt:"签名分四路抽取：通用鸡汤、性别专属句库、通用句式模板、性别专属句式模板，读起来都是通顺的真人语感，不是硬凑的词；\n女生模板会带颜文字（๑>ᗜO๑、(｡･ω･｡) 这类），男生模板偏球场 / 公路 / 机车 / 兄弟那挂；\n标签池按性别分别缓存，第一次点骰子时才展开，不会拖慢页面打开速度；\n一键换人、开新档时的默认签名与标签也一并走新池，不再老是那几句。",
@@ -707,7 +699,7 @@ function defaultSite(){
     enablePNG:true, enableREC:true, showFabs:true, showWelcome:true
   };
 }
-var THEME_NAMES = { laya:"Laya", wa:"WhatsApp", line:"LINE", tg:"Telegram", wx:"微信", wk:"Laya 白底（原 wakoo）" };
+var THEME_NAMES = { susu:"默认主题", wa:"WhatsApp", line:"LINE", tg:"Telegram", wx:"微信" };
 var DEVICE_NAMES = { ip15pro:"iPhone 15 Pro", ip15:"iPhone 15", ipse:"iPhone SE", pixel8:"Pixel 8", s24:"三星 S24" };
 var TYPE_NAMES = { them:"对方消息", me:"我消息", system:"系统提示", time:"时间戳", image:"图片", video:"影片" };
 
@@ -1303,7 +1295,7 @@ document.querySelectorAll(".add-row .mini").forEach(function(b){
     var t = b.dataset.add;
     var m = { id:uid(), type:t, text:"", side:(t==="me")?"me":"them", folded:false };
     if(t==="time") m.text = fmtTimeStr();
-    if(t==="system") m.text = "Laya 平台提供綠色互動・請遵守平台《文明公約》";
+    if(t==="system") m.text = "本平台是绿色平台，谨防诱导打赏和网络诈骗";
     chatDraft.push(m); drawChatEditor();
   });
 });
@@ -1471,7 +1463,7 @@ $("fbExport").addEventListener("click", function(){
       var blob = new Blob([JSON.stringify(list,null,2)], {type:"application/json"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "laya-feedback-" + Date.now() + ".json";
+      a.download = "chatgen-feedback-" + Date.now() + ".json";
       a.click(); toast("已导出反馈 JSON");
     });
 });
@@ -1488,7 +1480,7 @@ $("dataExport").addEventListener("click", function(){
   CLOUD.database.from("feedback").select("*").order("created_at", { ascending:false }).limit(1000)
     .then(function(res){
       var data = {
-        _meta: { app:"laya-chatgen-cloud", exportedAt: new Date().toISOString() },
+        _meta: { app:"chat-gen", exportedAt: new Date().toISOString() },
         site: cloudSite,
         state: cloudState,
         feedback: (res.data || []).map(function(x){ return { content:x.content, created_at:x.created_at }; })
@@ -1496,7 +1488,7 @@ $("dataExport").addEventListener("click", function(){
       var blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
       var a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
-      a.download = "laya-chatgen-backup-" + Date.now() + ".json";
+      a.download = "chatgen-backup-" + Date.now() + ".json";
       a.click(); toast("已导出全部数据");
     });
 });
