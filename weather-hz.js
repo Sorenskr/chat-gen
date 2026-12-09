@@ -62,9 +62,8 @@
   function injectStyles() {
     if (document.getElementById("hzWeatherStyle")) return;
     var css = [
-      "#hzWxCanvas{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:185;transition:opacity .45s ease;}",
-      "body.rec-stage #hzWxCanvas,body.capturing-png #hzWxCanvas,body.wx-off #hzWxCanvas{opacity:0 !important;display:none !important;}",
-      "body:not(.rec-stage):not(.capturing-png) #hzWxCanvas{zoom:1;}",
+      "#hzWxCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:185;transition:opacity .45s ease;}",
+      "html.wx-hide #hzWxCanvas{opacity:0 !important;display:none !important;}",
 
       ".hz-wx-ctl{position:relative;display:inline-flex;align-items:center;}",
       ".hz-wx-pill{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.09));border:1.5px solid rgba(255,255,255,.42);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(0,18,55,.25);}",
@@ -346,7 +345,8 @@
   var splashes = [];
   var ripples = [];
   var meadowBlades = [];
-  var cardTrackers = []; // { el, rect, snowMap: Float32Array(48) }
+  var cardTrackers = []; // { el, rect, snowMap: Float32Array(52) }
+  var phoneScreenRect = null;
   var lastRectSync = 0;
 
   function ensureCanvas() {
@@ -354,7 +354,8 @@
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.id = "hzWxCanvas";
-      document.body.appendChild(canvas);
+      // 关键：挂载到 documentElement (<html>) 而非带 zoom:0.8 的 <body>，确保 100vw×100vh 1:1 铺满真实窗口且与 getBoundingClientRect() 像素级对齐！
+      (document.documentElement || document.body).appendChild(canvas);
       ctx = canvas.getContext("2d");
       resizeCanvas();
       window.addEventListener("resize", function () {
@@ -388,6 +389,8 @@
   function syncCardRects(now, force) {
     if (!force && now - lastRectSync < 420) return;
     lastRectSync = now;
+    var scrEl = document.getElementById("screen");
+    phoneScreenRect = scrEl ? scrEl.getBoundingClientRect() : null;
     var els = document.querySelectorAll(".panel .card, aside.panel");
     var existingMap = new Map();
     for (var i = 0; i < cardTrackers.length; i++) {
@@ -739,6 +742,7 @@
         var b = meadowBlades[i];
         if (b.layer !== layer) continue;
 
+        if (isOverPhoneScreen(b.x, h - 10)) continue;
         // 鼠标靠近底部草尖时温柔顺风弯腰
         var targetBend = 0;
         if (h - mouse.y < 85 && Math.abs(mouse.x - b.x) < 70) {
@@ -835,6 +839,7 @@
       document.body.classList.contains("rec-stage") ||
       document.body.classList.contains("capturing-png")
     ) {
+      if (canvas && canvas.style.opacity !== "0") ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       return;
     }
 
@@ -900,7 +905,7 @@
         }
 
         ctx.save();
-        ctx.globalAlpha = p.alpha;
+        ctx.globalAlpha = isOverPhoneScreen(p.x, p.y) ? p.alpha * 0.22 : p.alpha;
         if (p.depth === 1) {
           ctx.translate(p.x, p.y);
           ctx.rotate(p.rot);
@@ -933,15 +938,17 @@
 
         var tailX = rp.x - rp.vx * (rp.len / rp.vy);
         var tailY = rp.y - rp.len;
+        var overPhone = isOverPhoneScreen(rp.x, rp.y);
+        var effAlpha = overPhone ? rp.alpha * 0.22 : rp.alpha;
         var rg = ctx.createLinearGradient(tailX, tailY, rp.x, rp.y);
         if (isLight) {
           rg.addColorStop(0, "rgba(2,132,199,0)");
-          rg.addColorStop(0.55, "rgba(2,132,199," + (rp.alpha * 0.55).toFixed(3) + ")");
-          rg.addColorStop(1, "rgba(14,116,144," + Math.min(0.85, rp.alpha * 1.25).toFixed(3) + ")");
+          rg.addColorStop(0.55, "rgba(2,132,199," + (effAlpha * 0.55).toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(14,116,144," + Math.min(0.85, effAlpha * 1.25).toFixed(3) + ")");
         } else {
           rg.addColorStop(0, "rgba(186,230,253,0)");
-          rg.addColorStop(0.55, "rgba(186,230,253," + (rp.alpha * 0.55).toFixed(3) + ")");
-          rg.addColorStop(1, "rgba(224,242,254," + Math.min(0.88, rp.alpha * 1.28).toFixed(3) + ")");
+          rg.addColorStop(0.55, "rgba(186,230,253," + (effAlpha * 0.55).toFixed(3) + ")");
+          rg.addColorStop(1, "rgba(224,242,254," + Math.min(0.88, effAlpha * 1.28).toFixed(3) + ")");
         }
         ctx.strokeStyle = rg;
         ctx.lineWidth = rp.near ? 1.45 : 0.95;
@@ -1030,10 +1037,21 @@
   }
 
   // ==================== 状态切换与顶栏 UI ====================
+  function isOverPhoneScreen(x, y) {
+    if (!phoneScreenRect) return false;
+    return (
+      x >= phoneScreenRect.left &&
+      x <= phoneScreenRect.right &&
+      y >= phoneScreenRect.top &&
+      y <= phoneScreenRect.bottom
+    );
+  }
+
   function applyWeatherState() {
     ensureCanvas();
     var kind = effectiveKind();
     document.body.classList.toggle("wx-off", !cfg.enabled);
+    document.documentElement.classList.toggle("wx-hide", !cfg.enabled);
     document.body.classList.remove("wx-kind-snow", "wx-kind-rain", "wx-kind-overcast", "wx-kind-sunny");
     document.body.classList.add("wx-kind-" + kind);
     resetSceneParticles();
