@@ -9,7 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
-<script src="weather-hz.js?v=3" defer></script>
+<script src="weather-hz.js?v=4" defer></script>
 <!-- 繁体切换后备字库 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-500.css">
@@ -521,16 +521,18 @@ body.theme-light .sc-site-go{color:#92400e;}
 .link-btn{display:block;margin:14px auto 0;font-size:13px;color:#94a3b8;text-decoration:underline;transition:.2s;font-weight:600;}
 .link-btn:hover{color:#f43f5e;}
 
-/* ============ 右侧舞台（粘性固定 + 手动细节放大检视 & 抓手自由拖动） ============ */
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:560px;position:sticky;top:calc(var(--navH,76px) + 12px);align-self:flex-start;}
+/* ============ 右侧舞台（粘性固定 + 手动细节放大检视 & 突破小框自由全屏拖动） ============ */
+.stage{flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:610px;position:sticky;top:calc(var(--navH,76px) + 12px);align-self:flex-start;z-index:10;}
+.stage.inspect-on{z-index:175;}
 @media (max-width:1620px){
   #pill1,#pill2,#pill3{display:none !important;}
 }
 .stage-zoom-bar{
+  position:relative;z-index:195;
   display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
-  padding:8px 12px;border-radius:16px;
-  background:rgba(19,26,43,.92);border:1px solid rgba(148,163,184,.24);
-  box-shadow:0 10px 28px rgba(0,0,0,.38);backdrop-filter:blur(10px);z-index:45;
+  padding:9px 15px;border-radius:16px;
+  background:rgba(19,26,43,.94);border:1px solid rgba(148,163,184,.28);
+  box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);
 }
 body.theme-light .stage-zoom-bar{
   background:rgba(255,255,255,.95);border-color:#cbd5e1;box-shadow:0 10px 26px rgba(15,23,42,.10);
@@ -572,31 +574,43 @@ body.theme-light .sz-pct{background:#f8fafc;border-color:#cbd5e1;color:#0284c7;}
 body.theme-light .sz-reset-btn{background:#f1f5f9;border-color:#cbd5e1;color:#334155;}
 body.theme-light .sz-reset-btn:hover{background:#ffe4e6;border-color:#fb7185;color:#be123c;}
 .stage-zoom-tip{
-  font-size:12px;font-weight:700;color:#7dd3fc;background:rgba(14,165,233,.13);
-  border:1px solid rgba(56,189,248,.3);padding:5px 13px;border-radius:999px;
+  position:relative;z-index:195;
+  font-size:12.5px;font-weight:700;color:#7dd3fc;background:rgba(15,23,42,.92);
+  border:1px solid rgba(56,189,248,.42);padding:6px 15px;border-radius:999px;
+  box-shadow:0 8px 24px rgba(0,0,0,.36);backdrop-filter:blur(8px);
   display:none;align-items:center;gap:6px;text-align:center;
 }
-body.theme-light .stage-zoom-tip{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc;}
+body.theme-light .stage-zoom-tip{color:#0369a1;background:rgba(240,249,255,.96);border-color:#38bdf8;}
 .stage.inspect-on .stage-zoom-tip{display:inline-flex;}
 .stage-viewport{
   position:relative;display:flex;align-items:flex-start;justify-content:center;
-  padding:10px 14px 18px;border-radius:28px;transition:box-shadow .22s ease,background .22s ease;
+  width:100%;min-width:590px;padding:18px 26px 28px;border-radius:32px;
+  background:rgba(15,22,38,.42);border:1px solid rgba(148,163,184,.14);
+  transition:box-shadow .22s ease,background .22s ease,border-color .22s ease;
 }
+body.theme-light .stage-viewport{
+  background:rgba(255,255,255,.55);border-color:rgba(148,163,184,.24);
+}
+/* 放大检视时：框体进一步拓宽，且彻底解除 overflow:hidden 裁切局限！放大后的画面可自由突破框体铺展到全屏任意位置查看细节 */
 .stage.inspect-on .stage-viewport{
-  overflow:hidden;max-width:700px;max-height:calc(125vh - 175px);
-  background:radial-gradient(circle at 50% 50%,rgba(30,41,59,.55),rgba(9,13,22,.82));
-  border:1.5px dashed rgba(56,189,248,.48);
-  box-shadow:inset 0 0 32px rgba(0,0,0,.45),0 14px 40px rgba(0,0,0,.35);
+  overflow:visible !important;max-width:none !important;max-height:none !important;
+  min-width:680px;padding:24px 36px 36px;
+  background:radial-gradient(circle at 50% 50%,rgba(30,41,59,.52),rgba(9,13,22,.72));
+  border:1.5px dashed rgba(56,189,248,.52);
+  box-shadow:0 18px 50px rgba(0,0,0,.38);
   cursor:grab;user-select:none;
 }
 body.theme-light .stage.inspect-on .stage-viewport{
-  background:radial-gradient(circle at 50% 50%,rgba(224,242,254,.7),rgba(241,245,249,.92));
-  border-color:#0284c7;box-shadow:inset 0 0 24px rgba(2,132,199,.12),0 14px 36px rgba(15,23,42,.12);
+  background:radial-gradient(circle at 50% 50%,rgba(224,242,254,.65),rgba(241,245,249,.82));
+  border-color:#0284c7;box-shadow:0 18px 46px rgba(15,23,42,.12);
 }
 .stage.inspect-on .stage-viewport.dragging{cursor:grabbing;}
 .stage.inspect-on .phone:hover{transform:none !important;}
-/* 开启细节放大拖拽检视时，暂时禁止手机内部触发误点换头像/滚屏，确保任意位置都能顺滑拖到想看的细节角落 */
-.stage.inspect-on .phone{pointer-events:none;}
+/* 开启细节放大拖拽检视时，允许在放大后的手机本体任意位置直接按住拖动（不再局限在底框内） */
+.stage.inspect-on .phone-pan-wrap{cursor:grab;}
+.stage.inspect-on .stage-viewport.dragging .phone-pan-wrap{cursor:grabbing;}
+.stage.inspect-on .phone{pointer-events:auto;box-shadow:0 36px 90px rgba(0,0,0,.65),0 0 0 2px rgba(56,189,248,.35);}
+.stage.inspect-on #screen{pointer-events:none;}
 .phone-pan-wrap{
   transform-origin:center center;
   will-change:transform;
@@ -2211,7 +2225,7 @@ body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
       </button>
       <button type="button" class="sz-step-btn" id="btnZoomOut" title="缩小预览">－</button>
       <span class="sz-pct" id="zoomPctTxt" title="当前检视缩放比例">100%</span>
-      <input type="range" class="sz-rng" id="rngStageZoom" min="60" max="320" step="5" value="100" title="拖动无级放大/缩小预览画面">
+      <input type="range" class="sz-rng" id="rngStageZoom" min="60" max="360" step="5" value="100" title="拖动无级放大/缩小预览画面">
       <button type="button" class="sz-step-btn" id="btnZoomIn" title="放大预览看细节">＋</button>
       <button type="button" class="sz-reset-btn" id="btnZoomReset" title="一键归位 100% 完整视图 (Esc)">↺ 复位</button>
     </div>
@@ -7347,9 +7361,11 @@ function applyUiBgTheme(mode, quiet){
     return bw ? (document.body.getBoundingClientRect().width / bw) : 1;
   }
   function clampPan(){
-    var maxOff = Math.max(120, Math.round(460 * zScale));
-    panX = Math.max(-maxOff, Math.min(maxOff, panX));
-    panY = Math.max(-maxOff, Math.min(maxOff, panY));
+    /* 彻底放开全屏平移边界：放大后可自由突破右侧框体，直接拖到屏幕中央任意角度无死角看细节 */
+    var maxOffX = Math.max(600, Math.round(window.innerWidth * 0.95 * zScale));
+    var maxOffY = Math.max(600, Math.round(window.innerHeight * 0.95 * zScale));
+    panX = Math.max(-maxOffX, Math.min(maxOffX, panX));
+    panY = Math.max(-maxOffY, Math.min(maxOffY, panY));
   }
   function syncTransform(){
     clampPan();
@@ -7360,13 +7376,13 @@ function applyUiBgTheme(mode, quiet){
     }
     var pct = Math.round(zScale * 100);
     if(pctEl) pctEl.textContent = pct + "%";
-    if(rng){ rng.value = pct; rng.style.setProperty("--p", Math.round((pct - 60) / (320 - 60) * 100) + "%"); }
+    if(rng){ rng.value = pct; rng.style.setProperty("--p", Math.round((pct - 60) / (360 - 60) * 100) + "%"); }
     stageEl.classList.toggle("inspect-on", inspectOn);
     if(btnInspect) btnInspect.classList.toggle("on", inspectOn);
     if(txtInspect) txtInspect.textContent = inspectOn ? "退出放大检视" : "放大看细节";
   }
   function setZoom(newScale, autoEnableInspect){
-    zScale = Math.max(0.6, Math.min(3.2, Number(newScale) || 1));
+    zScale = Math.max(0.6, Math.min(3.6, Number(newScale) || 1));
     if(autoEnableInspect && zScale > 1.02) inspectOn = true;
     if(Math.abs(zScale - 1) < 0.02 && !inspectOn){ panX = 0; panY = 0; }
     syncTransform();
@@ -7435,7 +7451,7 @@ function applyUiBgTheme(mode, quiet){
     e.preventDefault();
     var delta = e.deltaY < 0 ? 0.16 : -0.16;
     var prevS = zScale;
-    var nextS = Math.max(0.6, Math.min(3.2, prevS + delta));
+    var nextS = Math.max(0.6, Math.min(3.6, prevS + delta));
     if(nextS > 1.02) inspectOn = true;
     /* 以鼠标所在位置为中心定点缩放 */
     var r = vp.getBoundingClientRect();

@@ -62,8 +62,14 @@
   function injectStyles() {
     if (document.getElementById("hzWeatherStyle")) return;
     var css = [
-      "#hzWxCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:185;transition:opacity .45s ease;}",
-      "html.wx-hide #hzWxCanvas{opacity:0 !important;display:none !important;}",
+      /* 将页面底色上移至 html 根节点，使 body 透明，从而让 z-index:0 的背景天气画布天然位于背景之上、所有编辑卡片与输入框之下，100% 绝不挡字！ */
+      "html{background:radial-gradient(1200px 620px at 18% -6%,rgba(37,99,235,.18),transparent 62%),radial-gradient(1000px 560px at 88% 12%,rgba(124,58,237,.14),transparent 60%),linear-gradient(160deg,#080b12 0%,#0c111d 52%,#0f1524 100%);min-height:100%;}",
+      "html.wx-theme-light{background:linear-gradient(155deg,#f1f5fd 0%,#ebf1fb 48%,#f4f0fa 100%);}",
+      "body:not(.rec-stage):not(.capturing-png){background:transparent !important;}",
+      ".main,.wrap,.footer{position:relative;z-index:2;}",
+      "#hzWxCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:0;transition:opacity .45s ease;}",
+      "#hzWxEdgeCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:4;transition:opacity .45s ease;}",
+      "html.wx-hide #hzWxCanvas,html.wx-hide #hzWxEdgeCanvas{opacity:0 !important;display:none !important;}",
 
       ".hz-wx-ctl{position:relative;display:inline-flex;align-items:center;}",
       ".hz-wx-pill{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.09));border:1.5px solid rgba(255,255,255,.42);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(0,18,55,.25);}",
@@ -339,6 +345,7 @@
 
   // ==================== 画布、物理粒子与真实卡片高度场 ====================
   var canvas = null, ctx = null;
+  var edgeCanvas = null, edgeCtx = null;
   var rafId = null, lastTs = 0, clock = 0;
   var mouse = { x: -999, y: -999, vx: 0, lastX: -999 };
   var particles = [];
@@ -354,9 +361,16 @@
     if (!canvas) {
       canvas = document.createElement("canvas");
       canvas.id = "hzWxCanvas";
-      // 关键：挂载到 documentElement (<html>) 而非带 zoom:0.8 的 <body>，确保 100vw×100vh 1:1 铺满真实窗口且与 getBoundingClientRect() 像素级对齐！
+      // 背景粒子画布 (z-index: 0)：位于页面底色之上、所有卡片和输入框之下，彻底杜绝遮挡输入框文字！
       (document.documentElement || document.body).appendChild(canvas);
       ctx = canvas.getContext("2d");
+
+      edgeCanvas = document.createElement("canvas");
+      edgeCanvas.id = "hzWxEdgeCanvas";
+      // 卡片上沿外侧薄层 (z-index: 4)：仅绘制卡片顶边外沿缝隙处的柔和积雪与向上微水珠，绝不进入输入框与文字区域！
+      (document.documentElement || document.body).appendChild(edgeCanvas);
+      edgeCtx = edgeCanvas.getContext("2d");
+
       resizeCanvas();
       window.addEventListener("resize", function () {
         resizeCanvas();
@@ -380,9 +394,16 @@
   function resizeCanvas() {
     if (!canvas) return;
     var dpr = Math.min(2, window.devicePixelRatio || 1);
-    canvas.width = Math.max(1, Math.floor(window.innerWidth * dpr));
-    canvas.height = Math.max(1, Math.floor(window.innerHeight * dpr));
+    var w = Math.max(1, Math.floor(window.innerWidth * dpr));
+    var h = Math.max(1, Math.floor(window.innerHeight * dpr));
+    canvas.width = w;
+    canvas.height = h;
     if (ctx) ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    if (edgeCanvas) {
+      edgeCanvas.width = w;
+      edgeCanvas.height = h;
+      if (edgeCtx) edgeCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
   }
 
   // 追踪编辑栏卡片顶边（用于物理雨滴碰撞溅水花 & 雪花真实凹凸堆积）
@@ -556,6 +577,7 @@
   }
 
   function drawOrganicCardSnowcaps(isLight) {
+    var g = edgeCtx || ctx;
     var navBottom = 72;
     var navEl = document.querySelector(".topnav");
     if (navEl) navBottom = navEl.getBoundingClientRect().bottom;
@@ -581,25 +603,25 @@
 
       var map = tr.snowMap;
       var step = span / (tr.bins - 1);
-      var baseY = r.top + 1.5;
+      var baseY = r.top + 1.0;
 
-      ctx.save();
-      var grad = ctx.createLinearGradient(0, baseY - 12, 0, baseY + 3);
+      g.save();
+      var grad = g.createLinearGradient(0, baseY - 12, 0, baseY + 2);
       if (isLight) {
         grad.addColorStop(0, "rgba(255,255,255,0.96)");
         grad.addColorStop(0.65, "rgba(214,238,255,0.88)");
-        grad.addColorStop(1, "rgba(186,230,253,0.12)");
-        ctx.shadowColor = "rgba(14,116,144,0.18)";
+        grad.addColorStop(1, "rgba(186,230,253,0.10)");
+        g.shadowColor = "rgba(14,116,144,0.18)";
       } else {
         grad.addColorStop(0, "rgba(255,255,255,0.94)");
         grad.addColorStop(0.68, "rgba(219,236,255,0.78)");
         grad.addColorStop(1, "rgba(186,230,253,0.05)");
-        ctx.shadowColor = "rgba(148,197,255,0.22)";
+        g.shadowColor = "rgba(148,197,255,0.22)";
       }
-      ctx.shadowBlur = 5;
+      g.shadowBlur = 5;
 
-      ctx.beginPath();
-      ctx.moveTo(left, baseY);
+      g.beginPath();
+      g.moveTo(left, baseY);
       for (var k = 0; k < tr.bins - 1; k++) {
         var x0 = left + k * step;
         var y0 = baseY - map[k];
@@ -607,20 +629,20 @@
         var y1 = baseY - map[k + 1];
         var mx = (x0 + x1) * 0.5;
         var my = (y0 + y1) * 0.5;
-        if (k === 0) ctx.lineTo(x0, y0);
-        ctx.quadraticCurveTo(x0, y0, mx, my);
+        if (k === 0) g.lineTo(x0, y0);
+        g.quadraticCurveTo(x0, y0, mx, my);
       }
-      ctx.lineTo(left + span, baseY);
-      ctx.closePath();
-      ctx.fillStyle = grad;
-      ctx.fill();
+      g.lineTo(left + span, baseY);
+      g.closePath();
+      g.fillStyle = grad;
+      g.fill();
 
       // 积雪脊线柔和银白高光丝
-      ctx.shadowBlur = 0;
-      ctx.strokeStyle = isLight ? "rgba(125,211,252,0.55)" : "rgba(255,255,255,0.75)";
-      ctx.lineWidth = 1;
-      ctx.stroke();
-      ctx.restore();
+      g.shadowBlur = 0;
+      g.strokeStyle = isLight ? "rgba(125,211,252,0.55)" : "rgba(255,255,255,0.75)";
+      g.lineWidth = 1;
+      g.stroke();
+      g.restore();
     }
   }
 
@@ -839,7 +861,8 @@
       document.body.classList.contains("rec-stage") ||
       document.body.classList.contains("capturing-png")
     ) {
-      if (canvas && canvas.style.opacity !== "0") ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (ctx) ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (edgeCtx) edgeCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
       return;
     }
 
@@ -850,9 +873,11 @@
 
     var w = window.innerWidth, h = window.innerHeight;
     ctx.clearRect(0, 0, w, h);
+    if (edgeCtx) edgeCtx.clearRect(0, 0, w, h);
 
     var kind = effectiveKind();
     var isLight = document.body.classList.contains("theme-light");
+    document.documentElement.classList.toggle("wx-theme-light", isLight);
     var sp = getSprites(isLight);
     syncCardRects(now, false);
 
@@ -995,6 +1020,7 @@
                 vx: Math.cos(ang) * spd,
                 vy: Math.sin(ang) * spd,
                 r: 0.9 + Math.random() * 0.9,
+                onCard: !hitGround,
                 life: 1
               });
             }
@@ -1005,7 +1031,7 @@
         }
       }
 
-      // 绘制飞溅晶莹小水珠
+      // 绘制飞溅晶莹小水珠（地面水珠在背景层，卡片上沿向上迸出的微水珠在边缘层且仅限卡片顶边上方，绝不挡卡片内文字）
       for (var si = splashes.length - 1; si >= 0; si--) {
         var spDrop = splashes[si];
         spDrop.x += spDrop.vx * dt;
@@ -1016,12 +1042,13 @@
           splashes.splice(si, 1);
           continue;
         }
-        ctx.fillStyle = isLight
+        var targetCtx = (spDrop.onCard && spDrop.vy < 0.8 && edgeCtx) ? edgeCtx : ctx;
+        targetCtx.fillStyle = isLight
           ? "rgba(2,132,199," + (spDrop.life * 0.78).toFixed(3) + ")"
           : "rgba(224,242,254," + (spDrop.life * 0.82).toFixed(3) + ")";
-        ctx.beginPath();
-        ctx.arc(spDrop.x, spDrop.y, spDrop.r, 0, Math.PI * 2);
-        ctx.fill();
+        targetCtx.beginPath();
+        targetCtx.arc(spDrop.x, spDrop.y, spDrop.r, 0, Math.PI * 2);
+        targetCtx.fill();
       }
       return;
     }
@@ -1297,8 +1324,23 @@
     });
   }
 
+  function syncRootThemeClass() {
+    if (!document.body) return;
+    document.documentElement.classList.toggle(
+      "wx-theme-light",
+      document.body.classList.contains("theme-light")
+    );
+  }
+
   function init() {
     mountTopnavControl();
+    syncRootThemeClass();
+    if (typeof MutationObserver !== "undefined" && document.body) {
+      new MutationObserver(syncRootThemeClass).observe(document.body, {
+        attributes: true,
+        attributeFilter: ["class"]
+      });
+    }
     applyWeatherState();
     fetchHangzhouWeather();
     setInterval(fetchHangzhouWeather, 10 * 60 * 1000);
