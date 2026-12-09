@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>个人主页设计器 · 聊天记录生成器</title>
+<link rel="icon" type="image/png" href="logo-susu.png">
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="shanchuan-qr.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#1a1a1a;--bg2:#141414;
+  --panel:#222222;--panel2:#2a2a2a;
+  --input:#262626;--line:#3a3a3a;--line-soft:#2e2e2e;
+  --txt:#ececec;--txt2:#a3a3a3;--txt3:#737373;
+  --violet:#8b5cf6;--violet2:#7c3aed;--violet3:#a78bfa;--violet-soft:rgba(139,92,246,.14);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+  background:linear-gradient(160deg,#1e1e1e 0%,#181818 45%,#141414 100%);
+  color:var(--txt);font-size:14px;line-height:1.6;min-height:100vh;padding-top:72px;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,textarea{font-family:inherit;font-size:15px;color:var(--txt);outline:none;}
+img{user-select:none;}
+
+/* ============ 顶部导航（设计器自身，非手机内） ============ */
+.topnav{
+  background:linear-gradient(100deg,#8b5cf6 0%,#7c3aed 55%,#6d28d9 120%);
+  color:#fff;padding:13px 32px;display:flex;align-items:center;justify-content:space-between;
+  box-shadow:0 4px 24px rgba(124,58,237,.35);position:fixed;top:0;left:0;right:0;z-index:200;
+}
+.topnav .brand{display:flex;align-items:center;gap:13px;}
+.logo-badge{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:0 0 44px;box-shadow:0 4px 12px rgba(0,0,0,.4);}
+.logo-badge img{width:100%;height:100%;object-fit:cover;display:block;}
+.topnav h1{font-size:18px;font-weight:700;letter-spacing:.3px;}
+.topnav .sub{font-size:12px;color:rgba(255,255,255,.8);font-weight:400;margin-top:1px;}
+.topnav .tn-act{display:flex;align-items:center;gap:11px;}
+.dl-btn{display:flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:12px;
+  background:#fff;color:#7c3aed;font-size:14px;font-weight:800;letter-spacing:.3px;
+  box-shadow:0 5px 16px rgba(0,0,0,.35);transition:.2s;white-space:nowrap;}
+.dl-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.45);}
+.dl-btn:active{transform:scale(.97);}
+.qr-top-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 17px;border-radius:12px;
+  background:linear-gradient(135deg,#0f172a,#0284c7);color:#fff;font-size:13.5px;font-weight:800;
+  border:1px solid rgba(255,255,255,.32);box-shadow:0 5px 16px rgba(0,0,0,.35);transition:.2s;white-space:nowrap;}
+.qr-top-btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 8px 22px rgba(2,132,199,.45);}
+.qr-top-btn:active{transform:scale(.97);}
+.rst-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;
+  background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;
+  border:1.5px solid rgba(255,255,255,.45);transition:.2s;}
+.rst-btn:hover{background:rgba(255,255,255,.26);}
+
+/* ============ 主佈局 ============ */
+.wrap{display:flex;gap:30px;max-width:1480px;margin:0 auto;padding:26px 28px 60px;align-items:flex-start;}
+
+/* 左侧控制面板（整体放大、宽松好操作） */
+.panel{flex:0 0 580px;background:var(--panel);border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.45);
+  padding:30px;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow-y:auto;}
+.panel h2{font-size:22px;font-weight:800;color:var(--txt);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between;}
+.panel .p-sub{font-size:16px;color:var(--txt3);margin-bottom:22px;line-height:1.7;}
+.shuffle-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:68px;border-radius:16px;
+  background:linear-gradient(100deg,#8b5cf6,#7c3aed);color:#fff;font-size:21px;font-weight:800;letter-spacing:.5px;
+  box-shadow:0 6px 18px rgba(124,58,237,.4);transition:.2s;margin-bottom:12px;}
+.shuffle-big:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(124,58,237,.55);}
+.shuffle-big:active{transform:scale(.98);}
+.reset-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:58px;border-radius:16px;
+  background:transparent;border:2px solid #6d5a8f;color:var(--violet3);font-size:19px;font-weight:800;letter-spacing:.5px;
+  transition:.2s;margin-bottom:22px;}
+.reset-big:hover{background:var(--violet-soft);border-color:var(--violet);color:#c4b5fd;}
+.reset-big:active{transform:scale(.98);}
+.sec{margin-bottom:26px;}
+.sec-t{font-size:17px;font-weight:800;color:#9d8fc0;letter-spacing:.6px;margin-bottom:13px;display:flex;align-items:center;gap:8px;}
+.sec-t::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(#8b5cf6,#6d28d9);}
+.f{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
+.f label{font-size:16px;color:var(--txt2);font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.f label .dice{width:32px;height:32px;border-radius:9px;background:var(--violet-soft);color:var(--violet3);font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s;}
+.f label .dice:hover{background:var(--violet);color:#fff;}
+.f input,.f textarea,.f select{width:100%;border:2px solid var(--line);border-radius:14px;padding:15px 18px;font-size:18px;color:var(--txt);background:var(--input);transition:.15s;}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(139,92,246,.18);}
+.f textarea{resize:vertical;min-height:80px;line-height:1.6;}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.up-box{width:100%;border:2px dashed #4a4a4a;border-radius:16px;background:#242424;padding:26px 18px;text-align:center;
+  cursor:pointer;transition:.15s;font-size:16px;color:var(--txt2);font-weight:600;line-height:1.6;}
+.up-box:hover{border-color:var(--violet);color:var(--violet3);background:#262030;}
+.up-box img{max-width:100%;max-height:120px;border-radius:10px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;}
+
+/* 勾选框组（状态栏图标） */
+.chk-grid{display:flex;flex-wrap:wrap;gap:10px;}
+.chk{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:12px;border:2px solid var(--line);background:var(--input);font-size:15px;font-weight:600;color:var(--txt2);cursor:pointer;transition:.15s;user-select:none;}
+.chk input{display:none;}
+.chk svg{width:17px;height:17px;flex:0 0 17px;}
+.chk .vpn-txt{font-size:10.5px;font-weight:800;letter-spacing:.4px;}
+.chk:hover{border-color:#5b5b5b;}
+.chk.on{border-color:var(--violet);color:#c4b5fd;background:var(--violet-soft);}
+
+/* ============ 右侧：手机屏幕（390×844，直角无圆角，深色模式） ============ */
+.stage{flex:1;display:flex;align-items:flex-start;justify-content:center;min-width:400px;position:sticky;top:96px;align-self:flex-start;}
+.screen{width:390px;height:844px;background:#161616;position:relative;display:flex;flex-direction:column;overflow:hidden;
+  border-radius:0;box-shadow:0 24px 60px rgba(0,0,0,.55);
+  font-family:"Roboto","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  -webkit-font-smoothing:antialiased;}
+
+/* ============ 封面（全屏大图，无任何态態栏图标） ============ */
+.p-cover{height:200px;background:
+  radial-gradient(420px 220px at 88% -20%,rgba(139,92,246,.38),transparent 62%),
+  radial-gradient(380px 220px at -8% 115%,rgba(124,58,237,.30),transparent 60%),
+  radial-gradient(200px 120px at 55% 40%,rgba(167,139,250,.12),transparent 70%),
+  linear-gradient(165deg,#2b2440 0%,#221c33 45%,#1a1626 100%);
+  position:relative;overflow:hidden;flex:0 0 auto;cursor:grab;}
+.p-cover.has-cover{cursor:grab;}
+/* 封面图：用 background-image 实现 cover 裁切（html2canvas 不支持 object-fit，背景图方案导出不变形） */
+.p-cover-img{position:absolute;inset:0;z-index:1;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;user-select:none;}
+.p-cover::before{content:"";position:absolute;inset:0;z-index:2;
+  background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 72%,rgba(0,0,0,.3) 100%);}
+/* 态態栏：透明、压在封面顶部；样式由 .screen 的 st-* class 控制 */
+.p-status{position:absolute;top:0;left:0;right:0;z-index:10;height:46px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 20px 0 22px;color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);}
+.p-status .ps-left{display:inline-flex;align-items:center;min-width:0;}
+.p-status .st-icons{display:inline-flex;align-items:center;gap:6px;margin-left:9px;}
+.p-status .st-icons svg{width:16px;height:16px;opacity:.95;}
+.p-status .st-icons .vpn-txt{font-size:10px;font-weight:800;letter-spacing:.3px;opacity:.95;}
+.p-status .ps-r{display:flex;align-items:center;gap:6px;font-size:12px;}
+.p-status .ps-r svg{width:15px;height:15px;opacity:.96;}
+/* 样式2：iPhone 灵动岛 */
+.p-island{display:none;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:112px;height:29px;border-radius:20px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);}
+.screen.st-island .p-island{display:block;}
+/* 样式4：Android 劉海 */
+.p-notch{display:none;position:absolute;left:50%;top:0;transform:translateX(-50%);width:168px;height:25px;border-radius:0 0 16px 16px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);}
+.screen.st-notch .p-notch{display:block;}
+/* 样式5：居中时钟（Fold/平板风格） */
+.screen.st-center .p-status{justify-content:flex-end;}
+.screen.st-center .ps-left{position:absolute;left:50%;transform:translateX(-50%);}
+/* logo：图标 + 下方 Laya 文字，垂直排列 */
+.p-cover .nav-logo{position:absolute;top:52px;left:17px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.p-cover .nav-logo .logo-icon{width:44px;height:44px;border-radius:12px;overflow:hidden;
+  box-shadow:0 2px 10px rgba(0,0,0,.5);background:#1a0f2e;}
+.p-cover .nav-logo .logo-icon img{width:100%;height:100%;object-fit:cover;display:block;}
+.p-cover .nav-logo .nav-logo-txt{font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.55);line-height:1;}
+
+/* 头像：绝对定位，可在整张卡片内自由拖动（边界受限于卡片） */
+.screen > .p-avatar{position:absolute;left:22px;top:156px;z-index:8;width:88px;height:88px;border-radius:50%;border:4px solid #161616;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.5);background:linear-gradient(135deg,#3b2d5c,#241a3a);display:flex;align-items:center;justify-content:center;color:#8b74c9;cursor:grab;touch-action:none;}
+.screen > .p-avatar::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none;}
+.screen > .p-avatar img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;}
+/* 头像图：同样用 background-image 方案，保证导出时非正方形图片不变形 */
+.p-avatar-img{position:absolute;inset:0;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;}
+
+/* ============ 主体 ============ */
+.p-body{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#161616;min-height:0;}
+.p-head{background:#1f1f1f;border-radius:26px 26px 0 0;padding:44px 24px 10px;position:relative;z-index:5;box-shadow:0 -2px 14px rgba(0,0,0,.25);overflow:visible;flex:0 0 auto;}
+.p-name{font-size:26px;font-weight:900;color:#f5f5f5;margin-top:6px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.p-name .lv{font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#a78bfa,#7c3aed);border-radius:8px;padding:3px 10px;letter-spacing:.3px;display:inline-flex;align-items:center;box-shadow:0 2px 6px rgba(124,58,237,.4);}
+.p-badges{display:flex;align-items:center;gap:9px;margin-top:6px;flex-wrap:wrap;}
+.badge{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;
+  background:rgba(139,92,246,.16);color:#c4b5fd;}
+.badge .tick{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex:0 0 16px;}
+.p-sign{font-size:15.5px;color:#a3a3a3;margin-top:6px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-meta{font-size:14px;color:#737373;margin-top:4px;}
+.p-stats{display:flex;margin-top:10px;padding-top:10px;border-top:1px solid #2a2a2a;}
+.p-stats .st{flex:1;text-align:center;}
+.p-stats .st b{display:block;font-size:21px;font-weight:700;color:#f5f5f5;font-variant-numeric:tabular-nums;}
+.p-stats .st span{font-size:13.5px;color:#737373;font-weight:500;}
+.p-stats .divider{width:1px;background:#2a2a2a;margin:4px 0;}
+
+.p-tabs{display:flex;background:#1f1f1f;border-bottom:1px solid #262626;z-index:4;padding:0 10px;flex:0 0 auto;}
+.p-tabs .tab{flex:1;text-align:center;padding:12px 0 10px;font-size:16px;font-weight:600;color:#737373;position:relative;cursor:pointer;}
+.p-tabs .tab.on{color:#f5f5f5;font-weight:700;}
+.p-tabs .tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:28px;height:3.5px;border-radius:4px;
+  background:linear-gradient(90deg,#a78bfa,#7c3aed);}
+
+.p-scroll{flex:1;overflow:hidden;padding:12px 20px 12px;background:#161616;min-height:0;}
+.info-card{background:#1f1f1f;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);}
+.info-card h3{font-size:15px;color:#8a8a8a;font-weight:700;margin-bottom:10px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:15px;}
+.info-grid .item{display:flex;align-items:center;gap:7px;min-width:0;}
+.info-grid .ik{color:#8a8a8a;flex:0 0 auto;font-size:14px;}
+.info-grid .iv{color:#ececec;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.info-grid .iv .cp{width:16px;height:16px;color:#5c5c5c;flex:0 0 16px;cursor:pointer;}
+.info-grid .iv .cp svg{width:16px;height:16px;display:block;}
+.sec-card{background:#1f1f1f;border-radius:18px;padding:14px;margin-bottom:0;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);}
+.sec-card .sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
+.sec-card h3{font-size:16px;font-weight:700;color:#f5f5f5;}
+.sec-card .more-arrow{color:#737373;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500;}
+.sec-card .more-arrow svg{width:14px;height:14px;}
+.fam-card{display:flex;align-items:center;gap:14px;}
+.fam-card .fm-cover{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:0 0 54px;background:linear-gradient(135deg,#3b2d5c,#241a3a);position:relative;display:flex;align-items:center;justify-content:center;color:#8b74c9;}
+.fam-card .fm-cover img{width:100%;height:100%;object-fit:cover;display:block;}
+/* 家族封面同样用 background-image 方案，避免匯出变形 */
+.fm-cover-img{position:absolute;inset:0;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;}
+.fam-card .fm-cover .fm-ph{width:26px;height:26px;}
+.fam-card .fm-name{font-size:16px;font-weight:700;color:#f5f5f5;}
+.fam-card .fm-cnt{font-size:13.5px;color:#8a8a8a;margin-top:2px;}
+
+/* 底部固定操作栏（不懸浮、留安全边距） */
+.p-footer{flex:0 0 auto;background:#1f1f1f;padding:10px 20px 20px;display:flex;gap:13px;border-top:1px solid #262626;position:relative;z-index:10;}
+.p-footer .btn{flex:1;height:56px;border-radius:18px;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s;position:relative;overflow:hidden;}
+.p-footer .btn::after{content:"";position:absolute;top:0;left:10%;right:10%;height:45%;border-radius:0 0 50% 50%;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none;}
+.p-footer .btn.b-cp{background:linear-gradient(100deg,#8b5cf6,#7c3aed);box-shadow:0 6px 18px rgba(124,58,237,.45);}
+.p-footer .btn.b-chat{background:linear-gradient(100deg,#a78bfa,#8b5cf6);box-shadow:0 6px 18px rgba(139,92,246,.4);}
+.p-footer .btn:active{transform:scale(.97);}
+
+.empty{color:#525252;}
+</style>
+</head>
+<body>
+
+<div class="topnav">
+  <div class="brand">
+    <div class="logo-badge"><img src="logo-susu.png" alt="Susu"></div>
+    <div>
+      <h1>个人主页设计器</h1>
+      <div class="sub">精致交友 App 个人资料页 · 所有内容均可编辑</div>
+    </div>
+  </div>
+  <div class="tn-act">
+    <a class="rst-btn" href="index.html" style="text-decoration:none;">← 返回聊天记录生成器</a>
+    <button class="rst-btn" id="resetBtn">↺ 清空</button>
+    <button class="dl-btn" id="dlBtn">⬇ 导出 PNG</button>
+    <button type="button" class="qr-top-btn" id="qrProfileBtn" title="一键极速上传到 shanchuan.win 弹出大图二维码，手机扫码直接保存名片 PNG">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>
+      <span>扫码下载</span>
+    </button>
+  </div>
+</div>
+
+<div class="wrap">
+  <aside class="panel">
+    <button class="shuffle-big" id="shuffleBtn">🎲 一键随机生成</button>
+    <button class="reset-big" id="resetAllBtn">🗑 一键重置</button>
+    <div class="p-sub">预设已填入「奶糖」人设；所有字段皆可修改、留空即不显示。编辑内容与图片位置会自动保存，下次打开自动恢复。</div>
+
+    <div class="sec">
+      <div class="sec-t">封面与头像</div>
+      <div class="f2">
+        <div class="up-box" id="upCover"><img id="upCoverPrev" style="display:none"><div>上传封面大图</div><div style="font-size:13.5px;color:#999">上传后可在预览卡片内直接拖动定位</div></div>
+        <div class="up-box" id="upAvatar"><img id="upAvatarPrev" style="display:none"><div>上传头像</div><div style="font-size:13.5px;color:#999">上传后可拖到任意位置</div></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">状态栏</div>
+      <div class="f"><label>手机样式</label>
+        <select id="inStatusStyle">
+          <option value="ios">iPhone 经典</option>
+          <option value="island">iPhone 灵动岛</option>
+          <option value="android">Android 直板</option>
+          <option value="notch">Android 刘海</option>
+          <option value="center">居中时钟（Fold）</option>
+        </select>
+      </div>
+      <div class="f"><label>状态图标（勾选添加）</label>
+        <div class="chk-grid" id="iconChks">
+          <label class="chk"><input type="checkbox" value="alarm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/><path d="M5.5 3 3.5 5M18.5 3l2 2"/></svg>闹钟</label>
+          <label class="chk"><input type="checkbox" value="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>定位</label>
+          <label class="chk"><input type="checkbox" value="bluetooth"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 7l10 10-5 4.5v-17l5 4.5L7 17"/></svg>蓝牙</label>
+          <label class="chk"><input type="checkbox" value="airplane"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.7v5.4l-2.3 1.6v1.5l3.5-1 3.5 1v-1.5l-2.3-1.6v-5.4l8.5 2.7Z"/></svg>飞行</label>
+          <label class="chk"><input type="checkbox" value="moon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.5 8.5 0 0 1 9.8 3.4 8.5 8.5 0 1 0 20.6 14.2Z"/></svg>勿扰</label>
+          <label class="chk"><input type="checkbox" value="vpn"><span class="vpn-txt">VPN</span>VPN</label>
+          <label class="chk"><input type="checkbox" value="hotspot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.6 12h6.8"/></svg>热点</label>
+          <label class="chk"><input type="checkbox" value="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.7"/></svg>屏幕锁定</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">基本资料</div>
+      <div class="f"><label>昵称 <span class="dice" data-d="name">🎲</span></label><input id="inName" value="奶糖"></div>
+      <div class="f"><label>等级 <span class="dice" data-d="level">🎲</span></label><input id="inLevel" value="15"></div>
+      <div class="f"><label>个性签名 <span class="dice" data-d="sign">🎲</span></label><input id="inSign" value="在等一個懂我的人"></div>
+      <div class="f2">
+        <div class="f"><label>地区 <span class="dice" data-d="region">🎲</span></label><input id="inRegion" value="新竹"></div>
+        <div class="f"><label>ID 号 <span class="dice" data-d="id">🎲</span></label><input id="inId" value="79390423"></div>
+      </div>
+      <div class="f2">
+        <div class="f"><label>年龄</label><input id="inAge" value="22"></div>
+        <div class="f"><label>星座</label><input id="inZodiac" value="天秤座"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">标签 <span style="margin-left:auto;font-weight:500;color:#9d8fc0;font-size:13px;" class="dice" data-d="badges">🎲 随机</span></div>
+      <div class="f"><input id="inBadges" value="可御可甜, 認證, 寶藏女孩"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">数据栏</div>
+      <div class="f2">
+        <div class="f"><label>粉丝</label><input id="inFollowers" value="2.3萬"></div>
+        <div class="f"><label>关注</label><input id="inFollowing" value="86"></div>
+      </div>
+      <div class="f"><label>人气</label><input id="inPopular" value="18.6萬"></div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">家族</div>
+      <div class="f2">
+        <div class="f"><label>家族名</label><input id="inFamName" value="心動連線"></div>
+        <div class="f"><label>人数</label><input id="inFamCnt" value="1286"></div>
+      </div>
+    </div>
+
+    <div class="sec">
+      <div class="sec-t">底部按钮文字</div>
+      <div class="f2">
+        <div class="f"><label>左按钮</label><input id="inBtn1" value="組CP"></div>
+        <div class="f"><label>右按钮</label><input id="inBtn2" value="私聊"></div>
+      </div>
+    </div>
+  </aside>
+
+  <section class="stage">
+    <div class="screen" id="screen">
+      <div class="p-cover" id="coverBox">
+        <div class="p-cover-img" id="coverImg" style="display:none"></div>
+        <div class="p-status">
+          <span class="ps-left"><span id="sTime">13:24</span><span class="st-icons" id="statusIcons"></span></span>
+          <span class="ps-r">
+            <!-- WiFi 扇形 -->
+            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/><path d="M8 9.2a5 5 0 0 0-3.5 1.4l1.05 1.05A3.5 3.5 0 0 1 8 10.6a3.5 3.5 0 0 1 2.45 1.05L11.5 10.6A5 5 0 0 0 8 9.2Z"/><path d="M8 5.8a9 9 0 0 0-6.2 2.5l1.05 1.05A7.5 7.5 0 0 1 8 7.2a7.5 7.5 0 0 1 5.15 2.15l1.05-1.05A9 9 0 0 0 8 5.8Z" opacity=".85"/></svg>
+            <!-- 訊號格 -->
+            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3" height="4" rx=".6"/><rect x="6.5" y="6.5" width="3" height="6.5" rx=".6"/><rect x="12" y="3.5" width="3" height="9.5" rx=".6"/></svg>
+            <span style="font-size:11.5px;font-weight:700">5G</span>
+            <!-- 電池 -->
+            <svg viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="2.5" stroke="currentColor" opacity=".6"/><rect id="battFill" x="2" y="2" width="16" height="8" rx="1.2" fill="currentColor"/><path d="M23 4v4c1.2-.4 1.8-1.2 1.8-2S24.2 4.4 23 4Z" fill="currentColor" opacity=".6"/></svg>
+            <span id="battPct" style="display:none;font-size:11.5px;font-weight:700">68%</span>
+          </span>
+        </div>
+        <div class="p-island"></div>
+        <div class="p-notch"></div>
+        <div class="nav-logo">
+          <div class="logo-icon"><img src="logo-susu.png" alt="Susu"></div>
+          <span class="nav-logo-txt">Susu</span>
+        </div>
+      </div>
+
+      <div class="p-avatar" id="avatarBox"><div class="p-avatar-img" id="avatarImg" style="display:none"></div><span id="avatarPh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span></div>
+
+      <div class="p-body">
+        <div class="p-head">
+          <div class="p-name"><span id="elName">奶糖</span><span class="lv" id="elLevel" style="display:none">Lv15</span></div>
+          <div class="p-badges" id="badgeRow"></div>
+          <div class="p-sign" id="signRow">「<span id="elSign">在等一個懂我的人</span>」</div>
+          <div class="p-meta"><span id="elRegion">新竹</span><span id="metaSep"> · </span>ID：<span id="elId">79390423</span></div>
+          <div class="p-stats">
+            <div class="st"><b id="elFollowers">2.3萬</b><span>粉絲</span></div>
+            <div class="divider"></div>
+            <div class="st"><b id="elFollowing">86</b><span>關注</span></div>
+            <div class="divider"></div>
+            <div class="st"><b id="elPopular">18.6萬</b><span>人氣</span></div>
+          </div>
+        </div>
+
+        <div class="p-tabs">
+          <div class="tab on">個人資料</div>
+          <div class="tab">親密關係</div>
+          <div class="tab">禮物牆</div>
+        </div>
+
+        <div class="p-scroll" id="scrollArea">
+          <div class="info-card">
+            <h3>基本資料</h3>
+            <div class="info-grid">
+              <div class="item"><span class="ik">ID 號</span><span class="iv"><span id="elId2">79390423</span><span class="cp"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></span></div>
+              <div class="item"><span class="ik">星座</span><span class="iv"><span id="elZodiac">天秤座</span></span></div>
+              <div class="item"><span class="ik">年齡</span><span class="iv"><span id="elAge">22</span></span></div>
+              <div class="item"><span class="ik">地區</span><span class="iv"><span id="elRegion2">新竹</span></span></div>
+            </div>
+          </div>
+
+          <div class="sec-card" id="famCard">
+            <div class="sc-head">
+              <h3>家族</h3>
+              <div class="more-arrow">更多 <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            </div>
+              <div class="fam-card">
+              <div class="fm-cover"><div class="fm-cover-img" id="famCoverImg" style="display:none"></div><svg class="fm-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5L20 11"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></svg></div>
+              <div>
+                <div class="fm-name" id="elFamName">心動連線</div>
+                <div class="fm-cnt" id="elFamCnt">1286 人</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="p-footer">
+        <div class="btn b-cp">❤ <span id="elBtn1">組CP</span></div>
+        <div class="btn b-chat">💬 <span id="elBtn2">私聊</span></div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var $=function(id){return document.getElementById(id);};
+  function pick(a){return a[Math.floor(Math.random()*a.length)];}
+
+  var NAMES=["奶糖","雨愛","菜菜","餅乾","糖糖","軟軟","桃桃","奶蓋","布丁","柒柒","暖暖","柚子","茶茶","萌萌","甜心","兔兔","椰椰","泡芙","星野","藍莓"];
+  var SIGNS=["在等一個懂我的人","今天也要元氣滿滿呀","慢慢喜歡你，慢慢走下去","想去海邊，想和你一起","生活很苦，但我很甜","先成為自己，再遇見愛情","愛笑的女孩運氣不會差","三餐四季，溫柔有趣","願所有的美好都不期而遇","把日子過成詩","可愛是長久之計","想被偏愛，也想被例外","奶茶要全糖，愛情要滿分","不討好，不將就","綠色聊天，拒絕低俗"];
+  var ZODIAC=["水瓶座","雙魚座","牡羊座","金牛座","雙子座","巨蟹座","獅子座","處女座","天秤座","天蠍座","射手座","摩羯座"];
+  var REGIONS=["新竹","台中","台北","新北","桃園","台南","高雄","基隆","嘉義","宜蘭","花蓮","香港","澳門","新加坡","吉隆坡"];
+  var TAGS=["可御可甜","認證","寶藏女孩","聲控福利","軟萌妹子","元氣滿滿","慢熱型","小吃貨","貓系女友","溫柔姐姐","甜酷女孩","小仙女","梨渦淺笑","奶茶控","甜品控","愛笑","寶藏女孩","暖男一枚","陽光男孩"];
+  var FAM_NAMES=["心動連線","傾城","夜色溫柔","星河","糖罐子","歲月靜好","遇見","甜心小屋","不期而遇"];
+  var LEVELS=[3,5,8,12,15,18,20,22,25,30];
+
+  var LS_KEY="susu_profile_card_v1";
+  var inputs=["inName","inLevel","inSign","inRegion","inId","inAge","inZodiac","inFollowers","inFollowing","inPopular","inBadges","inFamName","inFamCnt","inBtn1","inBtn2"];
+  /* 封面/头像图的原始地址（dataURL 或相对路径），供家族封面与存档复用 */
+  var coverDataUrl=null, avatarDataUrl=null;
+
+  /* 状态栏小图标（海外常见系统图标，SVG 白色线稿，渲染时注入状态栏） */
+  var STATUS_ICONS={
+    alarm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/><path d="M5.5 3 3.5 5M18.5 3l2 2"/></svg>',
+    location:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>',
+    bluetooth:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M7 7l10 10-5 4.5v-17l5 4.5L7 17"/></svg>',
+    airplane:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.5 15.5v-2l-8.5-5V3.2a1.2 1.2 0 0 0-2.4 0v5.3l-8.5 5v2l8.5-2.7v5.4l-2.3 1.6v1.5l3.5-1 3.5 1v-1.5l-2.3-1.6v-5.4l8.5 2.7Z"/></svg>',
+    moon:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.5 8.5 0 0 1 9.8 3.4 8.5 8.5 0 1 0 20.6 14.2Z"/></svg>',
+    vpn:'<span class="vpn-txt">VPN</span>',
+    hotspot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.6 12h6.8"/></svg>',
+    lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.7"/></svg>'
+  };
+
+  /* 态態栏样式與图标渲染 */
+  function updateStatusBar(){
+    var style=$("inStatusStyle").value;
+    var scr=$("screen");
+    scr.classList.remove("st-island","st-notch","st-center");
+    if(style!=="ios")scr.classList.add("st-"+style);
+    /* Android 系样式显示电量百分比 */
+    $("battPct").style.display=(style==="android"||style==="notch"||style==="center")?"inline":"none";
+    /* 勾选的小图标注入态態栏（时间右側） */
+    var box=$("statusIcons");box.innerHTML="";
+    var checked=document.querySelectorAll("#iconChks input:checked");
+    for(var i=0;i<checked.length;i++){
+      var svg=STATUS_ICONS[checked[i].value];
+      if(!svg)continue;
+      var sp=document.createElement("span");sp.innerHTML=svg;box.appendChild(sp);
+    }
+    /* 勾选框高亮態 */
+    var labels=document.querySelectorAll("#iconChks .chk");
+    for(var j=0;j<labels.length;j++){
+      labels[j].classList.toggle("on",labels[j].querySelector("input").checked);
+    }
+  }
+
+  function randInt(min,max){return min+Math.floor(Math.random()*(max-min+1));}
+  function fmtNum(){var r=Math.random();if(r<0.3)return String(randInt(10,99));if(r<0.6)return String(randInt(100,9999));if(r<0.8)return (randInt(1,9)+"."+randInt(1,9))+"萬";return (randInt(1,99)+"."+randInt(1,9))+"萬";}
+
+  function set(el,pool){var v,cur=el.value;if(Array.isArray(pool)){for(var i=0;i<10;i++){v=pick(pool);if(v!==cur)break;}}else v=pool;el.value=v;}
+
+  /* ============ localStorage 自动保存 / 恢复 ============ */
+  function saveState(){
+    var s={
+      v:3,
+      inputs:{},
+      statusStyle:$("inStatusStyle").value,
+      statusIcons:(function(){var a=[];var c=document.querySelectorAll("#iconChks input:checked");for(var i=0;i<c.length;i++)a.push(c[i].value);return a;})(),
+      coverPos:$("coverImg").style.backgroundPosition||"50% 50%",
+      cover:$("coverImg").style.display!=="none"?coverDataUrl:null,
+      avatar:$("avatarImg").style.display!=="none"?avatarDataUrl:null,
+      avatarPos:{l:$("avatarBox").style.left||"",t:$("avatarBox").style.top||""}
+    };
+    inputs.forEach(function(id){s.inputs[id]=$(id).value;});
+    try{localStorage.setItem(LS_KEY,JSON.stringify(s));}catch(err){/* 图片过大超过配额时静默失敗 */}
+  }
+
+  function applyCoverToFam(){
+    if($("coverImg").style.display!=="none"&&coverDataUrl){
+      var fam=$("famCoverImg");
+      fam.style.backgroundImage='url("'+coverDataUrl+'")';
+      fam.style.display="block";
+      var fph=document.querySelector(".fm-ph");if(fph)fph.style.display="none";
+    }
+  }
+
+  function loadState(){
+    var raw=null;
+    try{raw=localStorage.getItem(LS_KEY);}catch(e){return false;}
+    if(!raw)return false;
+    var s=null;
+    try{s=JSON.parse(raw);}catch(e){return false;}
+    if(!s||!s.inputs)return false;
+    inputs.forEach(function(id){if(typeof s.inputs[id]==="string")$(id).value=s.inputs[id];});
+    if(s.statusStyle)$("inStatusStyle").value=s.statusStyle;
+    if(Array.isArray(s.statusIcons)){
+      var boxes=document.querySelectorAll("#iconChks input");
+      for(var i=0;i<boxes.length;i++)boxes[i].checked=s.statusIcons.indexOf(boxes[i].value)>=0;
+    }
+    updateStatusBar();
+    if(s.cover){
+      coverDataUrl=s.cover;
+      var ci=$("coverImg");
+      ci.style.backgroundImage='url("'+s.cover+'")';
+      ci.style.display="block";
+      $("coverBox").classList.add("has-cover");
+      $("upCoverPrev").src=s.cover;$("upCoverPrev").style.display="block";
+      if(s.coverPos)ci.style.backgroundPosition=s.coverPos;
+      applyCoverToFam();
+    }
+    if(s.avatar){
+      avatarDataUrl=s.avatar;
+      var ai=$("avatarImg");
+      ai.style.backgroundImage='url("'+s.avatar+'")';
+      ai.style.display="block";
+      $("avatarPh").style.display="none";
+      $("upAvatarPrev").src=s.avatar;$("upAvatarPrev").style.display="block";
+    }
+    if(s.avatarPos){
+      if(s.avatarPos.l)$("avatarBox").style.left=s.avatarPos.l;
+      if(s.avatarPos.t)$("avatarBox").style.top=s.avatarPos.t;
+    }
+    return true;
+  }
+
+  function rerender(){render();updateStatusBar();saveState();}
+
+  function shuffleAll(){
+    set($("inName"),NAMES);
+    set($("inLevel"),String(pick(LEVELS)));
+    set($("inSign"),SIGNS);
+    set($("inRegion"),REGIONS);
+    set($("inId"),String(randInt(10000000,99999999)));
+    set($("inAge"),String(randInt(18,28)));
+    set($("inZodiac"),ZODIAC);
+    set($("inFollowers"),fmtNum());
+    set($("inFollowing"),String(randInt(10,999)));
+    set($("inPopular"),fmtNum());
+    set($("inFamName"),FAM_NAMES);
+    set($("inFamCnt"),String(randInt(80,9999)));
+    var n=randInt(2,3),pool=TAGS.slice(),bs=[];
+    for(var i=0;i<n;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    set($("inBadges"),bs.join(", "));
+    randomAvatar();
+    rerender();
+  }
+
+  function randomAvatar(){
+    var i=randInt(1,32);
+    var src="avatars/cnf"+String(i).padStart(2,"0")+".jpg";
+    avatarDataUrl=src;
+    var ai=$("avatarImg");
+    ai.style.backgroundImage='url("'+src+'")';
+    ai.style.display="block";
+    $("avatarPh").style.display="none";
+    $("upAvatarPrev").src=src;$("upAvatarPrev").style.display="block";
+    /* 家族封面用一张头像（小方块，观感自然） */
+    var famSrc="avatars/cnf"+String(randInt(1,32)).padStart(2,"0")+".jpg";
+    var fam=$("famCoverImg");
+    fam.style.backgroundImage='url("'+famSrc+'")';
+    fam.style.display="block";
+    var fph0=document.querySelector(".fm-ph");if(fph0)fph0.style.display="none";
+  }
+
+  var badgeColors=["","b2","b3"];
+  function render(){
+    var name=$("inName").value.trim();
+    $("elName").textContent=name||"暱稱";
+    $("elName").classList.toggle("empty",!name);
+
+    var level=$("inLevel").value.trim();
+    var lvEl=$("elLevel");
+    if(level&&/^\d+$/.test(level)){lvEl.style.display="inline-flex";lvEl.textContent="Lv"+level;}
+    else lvEl.style.display="none";
+
+    var sign=$("inSign").value.trim();
+    $("elSign").textContent=sign;
+    $("signRow").style.display=sign?"block":"none";
+
+    var badgeRow=$("badgeRow");badgeRow.innerHTML="";
+    var bs=$("inBadges").value.split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean).slice(0,3);
+    if(bs.length){
+      bs.forEach(function(b,i){
+        var d=document.createElement("span");d.className="badge "+(badgeColors[i]||"");
+        if(b==="認證"||b==="认证"||b==="認證V"){d.innerHTML='<span class="tick">✓</span>認證';}
+        else d.textContent=b;
+        badgeRow.appendChild(d);
+      });
+      badgeRow.style.display="flex";
+    }else badgeRow.style.display="none";
+
+    var region=$("inRegion").value.trim(),id=$("inId").value.trim();
+    $("elRegion").textContent=region;$("elRegion2").textContent=region||"—";
+    $("metaSep").style.display=(region&&id)?"inline":"none";
+    $("elId").textContent=id;$("elId2").textContent=id||"—";
+
+    $("elFollowers").textContent=$("inFollowers").value.trim()||"0";
+    $("elFollowing").textContent=$("inFollowing").value.trim()||"0";
+    $("elPopular").textContent=$("inPopular").value.trim()||"0";
+    $("elAge").textContent=$("inAge").value.trim()||"—";
+    $("elZodiac").textContent=$("inZodiac").value.trim()||"—";
+
+    $("elFamName").textContent=$("inFamName").value.trim()||"家族名";
+    $("elFamCnt").textContent=($("inFamCnt").value.trim()||"0")+" 人";
+
+    $("elBtn1").textContent=$("inBtn1").value.trim()||"組CP";
+    $("elBtn2").textContent=$("inBtn2").value.trim()||"私聊";
+  }
+
+  function bindUpload(btnId,prevId,imgId){
+    var box=$(btnId),prev=$(prevId),fi=document.createElement("input");
+    fi.type="file";fi.accept="image/*";
+    box.addEventListener("click",function(){fi.click();});
+    fi.addEventListener("change",function(){
+      var f=fi.files[0];if(!f)return;
+      var r=new FileReader();
+      r.onload=function(e){
+        var url=e.target.result;
+        if(imgId==="coverImg"){
+          coverDataUrl=url;
+          var ci=$("coverImg");
+          ci.style.backgroundImage='url("'+url+'")';
+          ci.style.display="block";
+          $("coverBox").classList.add("has-cover");
+          ci.style.backgroundPosition="50% 50%";
+          applyCoverToFam();
+        }else{
+          avatarDataUrl=url;
+          var ai=$("avatarImg");
+          ai.style.backgroundImage='url("'+url+'")';
+          ai.style.display="block";
+          $("avatarPh").style.display="none";
+        }
+        if(prev){prev.src=url;prev.style.display="block";}
+        render();
+        saveState();
+      };
+      r.readAsDataURL(f);
+    });
+  }
+  bindUpload("upCover","upCoverPrev","coverImg");
+  bindUpload("upAvatar","upAvatarPrev","avatarImg");
+
+  /* ============ 封面拖动调整位置（background-position，天然限制在边界內） ============ */
+  (function(){
+    var box=$("coverBox"), img=$("coverImg");
+    var dragging=false, sx=0, sy=0, px=50, py=50;
+    function getPos(){ var m=/([\d.]+)%\s+([\d.]+)%/.exec(img.style.backgroundPosition||""); return m?[parseFloat(m[1]),parseFloat(m[2])]:[px,py]; }
+    function apply(x,y){
+      px=Math.max(0,Math.min(100,x)); py=Math.max(0,Math.min(100,y));
+      img.style.backgroundPosition=px+"% "+py+"%";
+    }
+    function start(cx,cy){
+      if(img.style.display==="none") return;
+      dragging=true; sx=cx; sy=cy; var p=getPos(); px=p[0]; py=p[1];
+      box.style.cursor="grabbing";
+    }
+    function move(cx,cy){
+      if(!dragging) return;
+      var r=box.getBoundingClientRect();
+      var dx=(cx-sx)/r.width*100, dy=(cy-sy)/r.height*100;
+      /* 拖动方向與 object-position 相反：向左拖 → 图片焦点右移 */
+      apply(px - dx, py - dy);
+      sx=cx; sy=cy;
+    }
+    function end(){ if(!dragging)return; dragging=false; box.style.cursor="grab"; saveState(); }
+    box.addEventListener("mousedown",function(e){
+      if(e.target.closest(".p-status,.nav-logo,.p-nav")) return;
+      start(e.clientX,e.clientY);
+    });
+    window.addEventListener("mousemove",function(e){ move(e.clientX,e.clientY); });
+    window.addEventListener("mouseup",end);
+    box.addEventListener("touchstart",function(e){
+      if(img.style.display==="none") return;
+      var t=e.touches[0]; start(t.clientX,t.clientY);
+    },{passive:true});
+    box.addEventListener("touchmove",function(e){
+      if(!dragging) return;
+      var t=e.touches[0]; move(t.clientX,t.clientY);
+      e.preventDefault();
+    },{passive:false});
+    box.addEventListener("touchend",end);
+    box.addEventListener("touchcancel",end);
+  })();
+
+  /* ============ 头像自由拖动（限制在卡片边界內，松手即保存） ============ */
+  (function(){
+    var av=$("avatarBox"), screen=$("screen");
+    var dragging=false, sx=0, sy=0, sl=0, st=0;
+    function start(cx,cy){
+      dragging=true; sx=cx; sy=cy;
+      sl=parseFloat(av.style.left)||av.offsetLeft;
+      st=parseFloat(av.style.top)||av.offsetTop;
+      av.style.cursor="grabbing";
+    }
+    function move(cx,cy){
+      if(!dragging) return;
+      var nl=sl+(cx-sx), nt=st+(cy-sy);
+      var maxL=screen.clientWidth-av.offsetWidth;
+      var maxT=screen.clientHeight-av.offsetHeight;
+      nl=Math.max(0,Math.min(maxL,nl));
+      nt=Math.max(0,Math.min(maxT,nt));
+      av.style.left=nl+"px";
+      av.style.top=nt+"px";
+    }
+    function end(){ if(!dragging)return; dragging=false; av.style.cursor="grab"; saveState(); }
+    av.addEventListener("mousedown",function(e){
+      if(e.button!==0) return;
+      e.preventDefault();
+      start(e.clientX,e.clientY);
+    });
+    window.addEventListener("mousemove",function(e){ move(e.clientX,e.clientY); });
+    window.addEventListener("mouseup",end);
+    av.addEventListener("touchstart",function(e){
+      var t=e.touches[0]; start(t.clientX,t.clientY);
+    },{passive:true});
+    av.addEventListener("touchmove",function(e){
+      if(!dragging) return;
+      var t=e.touches[0]; move(t.clientX,t.clientY);
+      e.preventDefault();
+    },{passive:false});
+    av.addEventListener("touchend",end);
+    av.addEventListener("touchcancel",end);
+  })();
+
+  inputs.forEach(function(id){$(id).addEventListener("input",rerender);});
+  $("inStatusStyle").addEventListener("change",rerender);
+  document.querySelectorAll("#iconChks input").forEach(function(inp){inp.addEventListener("change",rerender);});
+
+  var diceMap={
+    name:function(){set($("inName"),NAMES);},
+    level:function(){set($("inLevel"),String(pick(LEVELS)));},
+    sign:function(){set($("inSign"),SIGNS);},
+    region:function(){set($("inRegion"),REGIONS);},
+    id:function(){set($("inId"),String(randInt(10000000,99999999)));},
+    badges:function(){var n=randInt(2,3),pool=TAGS.slice(),bs=[];for(var i=0;i<n;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);set($("inBadges"),bs.join(", "));}
+  };
+  document.querySelectorAll(".dice").forEach(function(el){
+    el.addEventListener("click",function(e){
+      e.stopPropagation();
+      var k=el.getAttribute("data-d");
+      if(diceMap[k]){diceMap[k]();rerender();}
+    });
+  });
+
+  $("shuffleBtn").addEventListener("click",shuffleAll);
+
+  /* ============ 一键重置（確認后清空全部內容、图片與位置） ============ */
+  function doReset(){
+    try{localStorage.removeItem(LS_KEY);}catch(e){}
+    inputs.forEach(function(id){$(id).value="";});
+    coverDataUrl=null;avatarDataUrl=null;
+    var ci=$("coverImg");ci.style.backgroundImage="";ci.style.display="none";ci.style.backgroundPosition="50% 50%";
+    var ai=$("avatarImg");ai.style.backgroundImage="";ai.style.display="none";
+    ["upCoverPrev","upAvatarPrev"].forEach(function(id){$(id).style.display="none";});
+    var fam=$("famCoverImg");fam.style.backgroundImage="";fam.style.display="none";
+    var fph1=document.querySelector(".fm-ph");if(fph1)fph1.style.display="block";
+    $("avatarPh").style.display="block";
+    $("coverBox").classList.remove("has-cover");
+    $("avatarBox").style.left="";
+    $("avatarBox").style.top="";
+    $("inStatusStyle").value="ios";
+    document.querySelectorAll("#iconChks input").forEach(function(inp){inp.checked=false;});
+    render();
+    updateStatusBar();
+    saveState();
+  }
+  function confirmReset(){
+    if(confirm("确定要一键重置吗？\n所有输入文字、上传的封面与头像、拖动位置都会被清空，且无法复原。"))doReset();
+  }
+  $("resetAllBtn").addEventListener("click",confirmReset);
+  $("resetBtn").addEventListener("click",confirmReset);
+
+  /* ============ 导出 PNG & 闪传极速二维码 ============ */
+  function captureProfileCanvas(){
+    var screen=$("screen");
+    var clone=screen.cloneNode(true);
+    clone.style.position="absolute";
+    clone.style.left="0";
+    clone.style.top="0";
+    clone.style.margin="0";
+    clone.style.boxShadow="none";
+    var holder=document.createElement("div");
+    holder.setAttribute("data-export-holder","1");
+    holder.style.cssText="position:fixed;left:-20000px;top:0;width:390px;height:844px;overflow:hidden;z-index:-1;background:#161616;";
+    holder.appendChild(clone);
+    document.body.appendChild(holder);
+    return html2canvas(clone,{
+      backgroundColor:"#161616",
+      scale:2,
+      useCORS:true,
+      logging:false,
+      width:390,
+      height:844,
+      windowWidth:document.documentElement.scrollWidth,
+      windowHeight:document.documentElement.scrollHeight
+    }).then(function(canvas){
+      if(holder.parentNode)document.body.removeChild(holder);
+      return canvas;
+    },function(e){
+      if(holder.parentNode)document.body.removeChild(holder);
+      throw e;
+    });
+  }
+  $("dlBtn").addEventListener("click",function(){
+    captureProfileCanvas().then(function(canvas){
+      var a=document.createElement("a");
+      a.download="susu-profile.png";a.href=canvas.toDataURL("image/png");a.click();
+    }).catch(function(e){
+      console.error(e);alert("导出失败，请重试");
+    });
+  });
+  $("qrProfileBtn").addEventListener("click",function(){
+    if(!window.ShanchuanQR){alert("二维码模块未加载");return;}
+    ShanchuanQR.shareMedia({
+      title:"个人主页名片 · 手机扫码保存",
+      filename:"susu-profile-"+Date.now()+".png",
+      mimeType:"image/png",
+      type:"image",
+      estimatedSize:420000,
+      getBlob:function(){
+        return captureProfileCanvas().then(function(canvas){
+          return new Promise(function(resolve,reject){
+            if(canvas.toBlob){
+              canvas.toBlob(function(b){b?resolve(b):reject(new Error("PNG 编码失败"));},"image/png");
+            }else{
+              ShanchuanQR.dataUrlToBlob(canvas.toDataURL("image/png")).then(resolve,reject);
+            }
+          });
+        });
+      }
+    });
+  });
+
+  /* 态態栏：时间实时更新、电量随机（动態调整电池填充宽度） */
+  function setStatus(){
+    var d=new Date(),h=d.getHours(),m=d.getMinutes();
+    $("sTime").textContent=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
+  }
+  setStatus();setInterval(setStatus,15000);
+  var battPct=randInt(40,100);
+  var battFill=document.getElementById("battFill");
+  if(battFill){battFill.setAttribute("width",String(4+battPct*16/100));}
+  $("battPct").textContent=battPct+"%";
+
+  /* 首次载入：优先恢复 localStorage；无存档則填入奶糖預设 + 随机真人头像 */
+  var restored=loadState();
+  if(!restored)randomAvatar();
+  render();
+  updateStatusBar();
+})();
+</script>
+</body>
+</html>

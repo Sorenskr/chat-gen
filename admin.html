@@ -1,0 +1,1599 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>管理后台 · 聊天记录生成器</title>
+<link rel="icon" type="image/png" href="logo-susu.png">
+<script src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-cloud-sdk@dev/lib/index.global.js"></script>
+<style>
+:root{
+  --blue:#0066ff; --blue2:#00aaff; --deep:#0b1e4b;
+  --side-w:216px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Microsoft YaHei","Segoe UI",sans-serif;
+  background:#f2f5fb; color:#1c2333; font-size:14px; line-height:1.6; min-height:100vh;
+  display:flex;
+}
+button{font-family:inherit;cursor:pointer;border:none;background:none;}
+input,select,textarea{font-family:inherit;font-size:14px;color:#1c2333;outline:none;}
+
+/* ============ 登录 / 认主遮罩 ============ */
+.mask{position:fixed;inset:0;background:linear-gradient(160deg,#0b1e4b 0%,#16296b 55%,#2b2486 100%);z-index:900;display:flex;align-items:center;justify-content:center;padding:20px;}
+.mask.hide{display:none;}
+.auth-card{background:#fff;border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,.4);padding:30px 32px;width:400px;max-width:100%;}
+.auth-card .logo-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+.auth-card .logo-row svg{width:44px;height:44px;border-radius:12px;box-shadow:0 4px 12px rgba(123,44,216,.35);}
+.auth-card h2{font-size:18px;color:#14213d;}
+.auth-card .sub2{font-size:12px;color:#8592ad;margin-bottom:18px;}
+.auth-tabs{display:flex;background:#eef2fa;border-radius:11px;padding:4px;margin-bottom:18px;}
+.auth-tabs button{flex:1;padding:8px;border-radius:8px;font-size:13.5px;font-weight:600;color:#5a6580;transition:.18s;}
+.auth-tabs button.on{background:#fff;color:var(--blue);box-shadow:0 2px 8px rgba(20,35,80,.12);}
+.auth-form{display:none;}
+.auth-form.on{display:block;}
+.field2{margin-bottom:13px;}
+.field2 label{display:block;font-size:12.5px;color:#5a6580;font-weight:600;margin-bottom:6px;}
+.field2 .inp{width:100%;padding:10px 12px;border:1.5px solid #dde3ef;border-radius:11px;background:#fff;transition:.2s;}
+.field2 .inp:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,102,255,.22);}
+.code-row{display:flex;gap:8px;}
+.code-row .inp{flex:1;}
+.code-row button{flex:0 0 108px;font-size:12.5px;font-weight:600;border-radius:11px;background:#eef2fa;color:var(--blue);border:1px solid #d7e2f7;transition:.2s;}
+.code-row button:disabled{opacity:.5;cursor:not-allowed;}
+.auth-err{font-size:12.5px;color:#d64545;min-height:18px;margin-bottom:6px;}
+.auth-btn{width:100%;padding:11px;border-radius:12px;background:linear-gradient(135deg,#0066ff,#00aaff);color:#fff;font-size:14.5px;font-weight:700;box-shadow:0 6px 18px rgba(0,102,255,.35);transition:.2s;}
+.auth-btn:hover{transform:translateY(-1px);}
+.auth-btn:disabled{opacity:.6;cursor:not-allowed;transform:none;}
+.auth-tip{font-size:11.5px;color:#98a2b8;margin-top:12px;text-align:center;line-height:1.7;}
+.linklike{color:var(--blue);font-size:12px;cursor:pointer;}
+.claim-card{text-align:center;}
+.claim-card p{font-size:13.5px;color:#3a4660;margin:12px 0 18px;line-height:1.8;}
+
+/* ============ 侧边栏 ============ */
+.side{
+  width:var(--side-w);flex:0 0 var(--side-w);min-height:100vh;position:sticky;top:0;height:100vh;
+  background:linear-gradient(180deg,#0b1e4b 0%,#16296b 60%,#2b2486 100%);
+  color:#fff;display:flex;flex-direction:column;padding:20px 12px;
+}
+.side .logo{display:flex;align-items:center;gap:10px;padding:2px 8px 18px;border-bottom:1px solid rgba(255,255,255,.14);margin-bottom:14px;}
+.side .logo svg{width:36px;height:36px;border-radius:10px;flex:0 0 36px;box-shadow:0 3px 10px rgba(0,0,0,.3);}
+.side .logo .t1{font-size:15px;font-weight:700;}
+.side .logo .t2{font-size:11px;color:rgba(255,255,255,.6);}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;margin-bottom:4px;
+  color:rgba(255,255,255,.78);font-size:13.5px;font-weight:500;transition:.18s;text-align:left;width:100%;
+}
+.nav-item:hover{background:rgba(255,255,255,.10);color:#fff;}
+.nav-item.on{background:linear-gradient(90deg,#0066ff,#00aaff);color:#fff;box-shadow:0 4px 14px rgba(0,102,255,.4);}
+.nav-item .ico{width:20px;text-align:center;flex:0 0 20px;}
+.side .me{margin-top:auto;padding:12px;border-top:1px solid rgba(255,255,255,.14);}
+.side .me .em{font-size:11.5px;color:rgba(255,255,255,.66);word-break:break-all;margin-bottom:8px;}
+.side .me a.back{display:block;padding:8px;border-radius:10px;background:rgba(255,255,255,.10);color:#fff;font-size:12.5px;text-align:center;text-decoration:none;transition:.18s;}
+.side .me a.back:hover{background:rgba(255,255,255,.2);}
+.side .me button.out{width:100%;margin-top:6px;padding:8px;border-radius:10px;background:rgba(255,80,80,.18);color:#ffb3b3;font-size:12.5px;transition:.18s;}
+.side .me button.out:hover{background:rgba(255,80,80,.3);color:#fff;}
+
+/* ============ 主区域 ============ */
+.main{flex:1;min-width:0;padding:26px 30px 60px;}
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:14px;}
+.topbar h1{font-size:21px;font-weight:700;color:#14213d;}
+.topbar .note{font-size:12px;color:#8592ad;background:#fff;border:1px solid #e3e9f4;border-radius:10px;padding:7px 14px;max-width:560px;}
+.sec{display:none;}
+.sec.on{display:block;animation:fadeIn .25s;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+
+.card{background:#fff;border:1px solid #e6ebf5;border-radius:16px;box-shadow:0 4px 18px rgba(20,35,80,.05);padding:20px 22px;margin-bottom:16px;}
+.card h3{font-size:15px;font-weight:700;color:#14213d;margin-bottom:14px;display:flex;align-items:center;gap:8px;}
+.card h3::before{content:"";width:4px;height:16px;border-radius:2px;background:linear-gradient(180deg,#0066ff,#00aaff);}
+
+.field{margin-bottom:14px;}
+.field:last-child{margin-bottom:0;}
+.field label{display:block;font-size:12.5px;color:#5a6580;font-weight:600;margin-bottom:6px;}
+.inp,select.inp,textarea.inp{width:100%;padding:9px 12px;border:1.5px solid #dde3ef;border-radius:11px;background:#fff;transition:box-shadow .2s,border-color .2s;}
+.inp:focus{border-color:var(--blue);box-shadow:0 0 0 2px rgba(0,102,255,.22);}
+textarea.inp{resize:vertical;min-height:86px;line-height:1.7;}
+.row{display:flex;gap:12px;}
+.row>*{flex:1;}
+.hint{font-size:11.5px;color:#98a2b8;margin-top:4px;}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 16px;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0 14px;}
+
+.btn{display:inline-flex;align-items:center;gap:6px;padding:9px 20px;border-radius:11px;font-size:13.5px;font-weight:600;transition:.2s;}
+.btn:disabled{opacity:.55;cursor:not-allowed;}
+.btn-blue{background:linear-gradient(135deg,#0066ff,#00aaff);color:#fff;box-shadow:0 4px 14px rgba(0,102,255,.32);}
+.btn-blue:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 6px 18px rgba(0,102,255,.42);}
+.btn-gray{background:#eef2fa;color:#3a4660;border:1px solid #dbe2ee;}
+.btn-gray:hover{background:#e2e9f7;}
+.btn-red{background:#fff0f0;color:#d64545;border:1px solid #ffc9c9;}
+.btn-red:hover{background:#ffe2e2;}
+.save-bar{display:flex;gap:10px;align-items:center;margin-top:4px;flex-wrap:wrap;}
+.mini{font-size:11.5px;padding:4px 10px;border-radius:8px;background:#eef2fa;color:#3a4660;border:1px solid #dbe2ee;transition:.2s;}
+.mini:hover{background:#e2e9f7;}
+.mini.red:hover{background:#ffe9e9;color:#d64545;border-color:#ffc9c9;}
+
+/* 开关 */
+.sw-row{display:flex;align-items:center;justify-content:space-between;padding:10px 2px;border-bottom:1px dashed #edf1f8;}
+.sw-row:last-child{border-bottom:none;}
+.sw-row .lb{font-size:13.5px;color:#2a3350;font-weight:500;}
+.sw-row .ds{font-size:11.5px;color:#98a2b8;font-weight:400;margin-top:2px;}
+.switch{position:relative;width:44px;height:25px;flex:0 0 44px;margin-left:14px;}
+.switch input{opacity:0;width:0;height:0;}
+.sl{position:absolute;inset:0;background:#cfd6e6;border-radius:999px;transition:.25s;cursor:pointer;}
+.sl::before{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;top:3px;left:3px;transition:.25s;box-shadow:0 1px 4px rgba(0,0,0,.25);}
+.switch input:checked + .sl{background:linear-gradient(90deg,#0066ff,#00aaff);}
+.switch input:checked + .sl::before{transform:translateX(19px);}
+
+/* 概览 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:16px;}
+.stat{background:#fff;border:1px solid #e6ebf5;border-radius:16px;padding:18px 20px;box-shadow:0 4px 18px rgba(20,35,80,.05);}
+.stat .v{font-size:26px;font-weight:800;color:#14213d;line-height:1.2;}
+.stat .k{font-size:12px;color:#8592ad;margin-top:4px;}
+.stat .v.blue{color:var(--blue);}
+
+/* 对话编辑器 */
+.msg-item{display:flex;gap:10px;align-items:flex-start;background:#f8fafd;border:1px solid #e6ebf4;border-radius:12px;padding:10px 12px;margin-bottom:9px;}
+.msg-item select{flex:0 0 108px;}
+.msg-item textarea{flex:1;min-height:52px;font-size:13px;}
+.msg-ops{display:flex;flex-direction:column;gap:5px;flex:0 0 auto;}
+.msg-ops button{width:28px;height:28px;border-radius:8px;background:#eef2fa;border:1px solid #dbe2ee;font-size:12px;color:#3a4660;}
+.msg-ops button:hover{background:#e2e9f7;}
+.msg-ops button.del:hover{background:#ffe9e9;color:#d64545;border-color:#ffc9c9;}
+.msg-img{font-size:11px;color:#8592ad;display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.msg-img img{height:34px;border-radius:6px;border:1px solid #dbe2ee;}
+.add-row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;}
+
+/* 头像管理 */
+.ava-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;}
+.ava-box{text-align:center;background:#f8fafd;border:1px solid #e6ebf4;border-radius:14px;padding:16px 12px;}
+.ava-box .pv{width:88px;height:88px;border-radius:50%;margin:0 auto 10px;background:#e8ecf3;display:flex;align-items:center;justify-content:center;overflow:hidden;font-size:12px;color:#98a2b8;border:2px dashed #c3ccdd;}
+.ava-box .pv.rect{width:100%;height:110px;border-radius:12px;}
+.ava-box .pv img{width:100%;height:100%;object-fit:cover;}
+.ava-box .nm{font-size:13px;font-weight:600;color:#2a3350;margin-bottom:8px;}
+.ava-box .ops{display:flex;gap:6px;justify-content:center;}
+
+/* 反馈 */
+.fb-item{display:flex;gap:12px;background:#f8fafd;border:1px solid #e6ebf4;border-radius:12px;padding:12px 14px;margin-bottom:9px;align-items:flex-start;}
+.fb-item .idx{flex:0 0 26px;height:26px;border-radius:8px;background:linear-gradient(135deg,#0066ff,#00aaff);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;}
+.fb-item .tx{flex:1;white-space:pre-wrap;word-break:break-word;font-size:13.5px;}
+.fb-item .tm{font-size:11.5px;color:#98a2b8;margin-top:5px;}
+.fb-item .del{flex:0 0 auto;color:#c3ccdd;font-size:14px;padding:2px 6px;border-radius:6px;}
+.fb-item .del:hover{color:#d64545;background:#ffe9e9;}
+.empty{text-align:center;color:#98a2b8;padding:34px 0;font-size:13px;}
+
+#toast{position:fixed;top:26px;left:50%;transform:translateX(-50%) translateY(-12px);background:rgba(14,24,56,.93);color:#fff;font-size:13px;padding:10px 22px;border-radius:12px;z-index:990;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+#loading{position:fixed;inset:0;background:linear-gradient(160deg,#0b1e4b,#2b2486);z-index:950;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px;letter-spacing:1px;}
+#loading.hide{display:none;}
+
+@media (max-width:1100px){ .stats{grid-template-columns:repeat(2,1fr);} .grid2,.grid3{grid-template-columns:1fr;} .ava-grid{grid-template-columns:1fr;} }
+@media (max-width:760px){
+  body{flex-direction:column;}
+  .side{width:100%;flex:none;height:auto;min-height:0;position:static;flex-direction:row;flex-wrap:wrap;align-items:center;}
+  .side .logo{border:none;margin:0;padding:0 10px 0 0;}
+  .nav-item{width:auto;margin:0;}
+  .nav-item .lb-t{display:none;}
+  .side .me{margin:0 0 0 auto;border:none;padding:0;display:flex;gap:8px;align-items:center;}
+  .side .me .em{display:none;margin:0;}
+  .main{padding:18px 14px 40px;}
+}
+</style>
+</head>
+<body>
+
+<div id="loading">正在连接云端后台 …</div>
+
+<!-- ============ 登录 ============ -->
+<div class="mask hide" id="loginView">
+  <div class="auth-card">
+    <div class="logo-row">
+      <img id="adLogoB" src="logo-susu.png" alt="logo" style="width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(36,200,246,.35);">
+      <div><h2>聊天记录生成器 · 管理后台</h2><div class="sub2">管理员登录后可控制前台页面的一切内容</div></div>
+    </div>
+    <div class="auth-tabs">
+      <button class="on" data-tab="login">登录</button>
+      <button data-tab="init" id="tabInit" style="display:none;">首次初始化</button>
+    </div>
+
+    <div class="auth-form on" id="formLogin">
+      <div class="field2"><label>邮箱</label><input class="inp" id="liEmail" type="email" placeholder="管理员邮箱"></div>
+      <div class="field2"><label>密码</label><input class="inp" id="liPass" type="password" placeholder="请输入密码"></div>
+      <div class="auth-err" id="liErr"></div>
+      <button class="auth-btn" id="liBtn">登 录</button>
+      <div class="auth-tip">忘记密码？<span class="linklike" id="goReset">通过邮箱验证码重置</span></div>
+    </div>
+
+    <div class="auth-form" id="formInit">
+      <div class="field2"><label>管理员邮箱（已锁定）</label><input class="inp" id="inEmail" type="email" value="jiemucn@foxmail.com" readonly style="background:#f2f5fb;color:#5a6580;"></div>
+      <div class="field2"><label>验证码</label>
+        <div class="code-row"><input class="inp" id="inCode" placeholder="6 位验证码" maxlength="8"><button id="inSend" type="button">获取验证码</button></div>
+      </div>
+      <div class="field2"><label>设置密码</label><input class="inp" id="inPass" type="password" placeholder="设置你的管理密码（至少 6 位）"></div>
+      <div class="auth-err" id="inErr"></div>
+      <button class="auth-btn" id="inBtn">创建超级管理员并登录</button>
+      <div class="auth-tip">此入口仅在后台还没有管理员时出现一次；<br>创建成功后自动消失，其他人无法注册。</div>
+    </div>
+
+    <div class="auth-form" id="formReset">
+      <div class="field2"><label>邮箱</label><input class="inp" id="rsEmail" type="email" placeholder="注册时使用的邮箱"></div>
+      <div class="field2"><label>验证码</label>
+        <div class="code-row"><input class="inp" id="rsCode" placeholder="邮箱收到的验证码" maxlength="8"><button id="rsSend" type="button">获取验证码</button></div>
+      </div>
+      <div class="field2"><label>新密码</label><input class="inp" id="rsPass" type="password" placeholder="至少 6 位"></div>
+      <div class="auth-err" id="rsErr"></div>
+      <button class="auth-btn" id="rsBtn">重置密码并登录</button>
+      <div class="auth-tip"><span class="linklike" id="backLogin">← 返回登录</span></div>
+    </div>
+  </div>
+</div>
+
+<!-- ============ 认主（第一位管理员） ============ -->
+<div class="mask hide" id="claimView">
+  <div class="auth-card claim-card">
+    <div class="logo-row" style="justify-content:center;">
+      <img id="adLogoC" src="logo-susu.png" alt="logo" style="width:44px;height:44px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(36,200,246,.35);">
+    </div>
+    <h2>初始化管理员</h2>
+    <p>当前后台还没有管理员。<br>点击下方按钮，将当前登录账号（jiemucn@foxmail.com）<br>设为唯一超级管理员，此后任何人都无法再注册或接管。</p>
+    <div class="auth-err" id="clErr" style="text-align:center;"></div>
+    <button class="auth-btn" id="claimBtn">接管后台，成为唯一管理员</button>
+  </div>
+</div>
+
+<!-- ============ 无权访问 ============ -->
+<div class="mask hide" id="denyView">
+  <div class="auth-card claim-card">
+    <h2>无权访问</h2>
+    <p>当前登录账号不是本后台的管理员。<br>如有疑问请联系网站所有者。</p>
+    <button class="auth-btn" id="denyLogout">退出登录</button>
+  </div>
+</div>
+
+<!-- ============ 侧边栏 ============ -->
+<aside class="side" id="adminShell" style="display:none;">
+  <div class="logo">
+    <img id="adLogoA" src="logo-susu.png" alt="logo" style="width:36px;height:36px;border-radius:10px;object-fit:cover;box-shadow:0 3px 10px rgba(0,0,0,.3);flex:0 0 36px;">
+    <div><div class="t1">管理后台</div><div class="t2">聊天记录生成器</div></div>
+  </div>
+  <button class="nav-item on" data-sec="dash"><span class="ico">📊</span><span class="lb-t">数据概览</span></button>
+  <button class="nav-item" data-sec="site"><span class="ico">📝</span><span class="lb-t">网站文案</span></button>
+  <button class="nav-item" data-sec="page"><span class="ico">📱</span><span class="lb-t">页面配置</span></button>
+  <button class="nav-item" data-sec="chat"><span class="ico">💬</span><span class="lb-t">对话内容</span></button>
+  <button class="nav-item" data-sec="img"><span class="ico">🖼️</span><span class="lb-t">头像与图片</span></button>
+  <button class="nav-item" data-sec="feat"><span class="ico">🎛️</span><span class="lb-t">功能开关</span></button>
+  <button class="nav-item" data-sec="fb"><span class="ico">📮</span><span class="lb-t">反馈管理</span></button>
+  <button class="nav-item" data-sec="data"><span class="ico">🗄️</span><span class="lb-t">数据管理</span></button>
+  <div class="me">
+    <div class="em" id="meEmail"></div>
+    <a class="back" href="index.html" target="_blank">查看前台页面 →</a>
+    <button class="out" id="btnLogout">退出登录</button>
+  </div>
+</aside>
+
+<!-- ============ 主区域 ============ -->
+<main class="main" id="adminMain" style="display:none;">
+  <div class="topbar">
+    <h1 id="secTitle">数据概览</h1>
+    <div class="note">所有内容保存在云端，保存后对所有访客立即生效（前台刷新页面后可见最新内容）。</div>
+  </div>
+
+  <!-- ===== 数据概览 ===== -->
+  <section class="sec on" id="sec-dash">
+    <div class="stats">
+      <div class="stat"><div class="v blue" id="dFbCount">-</div><div class="k">收到反馈（条）</div></div>
+      <div class="stat"><div class="v" id="dMsgCount">-</div><div class="k">云端对话消息（条）</div></div>
+      <div class="stat"><div class="v" id="dTheme" style="font-size:19px;padding-top:5px;">-</div><div class="k">前台聊天软件页面</div></div>
+      <div class="stat"><div class="v" id="dDevice" style="font-size:19px;padding-top:5px;">-</div><div class="k">前台手机型号</div></div>
+    </div>
+    <div class="card">
+      <h3>快捷操作</h3>
+      <div class="save-bar">
+        <button class="btn btn-blue" data-go="chat">编辑对话内容</button>
+        <button class="btn btn-gray" data-go="page">修改页面配置</button>
+        <button class="btn btn-gray" data-go="fb">查看用户反馈</button>
+        <button class="btn btn-green" style="background:#e8f9f0;color:#0d9463;border:1px solid #b9ecd6;" onclick="window.open('index.html','_blank')">在新标签页打开前台 →</button>
+      </div>
+    </div>
+    <div class="card">
+      <h3>云端状态</h3>
+      <div class="hint" id="dCloud" style="font-size:13px;color:#3a4660;">读取中…</div>
+      <div class="hint">当前版本号：<b id="dVer">-</b>（每次保存对话内容会自动 +1，前台据此刻断是否覆盖访客本地修改）</div>
+    </div>
+  </section>
+
+  <!-- ===== 网站文案 ===== -->
+  <section class="sec" id="sec-site">
+    <div class="card">
+      <h3>顶部导航</h3>
+      <div class="grid2">
+        <div class="field"><label>主标题</label><input class="inp" id="s_siteTitle"></div>
+        <div class="field"><label>副标题</label><input class="inp" id="s_siteSub"></div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>胶囊标签 1（留空则隐藏）</label><input class="inp" id="s_pill1"></div>
+        <div class="field"><label>胶囊标签 2</label><input class="inp" id="s_pill2"></div>
+        <div class="field"><label>胶囊标签 3</label><input class="inp" id="s_pill3"></div>
+      </div>
+      <div class="field"><label>Footer 标语（slogan）</label><input class="inp" id="s_footerSlogan"></div>
+    </div>
+    <div class="card">
+      <h3>网站 Logo</h3>
+      <div class="ava-box">
+        <div class="pv" id="i_logo"><span>未设置</span></div>
+        <div class="nm">网站 Logo（前台顶栏 / Footer / 浏览器标签图标，不上传则用内置款）</div>
+        <div class="ops">
+          <button class="mini" id="s_logoUp">上传 Logo</button>
+          <button class="mini red" id="s_logoRm">移除</button>
+        </div>
+      </div>
+      <input type="file" id="s_logoFile" accept="image/*" hidden>
+      <div class="field" style="margin-top:12px;"><label>内置 Logo 默认样式（未上传自定义 Logo 时生效；访客也可在前台顶栏自行切换）</label>
+        <select class="inp" id="s_logoStyle">
+          <option value="blue">蓝色款（目前版）</option>
+          <option value="purple">紫色款（下版本）</option>
+        </select>
+      </div>
+      <div class="hint" style="margin-top:10px;">上传后点击下方「保存网站文案」推送给所有访客；建议正方形图片，界面内自动压缩。</div>
+    </div>
+    <div class="card">
+      <h3>首次进入弹窗</h3>
+      <div class="grid2">
+        <div class="field"><label>弹窗标题</label><input class="inp" id="s_wmTitle"></div>
+        <div class="field"><label>更新时间行</label><input class="inp" id="s_wmTime"></div>
+      </div>
+      <div class="field"><label>「本次新增」内容（每行一条）</label><textarea class="inp" id="s_wmNew" rows="5"></textarea></div>
+      <div class="field"><label>「本次优化」内容（每行一条）</label><textarea class="inp" id="s_wmOpt" rows="3"></textarea></div>
+      <div class="field"><label>注意事项提示框</label><textarea class="inp" id="s_wmWarn" rows="2"></textarea></div>
+      <div class="grid2">
+        <div class="field"><label>按钮文字</label><input class="inp" id="s_wmBtn"></div>
+        <div class="field"><label>弹窗版本号（改版本号 = 所有访客重新弹一次）</label><input class="inp" id="s_modalVer"></div>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-blue" id="siteSave">保存网站文案</button>
+      <button class="btn btn-gray" id="siteReset">恢复默认文案</button>
+    </div>
+  </section>
+
+  <!-- ===== 页面配置 ===== -->
+  <section class="sec" id="sec-page">
+    <div class="card">
+      <h3>聊天软件与机型</h3>
+      <div class="grid2">
+        <div class="field"><label>聊天软件页面</label>
+          <select class="inp" id="p_theme">
+            <option value="laya">Laya</option><option value="wa">WhatsApp</option>
+            <option value="line">LINE</option><option value="tg">Telegram</option>
+            <option value="wx">微信 WeChat</option><option value="wk">Laya 白底（原 wakoo）</option>
+          </select>
+        </div>
+        <div class="field"><label>手机型号</label>
+          <select class="inp" id="p_device">
+            <option value="ip15pro">iPhone 15 Pro（苹果 · 灵动岛）</option>
+            <option value="ip15">iPhone 15（苹果 · 灵动岛）</option>
+            <option value="ipse">iPhone SE（苹果 · Home 键）</option>
+            <option value="pixel8">Android · Pixel 8（安卓 · 打孔屏）</option>
+            <option value="s24">Android · 三星 S24（安卓 · 打孔屏）</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>对方资料</h3>
+      <div class="grid2">
+        <div class="field"><label>对方称号</label><input class="inp" id="p_name"></div>
+        <div class="field"><label>称号 emoji（如 🍓）</label><input class="inp" id="p_nameEmoji" maxlength="4"></div>
+      </div>
+      <div class="field"><label>对方性别（一键换人与随机头像按此生成）</label>
+        <select class="inp" id="p_sex">
+          <option value="f">女生</option>
+          <option value="m">男生</option>
+        </select>
+      </div>
+      <div class="field"><label>我的消息（备注）</label><input class="inp" id="p_note"></div>
+      <div class="grid3">
+        <div class="field"><label>年龄</label><input class="inp" id="p_age" type="number" min="1" max="99"></div>
+        <div class="field"><label>等级 Lv</label><input class="inp" id="p_level" type="number" min="0" max="99"></div>
+        <div class="field"><label>未读数</label><input class="inp" id="p_unread" type="number" min="0" max="99"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>地区</label>
+          <select class="inp" id="p_region">
+            <option>台中</option><option>台北</option><option>新北</option><option>桃园</option>
+            <option>新竹</option><option>台南</option><option>高雄</option><option>基隆</option>
+            <option>嘉义</option><option>宜兰</option><option>花莲</option><option>台东</option>
+            <option>屏东</option><option>彰化</option><option>南投</option><option>云林</option>
+            <option>苗栗</option><option>澎湖</option><option>金门</option><option>连江</option>
+            <option>香港</option><option>澳门</option><option>新加坡</option><option>吉隆坡</option>
+            <option>其他</option>
+          </select>
+        </div>
+        <div class="field"><label>距离（km）</label><input class="inp" id="p_distance" type="number" min="0"></div>
+      </div>
+      <div class="field"><label>个性签名（Ta说）</label><input class="inp" id="p_bio"></div>
+      <div class="field"><label>个性标签（4 个，空格分隔）</label><input class="inp" id="p_tags" placeholder="中二少女 人皮话多 古灵精怪 可御可甜"></div>
+      <div class="grid2">
+        <div class="field"><label>语音房横幅文字</label><input class="inp" id="p_bannerText"></div>
+        <div class="field"><label>品牌气态标题（Laya 顶栏）</label><input class="inp" id="p_brandTitle"></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label>品牌气泡文字颜色</label><input class="inp" id="p_brandColor" type="color" style="height:42px;padding:4px;"></div>
+      </div>
+      <div class="sw-row"><div><div class="lb">显示「在线」状态</div></div><label class="switch"><input type="checkbox" id="p_showOnline"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">显示「加好友」按钮</div></div><label class="switch"><input type="checkbox" id="p_showAddFriend"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">语音房横幅</div></div><label class="switch"><input type="checkbox" id="p_showBanner"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">表情图标（底部工具栏 😀）</div></div><label class="switch"><input type="checkbox" id="p_showEmoji"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">页面卡片「IP：位置」</div></div><label class="switch"><input type="checkbox" id="p_showIP"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">「NEW」徽章</div></div><label class="switch"><input type="checkbox" id="p_isNew"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">显示资料卡片</div></div><label class="switch"><input type="checkbox" id="p_showCard"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">显示个性标签</div></div><label class="switch"><input type="checkbox" id="p_showTags"><span class="sl"></span></label></div>
+      <div class="grid2">
+        <div class="field"><label>文字徽章（逗号分隔，最多 3 个）</label><input class="inp" id="p_nameBadges" placeholder="聘,诉"></div>
+        <div class="field"><label>P 徽章数字（0＝隐藏）</label><input class="inp" id="p_cpNum" type="number" min="0" max="999"></div>
+      </div>
+      <button class="btn btn-blue" id="p_shuffle" style="margin-top:10px;background:linear-gradient(95deg,#7b2ff7,#c44df0);border:none;">🎲 一键换人（AI 生成昵称签名 + 随机头像）</button>
+      <div class="hint">点这里随机生成一整套新的人物资料（含头像）；生成后记得点下方「保存页面配置」和到「头像与图片」页保存头像才会推送给访客。</div>
+    </div>
+    <div class="card">
+      <h3>状态栏</h3>
+      <div class="grid3">
+        <div class="field"><label>时间</label><input class="inp" id="p_time"></div>
+        <div class="field"><label>信号强度</label>
+          <select class="inp" id="p_signal">
+            <option value="4">满格（4 格）</option><option value="3">3 格</option>
+            <option value="2">2 格</option><option value="1">1 格</option><option value="0">无信号</option>
+          </select>
+        </div>
+        <div class="field"><label>网络类型</label>
+          <select class="inp" id="p_network">
+            <option value="5g">5G</option><option value="4g">4G</option>
+            <option value="lte">LTE</option><option value="wifi">Wi-Fi</option><option value="off">不显示</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid3">
+        <div class="field"><label>电量（0–100）</label><input class="inp" id="p_battery" type="number" min="0" max="100"></div>
+        <div class="field"><label>屏幕亮度（0–100）</label><input class="inp" id="p_brightness" type="number" min="0" max="100"></div>
+        <div class="field"><label>聊天背景</label>
+          <select class="inp" id="p_bg">
+            <option value="theme">跟随主题默认</option><option value="white">白色</option>
+            <option value="deep">深蓝</option><option value="orange">橙红</option>
+            <option value="green">墨绿</option><option value="purple">紫</option>
+            <option value="slate">青灰</option><option value="black">纯黑</option>
+          </select>
+        </div>
+      </div>
+      <div class="sw-row"><div><div class="lb">状态栏显示电量数字</div></div><label class="switch"><input type="checkbox" id="p_showBattNum"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">正在充电（⚡）</div></div><label class="switch"><input type="checkbox" id="p_charging"><span class="sl"></span></label></div>
+      <div class="sw-row"><div><div class="lb">静音模式（🔕）</div></div><label class="switch"><input type="checkbox" id="p_silent"><span class="sl"></span></label></div>
+      <div class="field"><label>状态栏附加图标（可叠加）</label>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;font-size:13px;color:#3a4660;">
+          <label><input type="checkbox" id="p_exBt"> 蓝牙</label>
+          <label><input type="checkbox" id="p_exBtHp"> 蓝牙耳机</label>
+          <label><input type="checkbox" id="p_exDnd"> 勿扰</label>
+          <label><input type="checkbox" id="p_exLoc"> 定位</label>
+          <label><input type="checkbox" id="p_exAlarm"> 闹钟</label>
+          <label><input type="checkbox" id="p_exHotspot"> 热点</label>
+          <label><input type="checkbox" id="p_exVpn"> VPN</label>
+          <label><input type="checkbox" id="p_exLock"> 旋锁</label>
+        </div>
+      </div>
+      <div class="field"><label>状态栏自定义文字（显示在时间旁，留空不显示）</label><input class="inp" id="p_sbText" maxlength="10"></div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-blue" id="pageSave">保存页面配置</button>
+      <span class="hint">不会覆盖对话消息与头像，仅保存本页字段。</span>
+    </div>
+  </section>
+
+  <!-- ===== 对话内容 ===== -->
+  <section class="sec" id="sec-chat">
+    <div class="card">
+      <h3>消息列表（保存后对所有访客生效）</h3>
+      <div id="chatEditor"></div>
+      <div class="add-row">
+        <button class="mini" data-add="them">＋ 对方消息</button>
+        <button class="mini" data-add="me">＋ 我消息</button>
+        <button class="mini" data-add="system">＋ 系统提示</button>
+        <button class="mini" data-add="time">＋ 时间戳</button>
+        <button class="mini" data-add="image">＋ 图片</button>
+        <button class="mini" data-add="video">＋ 影片</button>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-blue" id="chatSave">保存对话内容</button>
+      <button class="btn btn-gray" id="chatTpl">套用「甜蜜氛围」模板</button>
+      <span class="hint">消息内容写简体即可，前台会自动转成繁体显示。</span>
+    </div>
+  </section>
+
+  <!-- ===== 头像与图片 ===== -->
+  <section class="sec" id="sec-img">
+    <div class="card">
+      <h3>图片管理</h3>
+      <div class="ava-grid">
+        <div class="ava-box">
+          <div class="pv" id="i_avatar"><span>未设置</span></div>
+          <div class="nm">对方头像（员工端默认头像）</div>
+          <div class="ops">
+            <button class="mini" data-up="avatar">上传</button>
+            <button class="mini" data-rd="avatar">随机生成</button>
+            <button class="mini red" data-rm="avatar">移除</button>
+          </div>
+        </div>
+        <div class="ava-box">
+          <div class="pv" id="i_myAvatar"><span>未设置</span></div>
+          <div class="nm">我的头像（员工端默认头像，不上传则员工端每次打开自动生成）</div>
+          <div class="ops">
+            <button class="mini" data-up="myAvatar">上传</button>
+            <button class="mini" data-rd="myAvatar">随机生成</button>
+            <button class="mini red" data-rm="myAvatar">移除</button>
+          </div>
+        </div>
+        <div class="ava-box">
+          <div class="pv rect" id="i_bgImage"><span>未设置</span></div>
+          <div class="nm">自定义聊天背景图</div>
+          <div class="ops">
+            <button class="mini" data-up="bgImage">上传</button>
+            <button class="mini red" data-rm="bgImage">移除</button>
+          </div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:10px;">这里上传的头像保存后，就是所有员工（访客）打开工具时看到的默认头像；「随机生成」会从在线真人头像库按性别抓一张。建议单图控制在 500KB 以内（界面内会自动压缩），保存后立即推送生效。</div>
+    </div>
+    <input type="file" id="imgFile" accept="image/*" hidden>
+    <div class="save-bar">
+      <button class="btn btn-blue" id="imgSave">保存图片到云端</button>
+    </div>
+  </section>
+
+  <!-- ===== 功能开关 ===== -->
+  <section class="sec" id="sec-feat">
+    <div class="card">
+      <h3>前台功能开关</h3>
+      <div class="sw-row">
+        <div><div class="lb">保存为 PNG 图片</div><div class="ds">关闭后前台导出按钮置灰不可用</div></div>
+        <label class="switch"><input type="checkbox" id="f_enablePNG"><span class="sl"></span></label>
+      </div>
+      <div class="sw-row">
+        <div><div class="lb">录制为 MP4 影片</div><div class="ds">关闭后前台录屏按钮置灰不可用</div></div>
+        <label class="switch"><input type="checkbox" id="f_enableREC"><span class="sl"></span></label>
+      </div>
+      <div class="sw-row">
+        <div><div class="lb">右侧悬浮按钮</div><div class="ds">问题与反馈 / 矩阵控制台 / 使用说明</div></div>
+        <label class="switch"><input type="checkbox" id="f_showFabs"><span class="sl"></span></label>
+      </div>
+      <div class="sw-row">
+        <div><div class="lb">首次进入弹窗</div><div class="ds">关闭后任何访客都不再弹出更新公告</div></div>
+        <label class="switch"><input type="checkbox" id="f_showWelcome"><span class="sl"></span></label>
+      </div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-blue" id="featSave">保存功能开关</button>
+    </div>
+  </section>
+
+  <!-- ===== 反馈管理 ===== -->
+  <section class="sec" id="sec-fb">
+    <div class="card">
+      <h3>用户反馈（共 <span id="fbTotal">0</span> 条，最新：<span id="fbLatest">暂无</span>）</h3>
+      <div id="fbList"></div>
+    </div>
+    <div class="save-bar">
+      <button class="btn btn-gray" id="fbExport">导出 JSON</button>
+      <button class="btn btn-red" id="fbClear">清空全部反馈</button>
+    </div>
+  </section>
+
+  <!-- ===== 数据管理 ===== -->
+  <section class="sec" id="sec-data">
+    <div class="card">
+      <h3>修改管理密码</h3>
+      <div class="save-bar" style="flex-direction:column;align-items:stretch;gap:10px;max-width:420px;">
+        <input class="inp" id="pwOld" type="password" placeholder="当前密码">
+        <input class="inp" id="pwNew" type="password" placeholder="新密码（至少 6 位）">
+        <input class="inp" id="pwNew2" type="password" placeholder="再输入一次新密码">
+        <div class="auth-err" id="pwErr"></div>
+        <button class="btn btn-blue" id="pwBtn">确认修改密码</button>
+      </div>
+      <div class="hint">修改成功后下次登录使用新密码；账号始终为 jiemucn@foxmail.com，不可更改。</div>
+    </div>
+    <div class="card">
+      <h3>备份与恢复</h3>
+      <div class="save-bar">
+        <button class="btn btn-blue" id="dataExport">导出全部数据（JSON）</button>
+        <button class="btn btn-gray" id="dataImport">导入数据</button>
+        <input type="file" id="dataFile" accept="application/json" hidden>
+      </div>
+      <div class="hint">导出内容包含：网站文案、页面配置、对话消息、头像图片、功能开关、全部反馈。</div>
+    </div>
+    <div class="card">
+      <h3>重置</h3>
+      <div class="save-bar">
+        <button class="btn btn-gray" id="dataResetState">重置前台页面配置与对话</button>
+        <button class="btn btn-gray" id="dataResetSite">重置网站文案与开关</button>
+      </div>
+      <div class="hint">重置会立即推送给所有访客，且不可恢复，建议先导出备份。</div>
+    </div>
+  </section>
+</main>
+
+<div id="toast"></div>
+
+<script>
+/* ================= 云端客户端 ================= */
+var CLOUD = null;
+try{
+  if (typeof WorkBuddyCloud === "undefined" || !WorkBuddyCloud.createWorkBuddyCloud) throw new Error("SDK 未加载");
+  CLOUD = WorkBuddyCloud.createWorkBuddyCloud({
+    endpoint: "https://laya-chatgen.app.workbuddy.host",
+    oauthRelayBaseUrl: "https://www.workbuddy.cn/v2/as/genie-baas/oauth",
+    publishableKey: "wbpk_SMLEY6wdo5TNG6Jhdcskvy_FwkF9URMwdyN8GwQzf5riyf9QK0vTKoR"
+  });
+}catch(e){}
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;"); }
+function toast(msg){
+  var t=$("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(t._tm); t._tm=setTimeout(function(){ t.classList.remove("show"); },2400);
+}
+function uid(){ return "m" + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function fmtTs(v){
+  var d = new Date(v);
+  if(isNaN(d.getTime())) return String(v);
+  function p(n){ return String(n).padStart(2,"0"); }
+  return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes());
+}
+
+/* ================= 默认值（与前台保持一致） ================= */
+function fmtTimeStr(d){
+  d = d || new Date();
+  return (d.getMonth()+1) + "/" + d.getDate() + " " + d.getHours() + ":" + String(d.getMinutes()).padStart(2,"0");
+}
+var TPL_SWEET = [
+  { type:"time", text: fmtTimeStr(new Date(Date.now()-40*60000)) },
+  { type:"them", text:"咦～看到你也在 Laya，感覺我們真的很有緣" },
+  { type:"me",   text:"真的嗎？你也喜歡看海？" },
+  { type:"them", text:"超愛的！上週才去了海邊，拍了好多照片" },
+  { type:"me",   text:"那下次一起去看海吧🌊" },
+  { type:"them", text:"好啊！Laya 上聊了這麼久，終於要見面了" },
+  { type:"me",   text:"心動連線成功，約起來！" }
+];
+function defaultMessages(){
+  return TPL_SWEET.map(function(m){
+    return { id:uid(), type:m.type, text:m.text, side:(m.type==="me")?"me":"them", folded:false };
+  });
+}
+function defaultState(){
+  return {
+    theme:"laya", device:"ip15pro", sex:"f",
+    avatar:null, myAvatar:null,
+    name:"雨爱", note:"", nameEmoji:"🍓",
+    showOnline:true, showIP:false,
+    age:23, region:"台中", distance:2,
+    brandColor:"#f1ffff", brandTitle:"心动连线",
+    unread:6, showAddFriend:true,
+    showBanner:true, bannerText:"用户正在语音房派对中！",
+    level:5, isNew:true,
+    showCard:true, showTags:true, nameBadges:["聘","诉"], cpNum:22, showEmoji:false, myAvatarCustom:false,
+    tags:["中二少女","人皮话多","古灵精怪","可御可甜"],
+    bio:"小事化面包 大事化蛋糕๑>ᴗO๑",
+    timeAuto:true, time:"", signal:4, network:"5g", battery:83,
+    showBattNum:true, charging:false, silent:false, brightness:83,
+    sbExtras:{bt:false,btHp:false,dnd:false,loc:false,alarm:false,vpn:false,hotspot:false,lock:false},
+    sbText:"",
+    messages: defaultMessages(),
+    bg:"theme", bgImage:null
+  };
+}
+function defaultSite(){
+  return {
+    logo:null, logoStyle:"blue",
+    siteTitle:"Laya 聊天记录生成器",
+    siteSub:"一键生成超真实的聊天截图，随心点想聊",
+    pill1:"自行运用·单一·对话",
+    pill2:"一键出高清截图",
+    pill3:"100% 还原 iOS 风格",
+    footerSlogan:"Laya，让每一次相遇都成为可能",
+    wmTitle:"Laya 聊天记录生成器",
+    wmTime:"更新时间：2026-10-23 04:10",
+    wmNew:"「个性签名」和「个性标签」终于不再翻来覆去那几句了，词库直接拉到千级：\n个性签名——手写句库 368 条（女生 132 / 男生 127 / 通用 109），再叠上 57 组句式模板 × 词库，组合空间过万，点一百次基本遇不到重复；\n个性标签——女生池 1539 个、男生池 1573 个，由手写标签 + 爱好派生（113 种爱好 × 8 种后缀，如「咖啡控 / 露营达人 / 爱冲浪」）+ 人设派生（甜系女孩 / 阳光系男友…）组合而成；\n骰子点下去照样记住上一轮结果，连续两次绝不会给出同一个签名或同一组标签。",
+        wmOpt:"签名分四路抽取：通用鸡汤、性别专属句库、通用句式模板、性别专属句式模板，读起来都是通顺的真人语感，不是硬凑的词；\n女生模板会带颜文字（๑>ᗜO๑、(｡･ω･｡) 这类），男生模板偏球场 / 公路 / 机车 / 兄弟那挂；\n标签池按性别分别缓存，第一次点骰子时才展开，不会拖慢页面打开速度；\n一键换人、开新档时的默认签名与标签也一并走新池，不再老是那几句。",
+    wmWarn:"⚠️ 注意事项：目前只适配 iOS 和部分安卓系统，如果用起来有 bug，请通过右侧「问题与反馈」及时联系我。",
+    wmBtn:"我知道了",
+    modalVer:"3.13.0",
+    enablePNG:true, enableREC:true, showFabs:true, showWelcome:true
+  };
+}
+var THEME_NAMES = { laya:"Laya", wa:"WhatsApp", line:"LINE", tg:"Telegram", wx:"微信", wk:"Laya 白底（原 wakoo）" };
+var DEVICE_NAMES = { ip15pro:"iPhone 15 Pro", ip15:"iPhone 15", ipse:"iPhone SE", pixel8:"Pixel 8", s24:"三星 S24" };
+var TYPE_NAMES = { them:"对方消息", me:"我消息", system:"系统提示", time:"时间戳", image:"图片", video:"影片" };
+
+/* ================= 云端数据读写 ================= */
+var cloudSite = defaultSite();   /* 网站文案 + 功能开关 */
+var cloudState = defaultState(); /* 生成器配置 + 对话 + 头像 */
+
+function fetchConfig(){
+  return CLOUD.database.from("app_config").select("key,value").in("key",["site","state"])
+    .then(function(res){
+      if(res.error) throw res.error;
+      (res.data || []).forEach(function(r){
+        if(r.key === "site")  cloudSite  = Object.assign(defaultSite(),  r.value || {});
+        if(r.key === "state"){
+          var s = r.value || {};
+          cloudState = Object.assign(defaultState(), s);
+          if(s.timeAuto===undefined) cloudState.timeAuto = !(s.time && s.time!=="9:41");
+          cloudState._v = s._v || 0;
+        }
+      });
+    });
+}
+function upsertConfig(key, value){
+  return CLOUD.database.from("app_config").upsert({ key: key, value: value }).select()
+    .then(function(res){
+      if(res.error) throw res.error;
+      if(!res.data || !res.data.length) throw new Error("DENIED");
+      return true;
+    });
+}
+function saveSiteCloud(){
+  return upsertConfig("site", cloudSite);
+}
+function saveStateCloud(){
+  cloudState._v = Date.now();
+  return upsertConfig("state", cloudState);
+}
+
+/* ================= 登录 / 初始化 / 重置 ================= */
+var pendingOtp = null;   /* { email, verificationId, isExistingUser } */
+var resetFlow = null;    /* resetPasswordForEmail 返回的 challenge */
+var ADMIN_EMAIL = "jiemucn@foxmail.com";
+
+function authErr(id, msg){ $(id).textContent = msg || ""; }
+
+var TAB_FORMS = { login:"formLogin", init:"formInit" };
+function showAuthForm(key){
+  document.querySelectorAll(".auth-tabs button").forEach(function(x){ x.classList.toggle("on", x.dataset.tab===key); });
+  ["formLogin","formInit","formReset"].forEach(function(f){ $(f).classList.toggle("on", f === (TAB_FORMS[key] || key)); });
+}
+document.querySelectorAll(".auth-tabs button").forEach(function(b){
+  b.addEventListener("click", function(){ showAuthForm(b.dataset.tab); });
+});
+$("goReset").addEventListener("click", function(){
+  document.querySelectorAll(".auth-tabs button").forEach(function(x){ x.classList.remove("on"); });
+  ["formLogin","formInit"].forEach(function(f){ $(f).classList.remove("on"); });
+  $("formReset").classList.add("on");
+});
+$("backLogin").addEventListener("click", function(){ showAuthForm("login"); });
+
+/* 获取验证码（首次初始化用，邮箱已锁定） */
+var codeTimer = null;
+$("inSend").addEventListener("click", function(){
+  var email = ADMIN_EMAIL;
+  authErr("inErr","");
+  var btn = $("inSend");
+  btn.disabled = true;
+  CLOUD.auth.sendOtp({ email: email }).then(function(res){
+    if(res.error){ btn.disabled = false; authErr("inErr", res.error.message || "验证码发送失败"); return; }
+    pendingOtp = { email: email, verificationId: res.data.verificationId, isExistingUser: res.data.isExistingUser };
+    btn.textContent = "已发送 ✓";
+    var n = 60;
+    clearInterval(codeTimer);
+    codeTimer = setInterval(function(){
+      n--; btn.textContent = n + "s 后重发";
+      if(n<=0){ clearInterval(codeTimer); btn.disabled=false; btn.textContent="获取验证码"; }
+    },1000);
+  }).catch(function(){ btn.disabled=false; authErr("inErr","网络异常，请重试"); });
+});
+
+/* 创建超级管理员并登录 */
+$("inBtn").addEventListener("click", function(){
+  var code  = $("inCode").value.trim();
+  var pass  = $("inPass").value;
+  if(!pendingOtp){ authErr("inErr","请先获取邮箱验证码"); return; }
+  if(!code){ authErr("inErr","请输入验证码"); return; }
+  if(pass.length < 6){ authErr("inErr","密码至少 6 位"); return; }
+  authErr("inErr","");
+  var btn = $("inBtn"); btn.disabled = true;
+  CLOUD.auth.verifyOtp({
+    email: pendingOtp.email,
+    verificationId: pendingOtp.verificationId,
+    isExistingUser: pendingOtp.isExistingUser,
+    token: code,
+    password: pendingOtp.isExistingUser ? undefined : pass
+  }).then(function(res){
+    btn.disabled = false;
+    if(res.error){
+      if(res.error.kind === "unauthenticated" || res.error.kind === "invalid_grant") authErr("inErr","验证码不正确，请检查后重试");
+      else authErr("inErr", res.error.message || "创建失败");
+      return;
+    }
+    afterAuth();
+  }).catch(function(){ btn.disabled=false; authErr("inErr","网络异常，请重试"); });
+});
+
+/* 密码登录 */
+$("liBtn").addEventListener("click", function(){
+  var email = $("liEmail").value.trim();
+  var pass  = $("liPass").value;
+  if(!email || !pass){ authErr("liErr","请输入邮箱和密码"); return; }
+  authErr("liErr","");
+  var btn = $("liBtn"); btn.disabled = true;
+  CLOUD.auth.signInWithPassword({ email: email, password: pass }).then(function(res){
+    btn.disabled = false;
+    if(res.error){
+      if(res.error.kind === "unauthenticated" || res.error.kind === "invalid_grant") authErr("liErr","邮箱或密码不正确");
+      else authErr("liErr", res.error.message || "登录失败");
+      return;
+    }
+    afterAuth();
+  }).catch(function(){ btn.disabled=false; authErr("liErr","网络异常，请重试"); });
+});
+
+/* 忘记密码 */
+var rsTimer = null;
+$("rsSend").addEventListener("click", function(){
+  var email = $("rsEmail").value.trim();
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ authErr("rsErr","请输入正确的邮箱地址"); return; }
+  authErr("rsErr","");
+  var btn = $("rsSend"); btn.disabled = true;
+  CLOUD.auth.resetPasswordForEmail(email).then(function(res){
+    btn.disabled = false;
+    if(res.error){ authErr("rsErr", res.error.message || "发送失败"); return; }
+    resetFlow = res.data;
+    btn.textContent = "已发送 ✓";
+    var n = 60;
+    clearInterval(rsTimer);
+    rsTimer = setInterval(function(){
+      n--; btn.textContent = n + "s 后重发";
+      if(n<=0){ clearInterval(rsTimer); btn.textContent="获取验证码"; }
+    },1000);
+  }).catch(function(){ btn.disabled=false; authErr("rsErr","网络异常，请重试"); });
+});
+$("rsBtn").addEventListener("click", function(){
+  if(!resetFlow){ authErr("rsErr","请先获取验证码"); return; }
+  var code = $("rsCode").value.trim();
+  var pass = $("rsPass").value;
+  if(!code){ authErr("rsErr","请输入验证码"); return; }
+  if(pass.length < 6){ authErr("rsErr","密码至少 6 位"); return; }
+  authErr("rsErr","");
+  var btn = $("rsBtn"); btn.disabled = true;
+  resetFlow.updateUser({ nonce: code, password: pass }).then(function(res){
+    btn.disabled = false;
+    if(res.error){ authErr("rsErr", res.error.message || "重置失败"); return; }
+    afterAuth();
+  }).catch(function(){ btn.disabled=false; authErr("rsErr","网络异常，请重试"); });
+});
+
+$("btnLogout").addEventListener("click", function(){
+  CLOUD.auth.signOut().then(function(){ location.reload(); });
+});
+
+/* ================= 修改管理密码 ================= */
+$("pwBtn").addEventListener("click", function(){
+  var oldP = $("pwOld").value, newP = $("pwNew").value, newP2 = $("pwNew2").value;
+  if(!oldP){ authErr("pwErr","请输入当前密码"); return; }
+  if(newP.length < 6){ authErr("pwErr","新密码至少 6 位"); return; }
+  if(newP !== newP2){ authErr("pwErr","两次输入的新密码不一致"); return; }
+  authErr("pwErr","");
+  var btn = $("pwBtn"); btn.disabled = true;
+  CLOUD.auth.resetPasswordForOld({ oldPassword: oldP, newPassword: newP }).then(function(res){
+    btn.disabled = false;
+    if(res.error){
+      if(res.error.kind === "unauthenticated" || res.error.kind === "invalid_grant") authErr("pwErr","当前密码不正确");
+      else authErr("pwErr", res.error.message || "修改失败，请重试");
+      return;
+    }
+    $("pwOld").value = ""; $("pwNew").value = ""; $("pwNew2").value = "";
+    toast("密码已修改，下次登录请使用新密码");
+  }).catch(function(){ btn.disabled = false; authErr("pwErr","网络异常，请重试"); });
+});
+
+/* ================= 认主与入口 ================= */
+function afterAuth(){
+  CLOUD.auth.getUser().then(function(res){
+    var u = res.data && res.data.user;
+    $("meEmail").textContent = (u && (u.email || u.phone)) ? (u.email || u.phone) : "已登录";
+  }).catch(function(){});
+  /* 检查是否已是管理员 */
+  CLOUD.database.from("admins").select("*").then(function(res){
+    if(res.error){ toast("云端读取失败，请刷新重试"); return; }
+    if(res.data && res.data.length){ enterAdmin(); return; }
+    /* 不是管理员：看后台是否已有主人 */
+    CLOUD.database.rpc("admins_count").then(function(r2){
+      var cnt = (r2 && typeof r2.data === "number") ? r2.data : 1;
+      $("loginView").classList.add("hide");
+      if(cnt === 0){ $("claimView").classList.remove("hide"); }
+      else{ $("denyView").classList.remove("hide"); }
+    }).catch(function(){ $("denyView").classList.remove("hide"); $("loginView").classList.add("hide"); });
+  });
+}
+$("claimBtn").addEventListener("click", function(){
+  var btn = $("claimBtn");
+  btn.disabled = true;
+  CLOUD.database.from("admins").insert({}).select().then(function(res){
+    btn.disabled = false;
+    if(res.error){ authErr("clErr","接管失败：仅指定管理员邮箱可初始化后台"); return; }
+    if(res.data && res.data.length){ enterAdmin(); }
+    else{
+      $("claimView").classList.add("hide");
+      $("loginView").classList.remove("hide");
+      authErr("liErr","后台已被接管或账号不符，无法初始化");
+    }
+  }).catch(function(){ btn.disabled=false; authErr("clErr","网络异常，请重试"); });
+});
+$("denyLogout").addEventListener("click", function(){
+  CLOUD.auth.signOut().then(function(){ location.reload(); });
+});
+
+function enterAdmin(){
+  $("claimView").classList.add("hide");
+  $("denyView").classList.add("hide");
+  $("loginView").classList.add("hide");
+  $("adminShell").style.display = "";
+  $("adminMain").style.display = "";
+  fetchConfig().then(function(){
+    fillSite(); fillPage(); fillFeat();
+    applyAdminLogo();
+    renderChatEditor(); renderImgs(); renderDash(); renderFb();
+    toast("已进入管理后台");
+  }).catch(function(){ toast("云端配置读取失败，请刷新重试"); });
+}
+
+/* ================= 侧边栏切换 ================= */
+var SEC_TITLES = { dash:"数据概览", site:"网站文案", page:"页面配置", chat:"对话内容", img:"头像与图片", feat:"功能开关", fb:"反馈管理", data:"数据管理" };
+function goSec(key){
+  document.querySelectorAll(".nav-item").forEach(function(b){ b.classList.toggle("on", b.dataset.sec===key); });
+  document.querySelectorAll(".sec").forEach(function(s){ s.classList.toggle("on", s.id==="sec-"+key); });
+  $("secTitle").textContent = SEC_TITLES[key] || "";
+  if(key==="dash") renderDash();
+  if(key==="fb") renderFb();
+  if(key==="img") renderImgs();
+  if(key==="chat") renderChatEditor();
+}
+document.querySelectorAll(".nav-item").forEach(function(b){
+  b.addEventListener("click", function(){ goSec(b.dataset.sec); });
+});
+document.querySelectorAll("[data-go]").forEach(function(b){
+  b.addEventListener("click", function(){ goSec(b.dataset.go); });
+});
+
+/* ================= 数据概览 ================= */
+function renderDash(){
+  $("dMsgCount").textContent = cloudState.messages.length;
+  $("dTheme").textContent = THEME_NAMES[cloudState.theme] || cloudState.theme;
+  $("dDevice").textContent = DEVICE_NAMES[cloudState.device] || cloudState.device;
+  $("dVer").textContent = cloudState._v ? fmtTs(cloudState._v) : "尚未推送";
+  $("dCloud").textContent = "云端连接正常 · 配置键：site（文案/开关）+ state（配置/对话/头像）";
+  CLOUD.database.from("feedback").select("*",{ count:"exact", head:true }).then(function(res){
+    $("dFbCount").textContent = (res.error || res.count==null) ? "—" : res.count;
+  });
+}
+
+/* ================= 网站文案 ================= */
+var SITE_FIELDS = ["siteTitle","siteSub","pill1","pill2","pill3","footerSlogan","wmTitle","wmTime","wmNew","wmOpt","wmWarn","wmBtn","modalVer","logoStyle"];
+function fillSite(){
+  SITE_FIELDS.forEach(function(f){ $("s_"+f).value = cloudSite[f] == null ? "" : cloudSite[f]; });
+  renderLogoPv();
+}
+/* 网站 Logo：预览 / 上传 / 移除 */
+function renderLogoPv(){
+  $("i_logo").innerHTML = cloudSite.logo ? '<img src="'+cloudSite.logo+'">' : "<span>未设置</span>";
+}
+$("s_logoUp").addEventListener("click", function(){ $("s_logoFile").click(); });
+$("s_logoRm").addEventListener("click", function(){
+  cloudSite.logo = null; renderLogoPv();
+  toast("已移除，记得点「保存网站文案」");
+});
+$("s_logoFile").addEventListener("change", function(){
+  var f = this.files[0]; this.value = "";
+  if(!f) return;
+  if(f.size > 5*1024*1024){ toast("图片过大，请控制在 5MB 以内"); return; }
+  var r = new FileReader();
+  r.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 256, w = img.width, h = img.height;
+        var scale = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(w*scale); cv.height = Math.round(h*scale);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        cloudSite.logo = cv.toDataURL("image/png");
+      }catch(e){ cloudSite.logo = r.result; }
+      renderLogoPv();
+      toast("Logo 已上传，记得点「保存网站文案」推送");
+    };
+    img.onerror = function(){ toast("图片读取失败，请换一张"); };
+    img.src = r.result;
+  };
+  r.readAsDataURL(f);
+});
+/* 后台三处 logo（登录页/认主页/侧边栏）跟随上传的 Logo 或内置样式 */
+function applyAdminLogo(){
+  var src = cloudSite.logo || ((cloudSite.logoStyle||"blue")==="purple" ? "logo-purple.png" : "logo-blue.png");
+  ["adLogoA","adLogoB","adLogoC"].forEach(function(id){
+    var el = $(id); if(el && el.tagName === "IMG") el.src = src;
+  });
+}
+$("siteSave").addEventListener("click", function(){
+  SITE_FIELDS.forEach(function(f){ cloudSite[f] = $("s_"+f).value; });
+  var btn = $("siteSave"); btn.disabled = true;
+  saveSiteCloud().then(function(){
+    btn.disabled = false; renderDash(); applyAdminLogo(); toast("网站文案已保存并推送给所有访客");
+  }).catch(function(e){
+    btn.disabled = false;
+    toast(e && e.message === "DENIED" ? "保存失败：管理员权限校验未通过" : "保存失败，请重试");
+  });
+});
+$("siteReset").addEventListener("click", function(){
+  if(!confirm("确定恢复默认网站文案吗？")) return;
+  var def = defaultSite();
+  SITE_FIELDS.forEach(function(f){ cloudSite[f] = def[f]; });
+  cloudSite.logo = null; renderLogoPv();
+  var btn = $("siteReset"); btn.disabled = true;
+  saveSiteCloud().then(function(){ btn.disabled=false; fillSite(); renderDash(); toast("已恢复默认文案"); })
+  .catch(function(){ btn.disabled=false; toast("保存失败，请重试"); });
+});
+
+/* ================= 页面配置 ================= */
+function fillPage(){
+  var st = cloudState;
+  $("p_theme").value = st.theme;
+  $("p_device").value = st.device;
+  $("p_sex").value = st.sex || "f";
+  $("p_name").value = st.name || "";
+  $("p_nameEmoji").value = st.nameEmoji || "";
+  $("p_note").value = st.note || "";
+  $("p_age").value = st.age;
+  $("p_level").value = st.level == null ? 5 : st.level;
+  $("p_unread").value = st.unread == null ? 6 : st.unread;
+  $("p_region").value = st.region;
+  $("p_distance").value = st.distance;
+  $("p_bio").value = st.bio || "";
+  $("p_tags").value = (st.tags || []).join(" ");
+  $("p_bannerText").value = st.bannerText || "";
+  $("p_brandTitle").value = st.brandTitle || "";
+  $("p_brandColor").value = st.brandColor || "#f1ffff";
+  $("p_showOnline").checked = !!st.showOnline;
+  $("p_showAddFriend").checked = st.showAddFriend !== false;
+  $("p_showBanner").checked = st.showBanner !== false;
+  $("p_showEmoji").checked = !!st.showEmoji;
+  $("p_showIP").checked = !!st.showIP;
+  $("p_isNew").checked = st.isNew !== false;
+  $("p_showCard").checked = st.showCard !== false;
+  $("p_showTags").checked = st.showTags !== false;
+  $("p_nameBadges").value = (st.nameBadges||[]).join(",");
+  $("p_cpNum").value = st.cpNum == null ? 22 : st.cpNum;
+  $("p_time").value = cloudState.timeAuto ? "" : (cloudState.time || "");
+  $("p_time").placeholder = "留空＝跟随员工电脑当前时间";
+  $("p_signal").value = String(st.signal);
+  $("p_network").value = st.network;
+  $("p_battery").value = st.battery;
+  $("p_brightness").value = st.brightness;
+  $("p_bg").value = st.bg || "theme";
+  $("p_showBattNum").checked = !!st.showBattNum;
+  $("p_charging").checked = !!st.charging;
+  $("p_silent").checked = !!st.silent;
+  var ex = st.sbExtras || {};
+  $("p_exBt").checked = !!ex.bt; $("p_exBtHp").checked = !!ex.btHp; $("p_exDnd").checked = !!ex.dnd; $("p_exLoc").checked = !!ex.loc;
+  $("p_exAlarm").checked = !!ex.alarm; $("p_exHotspot").checked = !!ex.hotspot;
+  $("p_exVpn").checked = !!ex.vpn; $("p_exLock").checked = !!ex.lock;
+  $("p_sbText").value = st.sbText || "";
+}
+$("pageSave").addEventListener("click", function(){
+  var st = cloudState;
+  st.theme = $("p_theme").value;
+  st.device = $("p_device").value;
+  st.sex = $("p_sex").value;
+  st.name = $("p_name").value;
+  st.nameEmoji = $("p_nameEmoji").value;
+  st.note = $("p_note").value;
+  st.age = Math.min(99, Math.max(1, parseInt($("p_age").value)||23));
+  st.level = Math.min(99, Math.max(0, parseInt($("p_level").value)||0));
+  st.unread = Math.min(99, Math.max(0, parseInt($("p_unread").value)||0));
+  st.region = $("p_region").value;
+  st.distance = Math.max(0, parseInt($("p_distance").value)||0);
+  st.bio = $("p_bio").value;
+  st.tags = $("p_tags").value.split(/[\s,，、]+/).map(function(s){return s.trim();}).filter(function(s){return s;}).slice(0,4);
+  st.bannerText = $("p_bannerText").value;
+  st.brandTitle = $("p_brandTitle").value;
+  st.brandColor = $("p_brandColor").value;
+  st.showOnline = $("p_showOnline").checked;
+  st.showAddFriend = $("p_showAddFriend").checked;
+  st.showBanner = $("p_showBanner").checked;
+  st.showEmoji = $("p_showEmoji").checked;
+  st.showIP = $("p_showIP").checked;
+  st.isNew = $("p_isNew").checked;
+  st.showCard = $("p_showCard").checked;
+  st.showTags = $("p_showTags").checked;
+  st.nameBadges = $("p_nameBadges").value.split(/[,，、\s]+/).map(function(s){return s.trim();}).filter(function(s){return s;}).slice(0,3);
+  st.cpNum = Math.min(999, Math.max(0, parseInt($("p_cpNum").value)||0));
+  st.sbExtras = {
+    bt:$("p_exBt").checked, btHp:$("p_exBtHp").checked, dnd:$("p_exDnd").checked, loc:$("p_exLoc").checked,
+    alarm:$("p_exAlarm").checked, hotspot:$("p_exHotspot").checked,
+    vpn:$("p_exVpn").checked, lock:$("p_exLock").checked
+  };
+  st.sbText = $("p_sbText").value.trim();
+  st.time = $("p_time").value.trim();
+  st.timeAuto = !st.time;
+  st.signal = parseInt($("p_signal").value);
+  st.network = $("p_network").value;
+  st.battery = Math.min(100, Math.max(0, parseInt($("p_battery").value)||0));
+  st.brightness = Math.min(100, Math.max(0, parseInt($("p_brightness").value)||0));
+  st.bg = $("p_bg").value;
+  st.showBattNum = $("p_showBattNum").checked;
+  st.charging = $("p_charging").checked;
+  st.silent = $("p_silent").checked;
+  var btn = $("pageSave"); btn.disabled = true;
+  saveStateCloud().then(function(){
+    btn.disabled = false; renderDash(); toast("页面配置已保存并推送");
+  }).catch(function(e){
+    btn.disabled = false;
+    toast(e && e.message === "DENIED" ? "保存失败：管理员权限校验未通过" : "保存失败，请重试");
+  });
+});
+
+/* ================= 后台一键换人（与前台同一套逻辑） ================= */
+var AD_POOLS = {
+  names: ["菜菜","饼干","小雨","糖糖","软软","奈奈","桃桃","米粒","栗子","可乐","奶盖","布丁","柒柒","暖暖","柚子","茶茶","萌萌","朵拉","贝贝","甜心","酱酱","兔兔","椰椰","泡芙","星野","蓝莓","小鱼","晴晴","沫沫","奶糖"],
+  maleNames: ["阿哲","小宇","浩然","阿凯","杰哥","阿纬","铭铭","小志","Eric","Kevin","阿伦","大志","威威","小豪","子轩","家豪","阿祥","士勋","俊杰","志明","修杰","冠廷","宇辰","柏翰","奕辰","承翰","宇翔","彦廷","秉澄","宏毅"],
+  emojis: ["🍓","🍑","🧸","🌸","🐰","🍒","⭐","🎀","🐱","🍬","🌙","🍉","🐳","🦊","💫","🍇"],
+  maleEmojis: ["🏀","🎮","🏋️","🎧","🚀","⚽","🏄","🚴","🎸","🐺","🦅","🔥","☕","🎱","🏈","🎤"],
+  tags: ["中二少女","人皮话多","古灵精怪","可御可甜","可爱公主","软萌妹子","元气满满","声控福利","反差萌","慢热型","自来熟","小吃货","猫系女友","犬系女孩","社牛本牛","温柔姐姐","甜酷女孩","熬夜冠军","追剧达人","游戏少女","奶凶奶凶","笑起来甜","话痨本痨","黏人精"],
+  maleTags: ["阳光男孩","幽默担当","篮球少年","游戏大神","健身达人","摄影爱好者","旅行控","音乐发烧友","耿直boy","暖男一枚","社牛本牛","慢热型","冲浪少年","骑行爱好者","干饭人","深夜歌神","户外玩家","咖啡续命","铲屎官","社恐内向","段子手","滑板少年","电竞选手","机车骑士"],
+  bios: ["小事化面包 大事化蛋糕๑>ᴗO๑","今天也要元气满满呀✨","慢慢喜欢你，慢慢走下去","想去海边，想和你一起","生活很苦，但我很甜","做个快乐的小废物也好","微风不燥，阳光正好","在等一个懂我的人","喜欢猫咪和下雨天","先成为自己，再遇见爱情","爱笑的女孩运气不会差","三餐四季，温柔有趣","愿所有的美好都不期而遇","把日子过成诗","可爱是长久之计","正在加载好运中…"],
+  maleBios: ["平凡生活里的英雄梦","球场见，兄弟🏀","爱运动也爱睡懒觉","世界那么大，想去看看","喜欢海，也喜欢自由","保持热爱，奔赴山海","简单快乐就好","健身 咖啡 打游戏，日常三件套","做一个有趣的人","风浪越大，鱼越贵","认真工作，认真生活","浪里个浪，浪到飞起","立志当一个有故事的男人","说走就走的旅行，还差一个你","爱笑的大男孩","人生苦短，及时行乐"],
+  regions: ["台中","台北","新北","桃园","新竹","台南","高雄","基隆","嘉义","宜兰","花莲","香港","澳门","新加坡","吉隆坡"]
+};
+function adPick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+function adLlmPersona(sex){
+  if(!CLOUD || !CLOUD.llm || !CLOUD.llm.chat) return Promise.resolve(null);
+  var male = sex === "m";
+  var prompt = "你在为一个仿台湾社交 App 的聊天截图工具生成一个虚拟" + (male ? "男性" : "女性") + "用户资料。"
+    + "请只回复一行 JSON（不要任何其他文字、不要代码块、不要思考过程），格式："
+    + "{\"name\":\"昵称\",\"bio\":\"个性签名\"}。"
+    + (male
+      ? "要求：昵称 2-4 个字、阳光帅气、像台湾年轻男生的网名（可以用单字/英文名/小名）；个性签名 8-20 字、轻松幽默、繁体中文，可以带少量 emoji；"
+      : "要求：昵称 2-4 个字、可爱俏皮、像台湾年轻女生的网名（可以用食物/动物/叠字）；个性签名 8-20 字、活泼俏皮、繁体中文、可以带少量颜文字或 emoji；")
+    + "每次都要不一样，避免常见名。随机种子：" + Math.random();
+  var timer = new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("llm-timeout")); }, 15000); });
+  var job = (async function(){
+    var models = ["hunyuan-chat", "glm-4.6"];
+    for(var i=0; i<models.length; i++){
+      try{
+        var text = "";
+        var stream = CLOUD.llm.chat.completions.create({ model: models[i], stream: true, messages:[{ role:"user", content: prompt }] });
+        for await (var chunk of stream){
+          var delta = chunk && chunk.choices && chunk.choices[0] && chunk.choices[0].delta;
+          if(delta && delta.content) text += delta.content;
+        }
+        var m = text.match(/\{[^{}]*"name"[^{}]*\}/);
+        if(!m) continue;
+        var obj = JSON.parse(m[0]);
+        if(obj && obj.name) return { name: String(obj.name).slice(0,8), bio: String(obj.bio||"").slice(0,30) };
+      }catch(e){}
+    }
+    return null;
+  })();
+  return Promise.race([job, timer]).catch(function(){ return null; });
+}
+function adFetchAvatar(sex){
+  var male = sex === "m";
+  function toDataURL(url, timeoutMs){
+    var ctrl = new AbortController();
+    var tm = setTimeout(function(){ ctrl.abort(); }, timeoutMs || 8000);
+    return fetch(url, { signal: ctrl.signal })
+      .then(function(r){ if(!r.ok) throw new Error("http"); return r.blob(); })
+      .then(function(blob){
+        clearTimeout(tm);
+        return new Promise(function(res){
+          var fr = new FileReader();
+          fr.onload = function(){ res(fr.result); };
+          fr.onerror = function(){ res(null); };
+          fr.readAsDataURL(blob);
+        });
+      })
+      .catch(function(){ clearTimeout(tm); return null; });
+  }
+  var seed = Math.floor(Math.random()*9999);
+  /* 站内中国头像库（AI 生成，同源静态图，秒开不会失败） */
+  var idx = 1 + Math.floor(Math.random() * (male ? 6 : 32));
+  var local = "avatars/cn" + (male ? "m" : "f") + (idx < 10 ? "0" : "") + idx + ".jpg";
+  return toDataURL(local, 5000).then(function(d){
+    if(d) return d;
+    /* 卡通在线兜底（dicebear，seed 随机 → 无限） */
+    var styles = male ? ["micah","adventurer","personas","avataaars"] : ["micah","lorelei","personas","miniavs"];
+    var style = styles[Math.floor(Math.random()*styles.length)];
+    return toDataURL("https://api.dicebear.com/9.x/" + style + "/svg?seed=" + seed + Math.random().toString(36).slice(2) + "&size=256", 6000);
+  });
+}
+$("p_shuffle").addEventListener("click", async function(){
+  var btn = this; btn.disabled = true;
+  var orig = btn.textContent;
+  btn.textContent = "🎲 AI 正在生成…";
+  var st = cloudState;
+  st.sex = $("p_sex") ? $("p_sex").value : (st.sex || "f");
+  var male = st.sex === "m";
+  var persona = await adLlmPersona(st.sex);
+  st.name      = (persona && persona.name) ? persona.name : adPick(male ? AD_POOLS.maleNames : AD_POOLS.names);
+  st.bio       = (persona && persona.bio)  ? persona.bio  : adPick(male ? AD_POOLS.maleBios : AD_POOLS.bios);
+  st.nameEmoji = adPick(male ? AD_POOLS.maleEmojis : AD_POOLS.emojis);
+  st.age       = 18 + Math.floor(Math.random()*11);
+  st.level     = 1 + Math.floor(Math.random()*9);
+  st.unread    = 1 + Math.floor(Math.random()*15);
+  st.distance  = 1 + Math.floor(Math.random()*20);
+  st.region    = adPick(AD_POOLS.regions);
+  var pool = (male ? AD_POOLS.maleTags : AD_POOLS.tags).slice(), tags = [];
+  for(var i=0;i<4;i++){ tags.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
+  st.tags = tags;
+  st.isNew = Math.random() < 0.5;
+  var NB_POOL = [["聘","诉"],["暖","萌"],["甜","撩"],["乖","辣"],["宠","哄"],["野","奶"],["聘","宠"],["诉","甜"]];
+  st.nameBadges = NB_POOL[Math.floor(Math.random()*NB_POOL.length)];
+  st.cpNum = 1 + Math.floor(Math.random()*99);
+  var ava = await adFetchAvatar(st.sex);
+  if(ava) st.avatar = ava;
+  fillPage(); renderImgs();
+  btn.disabled = false; btn.textContent = orig;
+  toast(ava ? "已生成新人物（含头像），记得点保存推送" : "已生成新人物（头像接口超时），记得点保存推送");
+});
+
+/* ================= 对话内容编辑 ================= */
+var chatDraft = [];
+function renderChatEditor(){
+  chatDraft = JSON.parse(JSON.stringify(cloudState.messages));
+  drawChatEditor();
+}
+function drawChatEditor(){
+  var box = $("chatEditor"); box.innerHTML = "";
+  if(!chatDraft.length){
+    box.innerHTML = '<div class="empty">暂无消息，点击下方按钮添加</div>';
+    return;
+  }
+  chatDraft.forEach(function(m, i){
+    var row = document.createElement("div");
+    row.className = "msg-item";
+    var opts = Object.keys(TYPE_NAMES).map(function(t){
+      return '<option value="'+t+'"'+(m.type===t?" selected":"")+'>'+TYPE_NAMES[t]+'</option>';
+    }).join("");
+    row.innerHTML =
+      '<select class="inp">'+opts+'</select>' +
+      '<div style="flex:1;"><textarea class="inp" placeholder="消息内容"></textarea>' +
+      ( (m.type==="image"||m.type==="video") ?
+        '<div class="msg-img">'+(m.img?(m.type==="video"?'<video src="'+m.img+'" controls muted playsinline style="max-height:90px;border-radius:8px;background:#000;"></video>':'<img src="'+m.img+'">'):'<span>未上传媒体文件</span>')+
+        '<button class="mini" data-img="1">上传'+(m.type==="image"?"图片":"影片")+'</button>'+
+        (m.img?'<button class="mini red" data-imgclear="1">移除</button>':"")+'</div>' : "" ) +
+      '</div>' +
+      '<div class="msg-ops">' +
+        '<button data-mv="-1" title="上移">↑</button>' +
+        '<button data-mv="1" title="下移">↓</button>' +
+        '<button class="del" data-del="1" title="删除">✕</button>' +
+      '</div>';
+    var ta = row.querySelector("textarea");
+    ta.value = m.text || "";
+    ta.addEventListener("input", function(){ m.text = ta.value; });
+    var sel = row.querySelector("select");
+    sel.addEventListener("change", function(){
+      m.type = sel.value;
+      m.side = (sel.value==="me") ? "me" : "them";
+      drawChatEditor();
+    });
+    row.querySelector('[data-mv="-1"]').addEventListener("click", function(){
+      if(i<=0) return;
+      var t=chatDraft[i-1]; chatDraft[i-1]=chatDraft[i]; chatDraft[i]=t; drawChatEditor();
+    });
+    row.querySelector('[data-mv="1"]').addEventListener("click", function(){
+      if(i>=chatDraft.length-1) return;
+      var t=chatDraft[i+1]; chatDraft[i+1]=chatDraft[i]; chatDraft[i]=t; drawChatEditor();
+    });
+    row.querySelector("[data-del]").addEventListener("click", function(){
+      chatDraft.splice(i,1); drawChatEditor();
+    });
+    var upBtn = row.querySelector("[data-img]");
+    if(upBtn) upBtn.addEventListener("click", function(){ pickMedia(m); });
+    var clrBtn = row.querySelector("[data-imgclear]");
+    if(clrBtn) clrBtn.addEventListener("click", function(){ m.img=null; m.poster=null; m.dur=0; drawChatEditor(); });
+    box.appendChild(row);
+  });
+}
+document.querySelectorAll(".add-row .mini").forEach(function(b){
+  b.addEventListener("click", function(){
+    var t = b.dataset.add;
+    var m = { id:uid(), type:t, text:"", side:(t==="me")?"me":"them", folded:false };
+    if(t==="time") m.text = fmtTimeStr();
+    if(t==="system") m.text = "Laya 平台提供綠色互動・請遵守平台《文明公約》";
+    chatDraft.push(m); drawChatEditor();
+  });
+});
+$("chatSave").addEventListener("click", function(){
+  cloudState.messages = chatDraft;
+  var btn = $("chatSave"); btn.disabled = true;
+  saveStateCloud().then(function(){
+    btn.disabled = false; renderDash(); toast("对话内容已保存并推送");
+  }).catch(function(e){
+    btn.disabled = false;
+    toast(e && e.message === "DENIED" ? "保存失败：管理员权限校验未通过" : "保存失败，请重试");
+  });
+});
+$("chatTpl").addEventListener("click", function(){
+  if(!confirm("用「甜蜜氛围」模板覆盖当前草稿？（保存后生效）")) return;
+  chatDraft = defaultMessages(); drawChatEditor(); toast("已套用模板，记得点保存");
+});
+
+/* 消息媒体上传（图片/影片），图片自动压缩 */
+var mediaTarget = null;
+var mediaInput = document.createElement("input");
+mediaInput.type = "file"; mediaInput.style.display = "none";
+document.body.appendChild(mediaInput);
+function pickMedia(m){
+  mediaTarget = m;
+  mediaInput.accept = (m.type==="video") ? "video/*" : "image/*";
+  mediaInput.click();
+}
+mediaInput.addEventListener("change", function(){
+  var f = mediaInput.files[0]; mediaInput.value = "";
+  if(!f || !mediaTarget) return;
+  var isVideo = (mediaTarget.type === "video");
+  var limit = isVideo ? 30*1024*1024 : 3*1024*1024;
+  if(f.size > limit){ toast(isVideo ? "影片过大，请控制在 30MB 以内" : "文件过大，请控制在 3MB 以内"); return; }
+  var r = new FileReader();
+  r.onload = function(){
+    mediaTarget.img = r.result;
+    if(isVideo){ mediaTarget.poster = null; mediaTarget.dur = 0; }
+    drawChatEditor(); toast("媒体已附加，记得点保存");
+  };
+  r.readAsDataURL(f);
+});
+
+/* ================= 头像与图片 ================= */
+var IMG_KEYS = { avatar:"对方头像", myAvatar:"我的头像", bgImage:"聊天背景图" };
+function renderImgs(){
+  Object.keys(IMG_KEYS).forEach(function(k){
+    var pv = $("i_"+k);
+    pv.innerHTML = cloudState[k] ? '<img src="'+cloudState[k]+'">' : "<span>未设置</span>";
+  });
+}
+var imgTarget = null;
+document.querySelectorAll("[data-up]").forEach(function(b){
+  b.addEventListener("click", function(){ imgTarget = b.dataset.up; $("imgFile").click(); });
+});
+document.querySelectorAll("[data-rm]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var k = b.dataset.rm;
+    if(!confirm("确定移除「"+IMG_KEYS[k]+"」吗？")) return;
+    cloudState[k] = null;
+    if(k==="myAvatar") cloudState.myAvatarCustom = false;
+    renderImgs(); toast("已移除，记得点「保存图片到云端」");
+  });
+});
+/* 随机生成默认头像：对方按所选性别、「我」取男生头像 */
+document.querySelectorAll("[data-rd]").forEach(function(b){
+  b.addEventListener("click", async function(){
+    var k = b.dataset.rd;
+    b.disabled = true; b.textContent = "…";
+    var ava = await adFetchAvatar(k==="avatar" ? (cloudState.sex||"f") : "m");
+    b.disabled = false; b.textContent = "随机生成";
+    if(ava){ cloudState[k] = ava; if(k==="myAvatar") cloudState.myAvatarCustom = true; renderImgs(); toast("已生成，记得点「保存图片到云端」推送"); }
+    else toast("头像接口超时，请再试一次");
+  });
+});
+/* 头像上传：自动压缩到最大 256px，控制云端体积 */
+$("imgFile").addEventListener("change", function(){
+  var f = this.files[0]; this.value = "";
+  if(!f || !imgTarget) return;
+  if(f.size > 5*1024*1024){ toast("图片过大，请控制在 5MB 以内"); return; }
+  var r = new FileReader();
+  r.onload = function(){
+    var dataUrl = r.result;
+    var img = new Image();
+    img.onload = function(){
+      try{
+        var max = 256;
+        var w = img.width, h = img.height;
+        var scale = Math.min(1, max / Math.max(w, h));
+        var cv = document.createElement("canvas");
+        cv.width = Math.round(w * scale); cv.height = Math.round(h * scale);
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+        cloudState[imgTarget] = cv.toDataURL("image/jpeg", 0.85);
+      }catch(e){
+        cloudState[imgTarget] = dataUrl;
+      }
+      renderImgs(); toast("「"+IMG_KEYS[imgTarget]+"」已更新，记得点「保存图片到云端」");
+      if(imgTarget==="myAvatar") cloudState.myAvatarCustom = true;
+    };
+    img.onerror = function(){
+      cloudState[imgTarget] = dataUrl;
+      if(imgTarget==="myAvatar") cloudState.myAvatarCustom = true;
+      renderImgs(); toast("「"+IMG_KEYS[imgTarget]+"」已更新");
+    };
+    img.src = dataUrl;
+  };
+  r.readAsDataURL(f);
+});
+$("imgSave").addEventListener("click", function(){
+  var btn = $("imgSave"); btn.disabled = true;
+  saveStateCloud().then(function(){ btn.disabled=false; toast("图片已保存到云端"); })
+  .catch(function(e){ btn.disabled=false; toast(e && e.message==="DENIED" ? "权限校验未通过" : "保存失败，请重试"); });
+});
+
+/* ================= 功能开关 ================= */
+function fillFeat(){
+  $("f_enablePNG").checked = cloudSite.enablePNG !== false;
+  $("f_enableREC").checked = cloudSite.enableREC !== false;
+  $("f_showFabs").checked = cloudSite.showFabs !== false;
+  $("f_showWelcome").checked = cloudSite.showWelcome !== false;
+}
+$("featSave").addEventListener("click", function(){
+  cloudSite.enablePNG = $("f_enablePNG").checked;
+  cloudSite.enableREC = $("f_enableREC").checked;
+  cloudSite.showFabs = $("f_showFabs").checked;
+  cloudSite.showWelcome = $("f_showWelcome").checked;
+  var btn = $("featSave"); btn.disabled = true;
+  saveSiteCloud().then(function(){ btn.disabled=false; toast("功能开关已保存并推送"); })
+  .catch(function(){ btn.disabled=false; toast("保存失败，请重试"); });
+});
+
+/* ================= 反馈管理 ================= */
+function renderFb(){
+  CLOUD.database.from("feedback").select("*").order("created_at", { ascending:false }).limit(300)
+    .then(function(res){
+      if(res.error){ $("fbList").innerHTML = '<div class="empty">读取失败，请刷新重试</div>'; return; }
+      var list = res.data || [];
+      $("fbTotal").textContent = list.length;
+      $("fbLatest").textContent = list.length ? fmtTs(list[0].created_at) : "暂无";
+      var box = $("fbList"); box.innerHTML = "";
+      if(!list.length){
+        box.innerHTML = '<div class="empty">📭 暂时没有收到反馈<br><span style="font-size:12px;">前台「问题与反馈」提交的内容会实时显示在这里</span></div>';
+        return;
+      }
+      list.forEach(function(item, i){
+        var div = document.createElement("div");
+        div.className = "fb-item";
+        div.innerHTML = '<span class="idx">'+(i+1)+'</span><div style="flex:1;"><div class="tx"></div><div class="tm">'+fmtTs(item.created_at)+'</div></div><button class="del" title="删除此条">✕</button>';
+        div.querySelector(".tx").textContent = item.content;
+        div.querySelector(".del").addEventListener("click", function(){
+          if(!confirm("确定删除这条反馈吗？")) return;
+          CLOUD.database.from("feedback").delete().eq("id", item.id).select().then(function(r2){
+            if(r2.error || !r2.data || !r2.data.length){ toast("删除失败，请重试"); return; }
+            renderFb(); toast("已删除");
+          });
+        });
+        box.appendChild(div);
+      });
+    });
+}
+$("fbExport").addEventListener("click", function(){
+  CLOUD.database.from("feedback").select("*").order("created_at", { ascending:false }).limit(1000)
+    .then(function(res){
+      var list = (res.data || []).map(function(x){ return { content:x.content, created_at:x.created_at }; });
+      var blob = new Blob([JSON.stringify(list,null,2)], {type:"application/json"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "laya-feedback-" + Date.now() + ".json";
+      a.click(); toast("已导出反馈 JSON");
+    });
+});
+$("fbClear").addEventListener("click", function(){
+  if(!confirm("确定清空全部反馈吗？此操作不可恢复。")) return;
+  CLOUD.database.from("feedback").delete().neq("id", -1).select().then(function(r){
+    if(r.error){ toast("清空失败"); return; }
+    renderFb(); toast("已清空全部反馈");
+  });
+});
+
+/* ================= 数据管理 ================= */
+$("dataExport").addEventListener("click", function(){
+  CLOUD.database.from("feedback").select("*").order("created_at", { ascending:false }).limit(1000)
+    .then(function(res){
+      var data = {
+        _meta: { app:"laya-chatgen-cloud", exportedAt: new Date().toISOString() },
+        site: cloudSite,
+        state: cloudState,
+        feedback: (res.data || []).map(function(x){ return { content:x.content, created_at:x.created_at }; })
+      };
+      var blob = new Blob([JSON.stringify(data,null,2)], {type:"application/json"});
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "laya-chatgen-backup-" + Date.now() + ".json";
+      a.click(); toast("已导出全部数据");
+    });
+});
+$("dataImport").addEventListener("click", function(){ $("dataFile").click(); });
+$("dataFile").addEventListener("change", function(){
+  var f = this.files[0]; this.value = "";
+  if(!f) return;
+  var r = new FileReader();
+  r.onload = function(){
+    try{
+      var data = JSON.parse(r.result);
+      if(!data || (!data.site && !data.state && !data.feedback)) throw new Error("bad");
+      if(!confirm("导入将覆盖云端当前全部配置并推送给所有访客，确定继续吗？")) return;
+      var chain = Promise.resolve();
+      if(data.site){
+        var s = Object.assign(defaultSite(), data.site);
+        chain = chain.then(function(){ return upsertConfig("site", s).then(function(){ cloudSite = s; }); });
+      }
+      if(data.state && data.state.messages){
+        var t = Object.assign(defaultState(), data.state);
+        if(data.state.timeAuto===undefined) t.timeAuto = !(data.state.time && data.state.time!=="9:41");
+        t._v = Date.now();
+        chain = chain.then(function(){ return upsertConfig("state", t).then(function(){ cloudState = t; }); });
+      }
+      if(Array.isArray(data.feedback) && data.feedback.length){
+        chain = chain.then(function(){
+          return CLOUD.database.from("feedback").delete().neq("id",-1).select().then(function(){
+            var rows = data.feedback.map(function(x){ return { content: String(x.content||"").slice(0,2000) }; });
+            return CLOUD.database.from("feedback").insert(rows).select();
+          });
+        });
+      }
+      chain.then(function(){
+        fillSite(); fillPage(); fillFeat(); renderChatEditor(); renderImgs(); renderFb(); renderDash();
+        toast("导入成功，已推送给所有访客");
+      }).catch(function(){ toast("导入失败：格式或权限问题"); });
+    }catch(e){ toast("导入失败：文件格式不正确"); }
+  };
+  r.readAsText(f);
+});
+$("dataResetState").addEventListener("click", function(){
+  if(!confirm("确定重置前台页面配置与对话吗？（不影响网站文案与反馈）")) return;
+  var t = defaultState(); t._v = Date.now();
+  upsertConfig("state", t).then(function(){
+    cloudState = t;
+    fillPage(); renderChatEditor(); renderImgs(); renderDash();
+    toast("已重置并推送");
+  }).catch(function(){ toast("操作失败，请重试"); });
+});
+$("dataResetSite").addEventListener("click", function(){
+  if(!confirm("确定重置网站文案与功能开关吗？")) return;
+  var s = defaultSite();
+  upsertConfig("site", s).then(function(){
+    cloudSite = s;
+    fillSite(); fillFeat(); renderDash();
+    toast("已重置并推送");
+  }).catch(function(){ toast("操作失败，请重试"); });
+});
+
+/* ================= 启动 ================= */
+(function(){
+  /* 兜底：任何意外都不要让页面永远停在加载层 */
+  function showLogin(err){
+    $("loading").classList.add("hide");
+    $("loginView").classList.remove("hide");
+    if(err) authErr("liErr", err);
+  }
+  var bootTimer = setTimeout(function(){ showLogin("连接云端超时，请刷新重试"); }, 12000);
+  window.addEventListener("error", function(){
+    clearTimeout(bootTimer);
+    if(!$("loading").classList.contains("hide")) showLogin("页面脚本异常，请刷新重试");
+  });
+  if(!CLOUD){
+    clearTimeout(bootTimer);
+    showLogin("云端组件加载失败，请检查网络后刷新页面");
+    return;
+  }
+  Promise.race([
+    CLOUD.auth.getSession(),
+    new Promise(function(_, rej){ setTimeout(function(){ rej(new Error("timeout")); }, 10000); })
+  ]).then(function(res){
+    clearTimeout(bootTimer);
+    $("loading").classList.add("hide");
+    if(res.error || !res.data){
+      $("loginView").classList.remove("hide");
+      /* 无人登录时：仅当后台还没有管理员，才显示「首次初始化」入口 */
+      CLOUD.database.rpc("admins_count").then(function(r2){
+        if(r2 && r2.data === 0) $("tabInit").style.display = "";
+      }).catch(function(){});
+      return;
+    }
+    afterAuth();
+  }).catch(function(){
+    clearTimeout(bootTimer);
+    showLogin();
+  });
+})();
+</script>
+</body>
+</html>
