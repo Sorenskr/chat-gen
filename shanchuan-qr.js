@@ -791,6 +791,15 @@ var qrcodegen_default = qrcodegen;
     '<path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/>' +
     "</svg>";
 
+  // shanchuan.win 官方金色折角文档 + 白色反向双箭头图标 (1:1 矢量还原)
+  var BRAND_LOGO_SVG =
+    '<svg class="sc-brand-ic" width="22" height="22" viewBox="0 0 32 32" fill="none" aria-hidden="true">' +
+    '<path d="M7 3h18a3 3 0 0 1 3 3v16.5L20.5 29H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#F7BE38"/>' +
+    '<path d="M28 22.5H22.5a2 2 0 0 0-2 2V29L28 22.5Z" fill="#D49412"/>' +
+    '<path d="M10.5 13h10.5m0 0-3.2-3.2M21 13l-3.2 3.2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '<path d="M21.5 19.5H11m0 0 3.2-3.2M11 19.5l3.2 3.2" stroke="#FFFFFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>' +
+    "</svg>";
+
   function randTransferId() {
     var arr = new Uint8Array(6);
     if (window.crypto && window.crypto.getRandomValues) {
@@ -908,6 +917,11 @@ var qrcodegen_default = qrcodegen;
       ".sc-qr-box.syncing .sc-qr-laser{display:block;}",
       ".sc-qr-zoom-tip{margin-top:9px;font-size:11.5px;color:#7dd3fc;opacity:.85;cursor:pointer;user-select:none;}",
       ".sc-qr-zoom-tip:hover{opacity:1;text-decoration:underline;}",
+      ".sc-brand-jump{margin-top:12px;display:flex;align-items:center;justify-content:center;gap:9px;width:100%;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,rgba(247,190,56,.18),rgba(245,158,11,.10));border:1.5px solid rgba(247,190,56,.52);color:#fef3c7;text-decoration:none;font-weight:800;box-shadow:0 6px 20px rgba(245,158,11,.16);transition:transform .18s cubic-bezier(.22,1,.36,1),box-shadow .18s ease,background .18s ease;}",
+      ".sc-brand-jump:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(247,190,56,.28),rgba(245,158,11,.18));box-shadow:0 10px 26px rgba(245,158,11,.28);color:#fff;}",
+      ".sc-brand-jump .sbj-name{font-size:15.5px;font-weight:900;color:#fde68a;letter-spacing:.5px;}",
+      ".sc-brand-jump .sbj-sep{width:1px;height:14px;background:rgba(253,230,138,.35);}",
+      ".sc-brand-jump .sbj-tip{font-size:12.5px;font-weight:700;color:#fef08a;}",
       ".sc-qr-prog-wrap{margin-top:14px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:15px;padding:11px 13px;}",
       ".sc-qr-prog-top{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:12.5px;margin-bottom:7px;}",
       ".sc-qr-prog-txt{color:#e2e8f0;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}",
@@ -954,6 +968,12 @@ var qrcodegen_default = qrcodegen;
             '<div class="sc-qr-wait" id="scQrInner"><div class="sc-qr-spin"></div><span>0.1 秒极速生成二维码…</span></div>' +
           "</div>" +
           '<div class="sc-qr-zoom-tip" id="scQrZoomBtn">🔍 点击二维码放大 / 缩小，方便远距离扫码</div>' +
+          '<a class="sc-brand-jump" id="scBrandSiteLink" href="https://shanchuan.win/" target="_blank" rel="noopener" title="点击直接访问 shanchuan.win 传输其他文件">' +
+            BRAND_LOGO_SVG +
+            '<span class="sbj-name">闪传</span>' +
+            '<span class="sbj-sep"></span>' +
+            '<span class="sbj-tip">点此访问 shanchuan.win 传输其他文件 ↗</span>' +
+          "</a>" +
         "</div>" +
         '<div class="sc-qr-prog-wrap" id="scQrProgWrap">' +
           '<div class="sc-qr-prog-top">' +
@@ -1494,6 +1514,8 @@ var qrcodegen_default = qrcodegen;
 
   window.ShanchuanQR = {
     ICON_SVG: QR_ICON_SVG,
+    BRAND_LOGO_SVG: BRAND_LOGO_SVG,
+    SITE_URL: SHANCHUAN_BASE + "/",
     renderQrSvg: renderQrSvg,
     dataUrlToBlob: dataUrlToBlob,
     shareText: shareText,

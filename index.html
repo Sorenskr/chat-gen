@@ -9,6 +9,7 @@
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
+<script src="weather-hz.js" defer></script>
 <!-- 繁体切换后备字库 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-500.css">
@@ -481,15 +482,124 @@ textarea.inp,.emoji-toggle,.ep-tab,.ep-grid button,.ep-tip{font-family:"PingFang
 .btn-qr-mini:hover{background:#bae6fd;color:#0c4a6e;}
 .icon-btn.qr-ib{color:#0284c7;}
 .icon-btn.qr-ib:hover{background:#e0f2fe;color:#0369a1;}
-.btn-rec{width:100%;margin-top:10px;padding:11px;border-radius:14px;font-size:14px;font-weight:700;background:#fff;border:1.5px solid #e0455a;color:#e0455a;transition:.2s;}
-.btn-rec:hover{background:#fff1f3;transform:translateY(-1px);}
+.btn-rec{width:100%;padding:12px 14px;border-radius:14px;font-size:14.5px;font-weight:800;background:linear-gradient(135deg,#e11d48,#f43f5e);border:1.5px solid rgba(255,255,255,.18);color:#fff;box-shadow:0 6px 20px rgba(225,29,72,.32);transition:.2s;}
+.btn-rec:hover{filter:brightness(1.08);transform:translateY(-2px);box-shadow:0 10px 26px rgba(225,29,72,.45);}
 .btn-rec:active{transform:scale(.98);}
-.tip{font-size:11.5px;color:#98a2b8;text-align:center;margin-top:10px;}
-.link-btn{display:block;margin:14px auto 0;font-size:12.5px;color:#98a2b8;text-decoration:underline;transition:.2s;}
-.link-btn:hover{color:#e0455a;}
+.rec-dl-row{margin-top:10px;}
+.btn-qr-rec{background:linear-gradient(135deg,#3b0764 0%,#6d28d9 52%,#e11d48 100%);box-shadow:0 6px 20px rgba(147,51,234,.32);}
+.btn-qr-rec:hover{box-shadow:0 10px 26px rgba(225,29,72,.46);}
 
-/* ============ 右侧舞台（粘性固定） ============ */
-.stage{flex:1;display:flex;align-items:flex-start;justify-content:center;min-width:548px;position:sticky;top:92px;align-self:flex-start;}
+/* 二维码附近醒目的「图标 + 闪传」官网直达入口 */
+.sc-site-bar{
+  margin-top:11px;padding:9px 14px;border-radius:13px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
+  background:linear-gradient(135deg,rgba(247,190,56,.15),rgba(245,158,11,.07));
+  border:1.5px solid rgba(247,190,56,.45);text-decoration:none;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease,background .2s ease;
+}
+.sc-site-bar:hover{
+  transform:translateY(-2px);
+  background:linear-gradient(135deg,rgba(247,190,56,.25),rgba(245,158,11,.14));
+  box-shadow:0 8px 22px rgba(245,158,11,.22);
+}
+.sc-site-brand{display:inline-flex;align-items:center;gap:8px;flex:0 0 auto;}
+.sc-site-brand svg{width:22px;height:22px;display:block;flex:0 0 22px;filter:drop-shadow(0 2px 5px rgba(245,158,11,.35));}
+.sc-site-name{font-size:15.5px;font-weight:900;color:#fbbf24;letter-spacing:.4px;}
+body.theme-light .sc-site-name{color:#b45309;}
+.sc-site-go{font-size:12.5px;font-weight:700;color:#fde68a;display:inline-flex;align-items:center;gap:4px;}
+body.theme-light .sc-site-go{color:#92400e;}
+.vp-sc-link{
+  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:9px;
+  background:rgba(247,190,56,.18);border:1px solid rgba(247,190,56,.5);
+  color:#fde68a;font-size:12.5px;font-weight:800;text-decoration:none;white-space:nowrap;
+  transition:transform .18s ease,background .18s ease;
+}
+.vp-sc-link:hover{transform:translateY(-1.5px);background:rgba(247,190,56,.3);color:#fff;}
+.vp-sc-link svg{width:16px;height:16px;flex:0 0 16px;}
+
+.tip{font-size:12.5px;color:#94a3b8;text-align:center;margin-top:11px;font-weight:600;}
+.link-btn{display:block;margin:14px auto 0;font-size:13px;color:#94a3b8;text-decoration:underline;transition:.2s;font-weight:600;}
+.link-btn:hover{color:#f43f5e;}
+
+/* ============ 右侧舞台（粘性固定 + 手动细节放大检视 & 抓手自由拖动） ============ */
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:560px;position:sticky;top:86px;align-self:flex-start;}
+.stage-zoom-bar{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
+  padding:8px 12px;border-radius:16px;
+  background:rgba(19,26,43,.92);border:1px solid rgba(148,163,184,.24);
+  box-shadow:0 10px 28px rgba(0,0,0,.38);backdrop-filter:blur(10px);z-index:45;
+}
+body.theme-light .stage-zoom-bar{
+  background:rgba(255,255,255,.95);border-color:#cbd5e1;box-shadow:0 10px 26px rgba(15,23,42,.10);
+}
+.sz-inspect-btn{
+  display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 13px;border-radius:10px;
+  background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;font-size:13px;font-weight:800;
+  box-shadow:0 4px 12px rgba(59,130,246,.32);white-space:nowrap;
+}
+.sz-inspect-btn:hover{filter:brightness(1.1);transform:translateY(-1px);}
+.sz-inspect-btn.on{
+  background:linear-gradient(135deg,#059669,#0284c7);
+  box-shadow:0 0 0 2px rgba(52,211,153,.45),0 6px 16px rgba(16,185,129,.35);
+}
+.sz-step-btn{
+  width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;
+  background:rgba(255,255,255,.09);border:1px solid rgba(255,255,255,.16);color:#f1f5f9;
+  font-size:16px;font-weight:800;
+}
+.sz-step-btn:hover{background:rgba(59,130,246,.28);border-color:#60a5fa;color:#fff;}
+body.theme-light .sz-step-btn{background:#f1f5f9;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .sz-step-btn:hover{background:#e0f2fe;border-color:#38bdf8;color:#0369a1;}
+.sz-pct{
+  min-width:54px;height:32px;padding:0 8px;border-radius:9px;
+  background:rgba(0,0,0,.32);border:1px solid rgba(255,255,255,.12);
+  color:#38bdf8;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;
+  display:inline-flex;align-items:center;justify-content:center;
+}
+body.theme-light .sz-pct{background:#f8fafc;border-color:#cbd5e1;color:#0284c7;}
+.stage-zoom-bar input[type=range].sz-rng{
+  width:96px;height:5px;margin:0;
+}
+.sz-reset-btn{
+  height:32px;padding:0 11px;border-radius:9px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);
+  color:#e2e8f0;font-size:12.5px;font-weight:700;white-space:nowrap;
+}
+.sz-reset-btn:hover{background:rgba(244,63,94,.22);border-color:#fb7185;color:#fff;}
+body.theme-light .sz-reset-btn{background:#f1f5f9;border-color:#cbd5e1;color:#334155;}
+body.theme-light .sz-reset-btn:hover{background:#ffe4e6;border-color:#fb7185;color:#be123c;}
+.stage-zoom-tip{
+  font-size:12px;font-weight:700;color:#7dd3fc;background:rgba(14,165,233,.13);
+  border:1px solid rgba(56,189,248,.3);padding:5px 13px;border-radius:999px;
+  display:none;align-items:center;gap:6px;text-align:center;
+}
+body.theme-light .stage-zoom-tip{color:#0369a1;background:#e0f2fe;border-color:#7dd3fc;}
+.stage.inspect-on .stage-zoom-tip{display:inline-flex;}
+.stage-viewport{
+  position:relative;display:flex;align-items:flex-start;justify-content:center;
+  padding:10px 14px 18px;border-radius:28px;transition:box-shadow .22s ease,background .22s ease;
+}
+.stage.inspect-on .stage-viewport{
+  overflow:hidden;max-width:700px;max-height:calc(125vh - 175px);
+  background:radial-gradient(circle at 50% 50%,rgba(30,41,59,.55),rgba(9,13,22,.82));
+  border:1.5px dashed rgba(56,189,248,.48);
+  box-shadow:inset 0 0 32px rgba(0,0,0,.45),0 14px 40px rgba(0,0,0,.35);
+  cursor:grab;user-select:none;
+}
+body.theme-light .stage.inspect-on .stage-viewport{
+  background:radial-gradient(circle at 50% 50%,rgba(224,242,254,.7),rgba(241,245,249,.92));
+  border-color:#0284c7;box-shadow:inset 0 0 24px rgba(2,132,199,.12),0 14px 36px rgba(15,23,42,.12);
+}
+.stage.inspect-on .stage-viewport.dragging{cursor:grabbing;}
+.stage.inspect-on .phone:hover{transform:none !important;}
+/* 开启细节放大拖拽检视时，暂时禁止手机内部触发误点换头像/滚屏，确保任意位置都能顺滑拖到想看的细节角落 */
+.stage.inspect-on .phone{pointer-events:none;}
+.phone-pan-wrap{
+  transform-origin:center center;
+  will-change:transform;
+}
+body.rec-stage .stage-zoom-bar,body.rec-stage .stage-zoom-tip{display:none !important;}
+body.rec-stage .stage-viewport{overflow:visible !important;max-width:none !important;max-height:none !important;padding:0 !important;border:none !important;background:none !important;box-shadow:none !important;}
 
 /* 录制舞台模式：隐藏编辑区，手机按视口高度放大到最大 → 采样分辨率最大化（更清晰） */
 body.rec-stage{overflow:hidden;}
@@ -1169,6 +1279,303 @@ body.rec-stage .qnav{display:none !important;}
 @media(min-width:1168px){.main{padding-left:224px;}}
 @media(max-width:1200px){.stage{min-width:474px;}.phone{zoom:1.1;}}
 @media(max-width:1150px){.qnav{display:none;}}
+
+/* =========================================================================
+   高清晰度双主题系统：默认「高级暗夜黑底」 + 一键切换「清爽纯白底 (body.theme-light)」
+   （仅作用于编辑页外壳、面板与弹窗，100% 不影响右侧 #screen 手机内各聊天软件原生界面）
+========================================================================= */
+body{
+  -webkit-font-smoothing:antialiased;
+  -moz-osx-font-smoothing:grayscale;
+  text-rendering:optimizeLegibility;
+  background:radial-gradient(1200px 620px at 18% -6%,rgba(37,99,235,.18),transparent 62%),
+             radial-gradient(1000px 560px at 88% 12%,rgba(124,58,237,.14),transparent 60%),
+             linear-gradient(160deg,#080b12 0%,#0c111d 52%,#0f1524 100%);
+  color:#f1f5f9;
+}
+body.theme-light{
+  background:linear-gradient(155deg,#f1f5fd 0%,#ebf1fb 48%,#f4f0fa 100%);
+  color:#0f172a;
+}
+
+/* 顶栏在暗黑与浅白模式下的精致层次 */
+.topnav{
+  background:linear-gradient(100deg,#090f1f 0%,#101c3b 48%,#172a57 82%,#1d3874 100%);
+  border-bottom:1px solid rgba(148,163,184,.18);
+  box-shadow:0 6px 28px rgba(0,0,0,.48);
+}
+body.theme-light .topnav{
+  background:linear-gradient(100deg,#0d2252 0%,#153985 45%,#2868c7 78%,#3a8ee6 100%);
+  border-bottom:none;
+  box-shadow:0 4px 24px rgba(13,34,82,.25);
+}
+.theme-top-btn .lt-badge{
+  background:linear-gradient(135deg,#f59e0b,#fbbf24);color:#0f172a;font-size:14px;
+}
+body.theme-light .theme-top-btn .lt-badge{
+  background:linear-gradient(135deg,#1e293b,#334155);color:#fde68a;
+}
+
+/* 左侧编辑栏文字清晰度强化（字重、对比度、字号全面升级） */
+.panel .card{
+  background:linear-gradient(180deg,#131a2b 0%,#0f1524 100%);
+  border:1px solid rgba(148,163,184,.20);
+  box-shadow:0 14px 38px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.05);
+}
+.panel .card::before{
+  background:linear-gradient(90deg,#3b82f6,#8b5cf6 48%,rgba(255,255,255,0) 82%);
+}
+.panel .card-title{
+  color:#f8fafc;font-weight:800;font-size:21.5px;
+  border-bottom:1px dashed rgba(148,163,184,.22);
+}
+.panel .field label{
+  color:#e2e8f0;font-size:15.5px;font-weight:700;letter-spacing:.25px;
+}
+.panel .switch-row span.lbl{
+  color:#f1f5f9;font-size:15.5px;font-weight:600;
+}
+.panel .switch-row:hover{background:rgba(59,130,246,.09);}
+.panel .hint,
+.panel .bi-tip,
+.panel .bt-bar .bt-txt i,
+.panel .bt-bar .bt-msg,
+.panel .rec-hint,
+.panel #maleKindField .hint,
+.panel .v-panel .v-tip,
+.panel .emoji-panel .ep-tip{
+  color:#a8b8d0;font-size:13.2px;font-weight:500;line-height:1.62;
+}
+.panel .inp,
+.panel select.inp,
+.panel textarea.inp{
+  background:#0a0f1c;border:1.5px solid #2b3956;color:#f8fafc;
+  font-size:16.5px;font-weight:600;
+}
+.panel .inp::placeholder,.panel textarea.inp::placeholder{color:#64748b;font-weight:500;}
+.panel .inp:hover,.panel select.inp:hover,.panel textarea.inp:hover{
+  background:#0d1425;border-color:#3e527a;
+}
+.panel .inp:focus,.panel select.inp:focus,.panel textarea.inp:focus{
+  background:#090e1a;border-color:#3b82f6;box-shadow:0 0 0 3px rgba(59,130,246,.24);color:#ffffff;
+}
+.panel select.inp option{background:#0f172a;color:#f8fafc;}
+
+/* 软件选择 / 模式 / 性别 / 头像框 / 开关 / 小按钮 暗黑高对比适配 */
+.panel .theme-btn,
+.panel .sex-btn,
+.panel .mode-btn{
+  background:#182238;border-color:#2a3854;color:#f1f5f9;
+}
+.panel .theme-btn span.nm{color:#f1f5f9;font-weight:800;}
+.panel .theme-btn:hover,.panel .sex-btn:hover,.panel .mode-btn:hover{
+  background:#1e2b47;border-color:#4b6394;
+}
+.panel .theme-btn.on,.panel .mode-btn.on{
+  background:linear-gradient(135deg,rgba(37,99,235,.26),rgba(59,130,246,.14));
+  border-color:#3b82f6;color:#fff;box-shadow:0 0 0 3px rgba(59,130,246,.24);
+}
+.panel .sex-btn.on[data-sex="f"]{
+  background:linear-gradient(135deg,rgba(236,72,153,.24),rgba(244,63,94,.14));
+  border-color:#f472b6;color:#fff;
+}
+.panel .sex-btn.on[data-sex="m"]{
+  background:linear-gradient(135deg,rgba(59,130,246,.26),rgba(37,99,235,.15));
+  border-color:#60a5fa;color:#fff;
+}
+.panel .avatars{
+  background:linear-gradient(180deg,#161f33,#111829);border-color:#283550;
+}
+.panel .avatar-circle{background:#0d1322;border-color:#364769;}
+.panel .avatar-circle .ph{color:#94a3b8;font-weight:600;font-size:12px;}
+.panel .avatar-box .cap{color:#e2e8f0;font-size:13.5px;font-weight:700;}
+.panel .mom-edit-item{background:#0e1526;border-color:#2e3d5c;}
+.panel .mom-edit-item:hover{background:#16213a;border-color:#60a5fa;}
+.panel .mom-edit-item .me-ph{color:#a8b8d0;font-weight:700;}
+.panel .mini-btn,.panel .qbtn,.panel .bt-ico,.panel .dice-mini,.panel .ct-dice{
+  background:#1b263d;border-color:#304060;color:#e2e8f0;font-weight:700;
+}
+.panel .mini-btn:hover,.panel .qbtn:hover,.panel .bt-ico:hover{
+  background:#263554;border-color:#60a5fa;color:#fff;
+}
+.panel .nd-btn{background:linear-gradient(135deg,#271c4a,#332263);border-color:#5b3fd4;color:#ddd6fe;}
+.panel .seg,#maleKindField .seg{border-color:#2d3c5a;background:#0e1525;}
+.panel .seg button,#maleKindField .seg button{background:#0e1525;color:#cbd5e1;font-weight:700;border-left-color:#2d3c5a;}
+.panel .seg button:hover,#maleKindField .seg button:hover{background:#192540;color:#fff;}
+.panel .seg button.on,#maleKindField .seg button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;}
+.panel .slider-sw{background:#334155;}
+.panel .chk{background:#162036;border-color:#2b3a59;color:#e2e8f0;font-weight:600;}
+.panel .chk:hover{background:#1e2c4a;border-color:#4f6ba3;}
+
+/* 消息编辑卡片列表 暗黑高清晰度 */
+.panel .bt-bar{background:linear-gradient(180deg,#172036,#121a2c);border-color:#293753;}
+.panel .bt-bar .bt-txt b{color:#f8fafc;font-size:14.5px;font-weight:700;}
+.panel .bt-rand{background:#1d2942;border-color:#36486b;color:#f1f5f9;font-weight:700;}
+.panel .bi-btn{background:linear-gradient(135deg,#19233a,#151d30);border-color:#2e3e5e;color:#e2e8f0;}
+.panel .bi-btn:hover{border-color:#60a5fa;color:#fff;background:#212f4d;}
+.panel .bi-btn.lang-card-btn.is-tc{background:linear-gradient(135deg,rgba(16,185,129,.22),rgba(2,132,199,.22));border-color:#34d399;color:#6ee7b7;}
+.panel .sort-pop{background:#161f33;border:1px solid #2d3d5c;box-shadow:0 18px 44px rgba(0,0,0,.55);}
+.panel .sort-pop button{color:#e2e8f0;}
+.panel .sort-pop button:hover{background:#233252;color:#7dd3fc;}
+.panel .msg-list::-webkit-scrollbar-thumb{background:#334155;}
+.panel .msg-card{background:#161f33;border-color:#2a3854;box-shadow:0 4px 14px rgba(0,0,0,.28);}
+.panel .msg-head{background:#1b263e;}
+.panel .msg-type{color:#cbd5e1;font-size:13.5px;font-weight:800;}
+.panel .msg-body{border-top-color:#293754;}
+.panel .sender-pill.sp-me{background:rgba(192,132,252,.18);color:#e9d5ff;border-color:rgba(192,132,252,.4);}
+.panel .sender-pill.sp-them{background:rgba(56,189,248,.18);color:#bae6fd;border-color:rgba(56,189,248,.4);}
+.panel .sender-pill.sp-member{background:rgba(52,211,153,.18);color:#a7f3d0;border-color:rgba(52,211,153,.4);}
+.panel .msg-lang{background:#0e1525;border-color:#304060;}
+.panel .msg-lang button{background:#0e1525;color:#cbd5e1;}
+.panel .msg-lang button + button{border-left-color:#304060;}
+.panel .icon-btn{color:#cbd5e1;}
+.panel .icon-btn:hover{background:#283757;color:#fff;}
+.panel .icon-btn.qr-ib{color:#38bdf8;}
+.panel .bt-lb,.panel .v-panel .v-lb,.panel .v-tx-lb,.panel .rec-opt label{color:#cbd5e1;font-weight:700;font-size:13px;}
+.panel .v-panel,.panel .emoji-panel,.panel .mem-row{background:#111829;border-color:#293754;}
+.panel .v-panel .v-num,.panel .rec-opt select{background:#0a0f1c;border-color:#2e3e5e;color:#f8fafc;font-weight:700;}
+.panel .emoji-toggle{background:#1b263d;border-color:#304060;color:#e2e8f0;}
+.panel .emoji-panel .ep-tab{background:#1b263d;color:#cbd5e1;}
+.panel .emoji-panel .ep-tab.on{background:#2563eb;color:#fff;border-color:transparent;}
+.panel .emoji-panel .ep-grid button:hover{background:#243454;}
+.panel .add-btn{background:linear-gradient(180deg,#182238,#131b2e);border-color:#334466;color:#e2e8f0;font-weight:700;}
+.panel .add-btn:hover{background:#1f2e4d;border-color:#60a5fa;color:#7dd3fc;}
+.panel .btn-qr-text{background:linear-gradient(180deg,#162440,#111c33);border-color:#2d4a7c;color:#7dd3fc;}
+.panel .btn-qr-text:hover{background:#1c3057;border-color:#60a5fa;color:#bae6fd;}
+.panel .btn-qr-mini{background:rgba(14,165,233,.16);border-color:rgba(56,189,248,.4);color:#7dd3fc;}
+
+/* 左侧悬浮快捷导航 + 顶栏条数弹窗 + 底部栏 + 模态框 暗黑适配 */
+.qnav{
+  background:linear-gradient(180deg,rgba(19,26,43,.96),rgba(14,20,34,.96));
+  border-color:rgba(148,163,184,.2);box-shadow:0 18px 46px rgba(0,0,0,.5);
+}
+.qn-title{color:#94a3b8;}
+.qn-item{color:#e2e8f0;font-weight:700;}
+.qn-item:hover{background:rgba(59,130,246,.16);color:#fff;}
+.qn-item.active{background:linear-gradient(95deg,rgba(37,99,235,.28),rgba(124,58,237,.26));color:#fff;box-shadow:inset 0 0 0 1px rgba(96,165,250,.4);}
+.qn-num{background:#1e293b;color:#cbd5e1;}
+.qn-top{border-top-color:rgba(148,163,184,.18);color:#94a3b8;}
+.cnt-pop{background:#151d30;color:#f1f5f9;border:1px solid rgba(148,163,184,.24);box-shadow:0 24px 60px rgba(0,0,0,.6);}
+.cnt-pop .cp-t{color:#f8fafc;}
+.cnt-pop .cp-lb,.cnt-pop .cp-sw{color:#cbd5e1;font-weight:600;}
+.cnt-pop .cp-hint{color:#94a3b8;}
+.cnt-pop input[type=number]{background:#0a0f1c;border-color:#2e3e5e;color:#f8fafc;}
+.cnt-pop .cp-mini button{background:#1c2740;border-color:#304060;color:#e2e8f0;}
+.cnt-pop .cp-mini button:hover{background:#2563eb;border-color:#3b82f6;color:#fff;}
+.footer{background:rgba(11,16,28,.9) !important;border-top:1px solid rgba(148,163,184,.16) !important;color:#cbd5e1 !important;}
+.footer .f-slogan,.footer .f-links a{color:#cbd5e1 !important;}
+.modal{background:#141c2f !important;color:#f1f5f9 !important;border:1px solid rgba(148,163,184,.22);}
+.modal h2{color:#f8fafc !important;}
+.modal .m-c,.modal .fb-sub{color:#cbd5e1 !important;}
+.modal .m-close{background:#1e293b !important;color:#e2e8f0 !important;}
+.modal .bi-ta,.modal .fb-ta,.modal .bi-lang,.modal .bi-f select{background:#0a0f1c !important;border-color:#2d3d5c !important;color:#f8fafc !important;}
+.modal .bi-up,.modal .bi-ghost{background:#1b263d !important;border-color:#304060 !important;color:#e2e8f0 !important;}
+.modal .bi-prev{background:#0e1424 !important;border-color:#263450 !important;}
+.modal .bi-pv{border-bottom-color:#22304a !important;}
+.modal .bi-pv .tx{color:#e2e8f0 !important;}
+
+/* ============ 切换「清爽纯白背景 (body.theme-light)」时的高清晰度锐利配色 ============ */
+body.theme-light .panel .card{
+  background:#ffffff;border:1px solid #d8e1f0;
+  box-shadow:0 10px 32px rgba(15,23,42,.07),0 2px 6px rgba(15,23,42,.04);
+}
+body.theme-light .panel .card-title{color:#0f172a;border-bottom-color:#e2e8f0;}
+body.theme-light .panel .field label{color:#1e293b;font-weight:800;}
+body.theme-light .panel .switch-row span.lbl{color:#0f172a;font-weight:700;}
+body.theme-light .panel .switch-row:hover{background:#f1f5f9;}
+body.theme-light .panel .hint,
+body.theme-light .panel .bi-tip,
+body.theme-light .panel .bt-bar .bt-txt i,
+body.theme-light .panel .bt-bar .bt-msg,
+body.theme-light .panel .rec-hint,
+body.theme-light .panel #maleKindField .hint,
+body.theme-light .panel .v-panel .v-tip,
+body.theme-light .panel .emoji-panel .ep-tip{
+  color:#475569;font-weight:600;
+}
+body.theme-light .panel .inp,
+body.theme-light .panel select.inp,
+body.theme-light .panel textarea.inp{
+  background:#ffffff;border:1.5px solid #cbd5e1;color:#0f172a;font-weight:600;
+}
+body.theme-light .panel .inp::placeholder,body.theme-light .panel textarea.inp::placeholder{color:#94a3b8;}
+body.theme-light .panel .inp:hover{background:#f8fafc;border-color:#94a3b8;}
+body.theme-light .panel .inp:focus{background:#ffffff;border-color:#2563eb;box-shadow:0 0 0 3px rgba(37,99,235,.16);color:#0f172a;}
+body.theme-light .panel select.inp option{background:#ffffff;color:#0f172a;}
+body.theme-light .panel .theme-btn,
+body.theme-light .panel .sex-btn,
+body.theme-light .panel .mode-btn{background:#ffffff;border-color:#cbd5e1;color:#0f172a;}
+body.theme-light .panel .theme-btn span.nm{color:#0f172a;}
+body.theme-light .panel .theme-btn.on,body.theme-light .panel .mode-btn.on{background:#eff6ff;border-color:#2563eb;color:#1e3a8a;}
+body.theme-light .panel .sex-btn.on[data-sex="f"]{background:#fdf2f8;border-color:#ec4899;color:#831843;}
+body.theme-light .panel .sex-btn.on[data-sex="m"]{background:#eff6ff;border-color:#3b82f6;color:#1e3a8a;}
+body.theme-light .panel .avatars{background:#f8fafc;border-color:#e2e8f0;}
+body.theme-light .panel .avatar-circle{background:#f1f5f9;border-color:#94a3b8;}
+body.theme-light .panel .avatar-circle .ph{color:#475569;}
+body.theme-light .panel .avatar-box .cap{color:#0f172a;}
+body.theme-light .panel .mom-edit-item{background:#f8fafc;border-color:#cbd5e1;}
+body.theme-light .panel .mom-edit-item .me-ph{color:#475569;}
+body.theme-light .panel .mini-btn,body.theme-light .panel .qbtn,body.theme-light .panel .bt-ico,body.theme-light .panel .dice-mini,body.theme-light .panel .ct-dice{
+  background:#f1f5f9;border-color:#cbd5e1;color:#1e293b;
+}
+body.theme-light .panel .mini-btn:hover,body.theme-light .panel .qbtn:hover,body.theme-light .panel .bt-ico:hover{
+  background:#e2e8f0;border-color:#2563eb;color:#1d4ed8;
+}
+body.theme-light .panel .nd-btn{background:#f3e8ff;border-color:#d8b4fe;color:#6b21a8;}
+body.theme-light .panel .seg,body.theme-light #maleKindField .seg{background:#f1f5f9;border-color:#cbd5e1;}
+body.theme-light .panel .seg button,body.theme-light #maleKindField .seg button{background:#f8fafc;color:#334155;border-left-color:#cbd5e1;}
+body.theme-light .panel .seg button.on,body.theme-light #maleKindField .seg button.on{background:linear-gradient(135deg,#2563eb,#7c3aed);color:#fff;}
+body.theme-light .panel .slider-sw{background:#cbd5e1;}
+body.theme-light .panel .chk{background:#f8fafc;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .panel .bt-bar{background:#f8fafc;border-color:#cbd5e1;}
+body.theme-light .panel .bt-bar .bt-txt b{color:#0f172a;}
+body.theme-light .panel .bt-rand{background:#ffffff;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .panel .bi-btn{background:#f8fafc;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .panel .sort-pop{background:#ffffff;border-color:#cbd5e1;box-shadow:0 16px 40px rgba(15,23,42,.15);}
+body.theme-light .panel .sort-pop button{color:#1e293b;}
+body.theme-light .panel .sort-pop button:hover{background:#eff6ff;color:#1d4ed8;}
+body.theme-light .panel .msg-card{background:#ffffff;border-color:#cbd5e1;box-shadow:0 2px 10px rgba(15,23,42,.05);}
+body.theme-light .panel .msg-head{background:#f1f5f9;}
+body.theme-light .panel .msg-type{color:#334155;}
+body.theme-light .panel .msg-body{border-top-color:#e2e8f0;}
+body.theme-light .panel .sender-pill.sp-me{background:rgba(147,51,234,.12);color:#7e22ce;border-color:rgba(147,51,234,.3);}
+body.theme-light .panel .sender-pill.sp-them{background:rgba(2,132,199,.12);color:#0369a1;border-color:rgba(2,132,199,.3);}
+body.theme-light .panel .sender-pill.sp-member{background:rgba(5,150,105,.12);color:#047857;border-color:rgba(5,150,105,.3);}
+body.theme-light .panel .msg-lang{background:#ffffff;border-color:#cbd5e1;}
+body.theme-light .panel .msg-lang button{background:#ffffff;color:#334155;}
+body.theme-light .panel .icon-btn{color:#475569;}
+body.theme-light .panel .icon-btn:hover{background:#e2e8f0;color:#0f172a;}
+body.theme-light .panel .bt-lb,body.theme-light .panel .v-panel .v-lb,body.theme-light .panel .v-tx-lb,body.theme-light .panel .rec-opt label{color:#334155;}
+body.theme-light .panel .v-panel,body.theme-light .panel .emoji-panel,body.theme-light .panel .mem-row{background:#f8fafc;border-color:#cbd5e1;}
+body.theme-light .panel .v-panel .v-num,body.theme-light .panel .rec-opt select{background:#ffffff;border-color:#cbd5e1;color:#0f172a;}
+body.theme-light .panel .emoji-toggle{background:#f1f5f9;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .panel .add-btn{background:#f8fafc;border-color:#94a3b8;color:#1e293b;}
+body.theme-light .panel .add-btn:hover{background:#eff6ff;border-color:#2563eb;color:#1d4ed8;}
+body.theme-light .panel .btn-qr-text{background:#eff6ff;border-color:#93c5fd;color:#1d4ed8;}
+body.theme-light .panel .btn-qr-mini{background:#e0f2fe;border-color:#7dd3fc;color:#0369a1;}
+body.theme-light .qnav{background:#ffffff;border-color:#d8e1f0;box-shadow:0 16px 40px rgba(15,23,42,.10);}
+body.theme-light .qn-title{color:#64748b;}
+body.theme-light .qn-item{color:#1e293b;}
+body.theme-light .qn-item:hover{background:#eff6ff;color:#1d4ed8;}
+body.theme-light .qn-item.active{background:linear-gradient(95deg,rgba(37,99,235,.14),rgba(124,58,237,.14));color:#0f172a;}
+body.theme-light .qn-num{background:#f1f5f9;color:#334155;}
+body.theme-light .cnt-pop{background:#ffffff;color:#0f172a;border-color:#cbd5e1;box-shadow:0 22px 56px rgba(15,23,42,.22);}
+body.theme-light .cnt-pop .cp-t{color:#0f172a;}
+body.theme-light .cnt-pop .cp-lb,body.theme-light .cnt-pop .cp-sw{color:#334155;}
+body.theme-light .cnt-pop .cp-hint{color:#475569;}
+body.theme-light .cnt-pop input[type=number]{background:#ffffff;border-color:#cbd5e1;color:#0f172a;}
+body.theme-light .cnt-pop .cp-mini button{background:#f8fafc;border-color:#cbd5e1;color:#1e293b;}
+body.theme-light .footer{background:rgba(255,255,255,.88) !important;border-top:1px solid #e2e8f0 !important;color:#334155 !important;}
+body.theme-light .footer .f-slogan,body.theme-light .footer .f-links a{color:#334155 !important;}
+body.theme-light .modal{background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1;}
+body.theme-light .modal h2{color:#0f172a !important;}
+body.theme-light .modal .m-c,body.theme-light .modal .fb-sub{color:#334155 !important;}
+body.theme-light .modal .m-close{background:#f1f5f9 !important;color:#334155 !important;}
+body.theme-light .modal .bi-ta,body.theme-light .modal .fb-ta,body.theme-light .modal .bi-lang,body.theme-light .modal .bi-f select{background:#ffffff !important;border-color:#cbd5e1 !important;color:#0f172a !important;}
+body.theme-light .modal .bi-up,body.theme-light .modal .bi-ghost{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#1e293b !important;}
+body.theme-light .modal .bi-prev{background:#f8fafc !important;border-color:#e2e8f0 !important;}
+body.theme-light .modal .bi-pv{border-bottom-color:#e2e8f0 !important;}
+body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
 </style>
 </head>
 <body>
@@ -1270,6 +1677,10 @@ body.rec-stage .qnav{display:none !important;}
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>
             扫码下载
           </button>
+          <a class="vp-sc-link" href="https://shanchuan.win/" target="_blank" rel="noopener" title="点击直接访问 shanchuan.win 传输其他文件">
+            <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 3h18a3 3 0 0 1 3 3v16.5L20.5 29H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#F7BE38"/><path d="M28 22.5H22.5a2 2 0 0 0-2 2V29L28 22.5Z" fill="#D49412"/><path d="M10.5 13h10.5m0 0-3.2-3.2M21 13l-3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 19.5H11m0 0 3.2-3.2M11 19.5l3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span>闪传</span>
+          </a>
         </div>
       </div>
     </div>
@@ -1366,6 +1777,10 @@ body.rec-stage .qnav{display:none !important;}
       <button type="button" class="lang-top-btn" id="btnGlobalLang" title="一键将整张生成的聊天记录切换为繁体中文，再点一下切回简体">
         <span class="lt-badge" id="glBadge">繁</span>
         <span id="glTxt">一键转繁体</span>
+      </button>
+      <button type="button" class="lang-top-btn theme-top-btn" id="btnBgTheme" title="一键切换页面黑色背景 / 白色背景（不影响手机聊天框内部配色）">
+        <span class="lt-badge" id="bgThBadge">☀</span>
+        <span id="bgThTxt">白色背景</span>
       </button>
       <div class="cnt-pop" id="cntPop">
         <div class="cp-t">对话条数 <i>3 – 1000 条</i></div>
@@ -1745,11 +2160,25 @@ body.rec-stage .qnav{display:none !important;}
         <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM18 18h3v3h-3z"/></svg>
         <span>对话文字转闪传二维码（手机扫码复制）</span>
       </button>
-      <button class="btn-rec" id="btnREC">● 录制为 MP4 影片</button>
+      <div class="dl-row rec-dl-row">
+        <button class="btn-main btn-rec" id="btnREC">● 录制为 MP4 影片</button>
+        <button type="button" class="btn-qr-main btn-qr-rec" id="btnRECQr" title="扫码下载录制视频：若已录制直接秒出二维码；若未录制则自动按聊天最长视频时长从头录到尾并弹出扫码大图">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><rect x="5.6" y="5.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/><rect x="16.6" y="5.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/><rect x="5.6" y="16.6" width="1.8" height="1.8" fill="currentColor" stroke="none"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>
+          <span>扫码下载视频</span>
+        </button>
+      </div>
+      <a class="sc-site-bar" id="scSiteEntry" href="https://shanchuan.win/" target="_blank" rel="noopener" title="点击直接访问 shanchuan.win 闪传官网，跨设备传输其他文件">
+        <span class="sc-site-brand">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 3h18a3 3 0 0 1 3 3v16.5L20.5 29H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#F7BE38"/><path d="M28 22.5H22.5a2 2 0 0 0-2 2V29L28 22.5Z" fill="#D49412"/><path d="M10.5 13h10.5m0 0-3.2-3.2M21 13l-3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 19.5H11m0 0 3.2-3.2M11 19.5l3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span class="sc-site-name">闪传</span>
+        </span>
+        <span class="sc-site-go">访问 shanchuan.win 传输其他文件 ↗</span>
+      </a>
       <div class="rec-opt">
         <label>时长</label>
         <select id="recDur">
-          <option value="10" selected>10 秒</option>
+          <option value="auto" id="optRecDurAuto" selected>自动 · 跟随聊天内最长视频</option>
+          <option value="10">10 秒</option>
           <option value="15">15 秒</option>
           <option value="20">20 秒</option>
           <option value="30">30 秒</option>
@@ -1771,11 +2200,26 @@ body.rec-stage .qnav{display:none !important;}
 
   </aside>
 
-  <!-- 右侧手机预览（粘性固定，下滑不动） -->
-  <section class="stage">
-    <div class="phone" id="phone">
-      <span class="side-btn sb-1"></span><span class="side-btn sb-2"></span><span class="side-btn sb-3"></span><span class="side-btn sb-4"></span>
-      <div class="screen" id="screen"></div>
+  <!-- 右侧手机预览（粘性固定 + 手动放大看细节与自由拖拽检视） -->
+  <section class="stage" id="previewStage">
+    <div class="stage-zoom-bar" id="stageZoomBar">
+      <button type="button" class="sz-inspect-btn" id="btnZoomInspect" title="开启后可放大并按住画面自由拖动到任意局部查看即将下载截图的细节">
+        <span>🔍</span><span id="zoomInspectTxt">放大看细节</span>
+      </button>
+      <button type="button" class="sz-step-btn" id="btnZoomOut" title="缩小预览">－</button>
+      <span class="sz-pct" id="zoomPctTxt" title="当前检视缩放比例">100%</span>
+      <input type="range" class="sz-rng" id="rngStageZoom" min="60" max="320" step="5" value="100" title="拖动无级放大/缩小预览画面">
+      <button type="button" class="sz-step-btn" id="btnZoomIn" title="放大预览看细节">＋</button>
+      <button type="button" class="sz-reset-btn" id="btnZoomReset" title="一键归位 100% 完整视图 (Esc)">↺ 复位</button>
+    </div>
+    <div class="stage-zoom-tip" id="zoomStageTip">🖐 按住画面任意位置可拖动到局部看细节 · 滚轮无级缩放 · 双击或点「复位」恢复正常编辑</div>
+    <div class="stage-viewport" id="stageViewport">
+      <div class="phone-pan-wrap" id="phonePanWrap">
+        <div class="phone" id="phone">
+          <span class="side-btn sb-1"></span><span class="side-btn sb-2"></span><span class="side-btn sb-3"></span><span class="side-btn sb-4"></span>
+          <div class="screen" id="screen"></div>
+        </div>
+      </div>
     </div>
   </section>
 </div>
@@ -3184,6 +3628,7 @@ function renderPreview(keepScroll){
   var wasBottom = csPre ? (prevTop >= csPre.scrollHeight - csPre.clientHeight - 6) : true;
   var shellRebuilt = renderShell();
   renderMsgs();
+  if(window.syncAutoRecDurOption) syncAutoRecDurOption();
   /* 滚动：骨架重建后按原逻辑；仅消息层更新时保持位置（本来在底部则跟随底部） */
   requestAnimationFrame(function(){
     var cs = $("chatScroll");
@@ -6047,13 +6492,16 @@ function capturePhoneCanvas(){
   playingVid = null;
   stopVoicePlay();
   var phone = $("phone");
+  var panWrap = $("phonePanWrap");
   var scr = phone.querySelector(".screen");
   var island = phone.querySelector(".island"), punch = phone.querySelector(".punch");
   var dim = phone.querySelector("#dimOverlay");
   var prevT = phone.style.transform, prevZ = phone.style.zoom, prevR = scr.style.borderRadius;
+  var prevPanT = panWrap ? panWrap.style.transform : "";
   var dI = island ? island.style.display : "", dP = punch ? punch.style.display : "";
   var dO = dim ? dim.style.opacity : "";
   document.body.classList.add("capturing-png");
+  if(panWrap) panWrap.style.transform = "none";
   phone.style.transform = "none";
   phone.style.zoom = "1";
   scr.style.borderRadius = "0";
@@ -6068,6 +6516,7 @@ function capturePhoneCanvas(){
   if(dim){ dim.style.opacity = "0"; dim.style.transition = "none"; }
   function restoreDom(){
     document.body.classList.remove("capturing-png");
+    if(panWrap) panWrap.style.transform = prevPanT;
     phone.style.transform = prevT;
     phone.style.zoom = prevZ;
     scr.style.borderRadius = prevR;
@@ -6234,11 +6683,13 @@ function startAutoScroll(durMs){
   })();
 }
 /* ===== 录制舞台模式：隐藏编辑区，手机按视口高度放大到最大（采样分辨率最大化，录出来更清晰） ===== */
-var recPrevZoom = null, recPrevScrollY = 0, recPrevDim = "";
+var recPrevZoom = null, recPrevScrollY = 0, recPrevDim = "", recPrevPanT = "";
 function enterRecStage(){
-  var phone = $("phone"), scr = document.querySelector("#phone .screen");
+  var phone = $("phone"), scr = document.querySelector("#phone .screen"), panWrap = $("phonePanWrap");
   if(!phone || !scr) return;
   recPrevZoom = phone.style.zoom || "";
+  recPrevPanT = panWrap ? panWrap.style.transform : "";
+  if(panWrap) panWrap.style.transform = "none";
   recPrevScrollY = window.scrollY || 0;
   document.body.classList.add("rec-stage");
   /* 录制时隐藏亮度遮罩，避免录出的画面被压暗/发灰 */
@@ -6257,6 +6708,8 @@ function enterRecStage(){
 function exitRecStage(){
   document.body.classList.remove("rec-stage");
   if(recPrevZoom !== null) $("phone").style.zoom = recPrevZoom;
+  var panWrap = $("phonePanWrap");
+  if(panWrap) panWrap.style.transform = recPrevPanT;
   recPrevZoom = null;
   var dim = document.querySelector("#phone #dimOverlay");
   if(dim){ dim.style.opacity = recPrevDim; dim.style.transition = ""; }
@@ -6430,18 +6883,116 @@ function stopRecVideoAutoplay(){
   if(recVidObs){ recVidObs.disconnect(); recVidObs = null; }
   recStopDrawLoop();
 }
-$("btnREC").addEventListener("click", async function(){
-  this.blur();
+/* ===== 扫描聊天记录中最长的视频及其时长（用于录制默认从头录到尾） ===== */
+function getLongestChatVideoInfo(){
+  var maxDur = 0, bestMi = -1;
+  var list = (typeof st !== "undefined" && st && st.messages) ? st.messages : [];
+  for(var i = 0; i < list.length; i++){
+    var m = list[i];
+    if(m && m.type === "video" && m.img){
+      var d = Number(m.dur) || 0;
+      if(d > maxDur){
+        maxDur = d;
+        bestMi = i;
+      } else if(bestMi < 0){
+        bestMi = i;
+      }
+      /* 若该影片尚未解析出时长，后台自动补测并刷新下拉文案 */
+      if(!d && !m._probingDur && typeof grabVideoMeta === "function"){
+        (function(msg){
+          msg._probingDur = true;
+          grabVideoMeta(msg.img, function(poster, dur){
+            msg._probingDur = false;
+            if(poster && !msg.poster) msg.poster = poster;
+            if(dur && dur > 0){
+              msg.dur = dur;
+              syncAutoRecDurOption();
+            }
+          });
+        })(m);
+      }
+    }
+  }
+  return { mi: bestMi, dur: maxDur };
+}
+function syncAutoRecDurOption(){
+  var opt = $("optRecDurAuto");
+  if(!opt) return;
+  var info = getLongestChatVideoInfo();
+  if(info.mi >= 0 && info.dur > 0){
+    var secTxt = info.dur >= 10 ? Math.ceil(info.dur) : Number(info.dur.toFixed(1));
+    opt.textContent = "自动 · 最长视频 " + secTxt + " 秒（从头到尾）";
+  } else if(info.mi >= 0){
+    opt.textContent = "自动 · 跟随聊天内视频时长（解析中…）";
+  } else {
+    opt.textContent = "自动 · 跟随最长视频（无视频默认 10 秒）";
+  }
+}
+window.syncAutoRecDurOption = syncAutoRecDurOption;
+
+/* 实时探测未完成元数据解析的视频真实秒数 */
+function resolveLongestVideoAsync(){
+  var info = getLongestChatVideoInfo();
+  if(info.mi < 0 || info.dur > 0) return Promise.resolve(info);
+  var m = st.messages[info.mi];
+  if(!m || !m.img) return Promise.resolve(info);
+  return new Promise(function(resolve){
+    var v = document.createElement("video");
+    var done = false;
+    function fin(d){
+      if(done) return;
+      done = true;
+      if(d && isFinite(d) && d > 0){ m.dur = d; syncAutoRecDurOption(); }
+      resolve({ mi: info.mi, dur: m.dur || 0 });
+    }
+    var tm = setTimeout(function(){ fin(0); }, 1800);
+    v.preload = "metadata";
+    v.onloadedmetadata = function(){ clearTimeout(tm); fin(v.duration); };
+    v.onerror = function(){ clearTimeout(tm); fin(0); };
+    v.src = m.img;
+  });
+}
+
+var _autoPopQrAfterRec = false;
+async function startMp4Recording(autoPopQr){
+  _autoPopQrAfterRec = !!autoPopQr;
   if(!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia){
     toast("当前浏览器不支持屏幕录制，请使用 Chrome/Edge"); return;
   }
+  var durVal = $("recDur") ? $("recDur").value : "auto";
+  var doScroll = $("recScroll") && $("recScroll").checked;
+  var targetVidInfo = { mi: -1, dur: 0 };
+  if(durVal === "auto"){
+    targetVidInfo = await resolveLongestVideoAsync();
+    if(targetVidInfo.mi >= 0 && targetVidInfo.dur > 0){
+      /* 精确覆盖最长视频从 0:00 开始到播放结束（留 0.45 秒尾帧缓冲防截断） */
+      curDur = Math.max(1500, Math.round(targetVidInfo.dur * 1000) + 450);
+    } else {
+      curDur = 10000;
+    }
+  } else {
+    curDur = (parseInt(durVal, 10) || 10) * 1000;
+  }
+
   /* 先进入全屏舞台模式（手机放大到最大），再弹出共享选择框 */
   enterRecStage();
-  curDur = (parseInt($("recDur").value, 10) || 10) * 1000;
-  var doScroll = $("recScroll").checked;
+
+  /* 若存在最长目标视频且未开全篇自动滚动，自动将该视频气泡滚入手机屏幕黄金可视区，确保从头录到尾 */
+  if(targetVidInfo.mi >= 0 && !doScroll){
+    var cs0 = $("chatScroll");
+    var targetWrap = cs0 && cs0.querySelector('.vid-wrap[data-mi="' + targetVidInfo.mi + '"]');
+    if(cs0 && targetWrap){
+      var cr = cs0.getBoundingClientRect(), wr = targetWrap.getBoundingClientRect();
+      if(wr.top < cr.top + 16 || wr.bottom > cr.bottom - 16){
+        var rowEl = targetWrap.closest(".bubble-row") || targetWrap;
+        cs0.scrollTop = Math.max(0, rowEl.offsetTop - Math.max(24, (cs0.clientHeight - rowEl.offsetHeight) / 2));
+      }
+    }
+  }
+
   var stream;
   try{
-    /* 请求标签页音频：勾选后影片声音会被完整录进去；30fps 足够顺滑，且大幅降低编码压力，影片更稳 */
+    /* 请求标签页音频：勾选后影片声音会被完整录进去 */
     stream = await navigator.mediaDevices.getDisplayMedia({ video:{ frameRate:60 }, audio:true, preferCurrentTab:true });
   }catch(e){
     if(e && e.name==="NotAllowedError"){ exitRecStage(); toast("已取消录制"); return; }
@@ -6450,37 +7001,41 @@ $("btnREC").addEventListener("click", async function(){
     }catch(e2){ exitRecStage(); toast("已取消录制"); return; }
   }
 
+  /* 倒计时期间提前预热所有视频解码器并锁在 0:00 起点，确保开录瞬间零延迟从头播放 */
+  var preWraps = document.querySelectorAll("#chatScroll .vid-wrap");
+  for(var pw = 0; pw < preWraps.length; pw++){
+    try{
+      var pr = recEnsureVideo(preWraps[pw]);
+      if(pr && pr.sv){ pr.sv.pause(); pr.sv.currentTime = 0; }
+    }catch(e){}
+  }
+
   /* 3-2-1 倒计时，给你时间准备画面 */
   await recCountdown(3);
 
   recStream = stream; recChunks = [];
-  /* ===== 只录「手机屏幕」区域 =====
-     方案 A（首选）：Region Capture（Chrome/Edge 104+）——浏览器在合成器层直接把视频轨
-     裁剪到 .screen 元素，输出即手机屏幕渲染分辨率（含所选放大倍数），无损清晰、无黑边；
-     方案 B（回退）：老浏览器走 canvas 逐帧裁剪 */
+  /* ===== 只录「手机屏幕」区域 ===== */
   var scrEl = document.querySelector("#phone .screen");
   var videoTrack = null;
   try{
     var vt0 = stream.getVideoTracks()[0];
     if(window.produceCropTarget && vt0 && typeof vt0.cropTo === "function"){
       var cropTarget = await window.produceCropTarget(scrEl);
-      /* 按所选尺寸把裁剪输出分辨率拉高（与窗口大小无关，直接决定清晰度） */
       var sizeMul = parseFloat(($("recSize") && $("recSize").value)) || 2;
       var resMap = { 1:540, 1.5:810, 2:1080, 3:1440 };
       var outW = resMap[sizeMul] || 1080;
       var outH = Math.max(2, Math.round(outW * scrEl.offsetHeight / Math.max(1, scrEl.offsetWidth)));
       try{ await vt0.cropTo(cropTarget, { resolution: { width: outW, height: outH } }); }
-      catch(e1){ try{ await vt0.cropTo(cropTarget); }catch(e2){} }   /* 老版本不支持 resolution 则回退 */
+      catch(e1){ try{ await vt0.cropTo(cropTarget); }catch(e2){} }
       videoTrack = vt0;
     }
   }catch(e){ videoTrack = null; }
   if(!videoTrack){
-    /* 回退：共享画面 → 逐帧裁剪到 .screen 矩形 → 画布流录制 */
     recVideo = document.createElement("video");
     recVideo.srcObject = stream; recVideo.muted = true; recVideo.playsInline = true;
     try{ await recVideo.play(); }catch(e){}
     recCanvas = document.createElement("canvas");
-    recCanvas.width  = Math.round(scrEl.offsetWidth  * 3);  /* 3x 高清 */
+    recCanvas.width  = Math.round(scrEl.offsetWidth  * 3);
     recCanvas.height = Math.round(scrEl.offsetHeight * 3);
     var rcx = recCanvas.getContext("2d");
     var vw0 = recVideo.videoWidth || window.innerWidth, vh0 = recVideo.videoHeight || window.innerHeight;
@@ -6497,11 +7052,8 @@ $("btnREC").addEventListener("click", async function(){
     var cnvStream = recCanvas.captureStream(60);
     videoTrack = cnvStream.getVideoTracks()[0];
   }
-  /* 音频：标签页声音（共享时勾选）+ WebAudio 录音轨（气泡影片声音） */
   var avTracks = [videoTrack];
   stream.getAudioTracks().forEach(function(t){ avTracks.push(t); });
-  /* 始终准备 WebAudio 录音轨：气泡影片的源视频音频已被 reroute 到 audioDest，
-     所以即使已共享标签页音频也不会重复；若只靠标签页音频则补上这一段 */
   try{
     var AC = window.AudioContext || window.webkitAudioContext;
     if(AC){
@@ -6514,7 +7066,6 @@ $("btnREC").addEventListener("click", async function(){
   var fullStream = new MediaStream(avTracks);
   recOutStream = fullStream;
   var mime = pickMime();
-  /* 录制时也隐藏挖孔 / 灵动岛（真机录屏没有這些元素），避免入镜 */
   var recIsland = scrEl.querySelector(".island"), recPunch = scrEl.querySelector(".punch");
   if(recIsland) recIsland.style.display = "none";
   if(recPunch) recPunch.style.display = "none";
@@ -6526,15 +7077,45 @@ $("btnREC").addEventListener("click", async function(){
   vt.addEventListener("ended", function(){ if(recorder && recorder.state!=="inactive") recorder.stop(); });
   recorder.start(250);
   recStart = Date.now();
-  startRecVideoAutoplay();          /* 对话里的影片滚到可视区自动播放，声画一起录进去 */
+  /* 正式开录第 0ms：将所有聊天视频回到 0:00 起点并同步触发播放，确保最长视频从开头完整录到结束 */
+  for(var rk in recVideos){
+    try{ recVideos[rk].done = false; recVideos[rk].sv.currentTime = 0; }catch(e){}
+  }
+  startRecVideoAutoplay();
+  if(durVal === "auto" && targetVidInfo.mi >= 0 && recVideos[targetVidInfo.mi]){
+    var longestRec = recVideos[targetVidInfo.mi];
+    longestRec.sv.addEventListener("ended", function onLongestEnd(){
+      longestRec.sv.removeEventListener("ended", onLongestEnd);
+      setTimeout(function(){
+        if(recorder && recorder.state !== "inactive") recorder.stop();
+      }, 260);
+    });
+  }
   $("recBar").classList.add("show");
-  var durS = Math.round(curDur/1000);
-  toast("录制中：" + durS + " 秒后自动停止（也可点右下角停止）");
+  var durS = (curDur / 1000).toFixed(curDur % 1000 ? 1 : 0);
+  toast("录制中：预计 " + durS + " 秒（" + (durVal === "auto" && targetVidInfo.mi >= 0 ? "跟随聊天内最长视频从头录到尾" : "可点左下角随时停止") + "）");
   if(doScroll) startAutoScroll(curDur);
   updateRecUI();
   recTimer = setTimeout(function(){
     if(recorder && recorder.state!=="inactive") recorder.stop();
   }, curDur);
+}
+
+$("btnREC").addEventListener("click", function(){
+  this.blur();
+  startMp4Recording(false);
+});
+$("btnRECQr").addEventListener("click", function(){
+  this.blur();
+  if(!window.ShanchuanQR){ toast("二维码模块未加载"); return; }
+  /* 若已有刚录好的视频且当前聊天画面未改动 -> 0ms 直接弹出闪传扫码下载大图！ */
+  var curSnapKey = exportStateCacheKey();
+  if(lastRecordedVideo && lastRecordedVideo.blob && lastRecordedVideo.stateKey === curSnapKey){
+    shareRecordedVideoToQr();
+    return;
+  }
+  toast("即将开始录制，录制结束后将自动弹出闪传扫码下载二维码！");
+  startMp4Recording(true);
 });
 function updateRecUI(){
   var el = Math.min(curDur, Date.now()-recStart);
@@ -6546,7 +7127,7 @@ $("recStop").addEventListener("click", function(){
   if(recorder && recorder.state!=="inactive") recorder.stop();
 });
 var lastRecordedVideo = null;
-$("vpQr").addEventListener("click", function(){
+function shareRecordedVideoToQr(){
   if(!lastRecordedVideo || !lastRecordedVideo.blob){
     toast("还没有录制完成的影片"); return;
   }
@@ -6561,7 +7142,8 @@ $("vpQr").addEventListener("click", function(){
     blob: lastRecordedVideo.blob,
     cacheKey: "recvid:" + lastRecordedVideo.id
   });
-});
+}
+$("vpQr").addEventListener("click", shareRecordedVideoToQr);
 var VP_SVG_PLAY  = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#e5e9f2"><path d="M8.5 6.2c0-.95 1.05-1.53 1.86-1.03l9 5.8c.74.48.74 1.58 0 2.06l-9 5.8c-.81.5-1.86-.08-1.86-1.03V6.2z"/></svg>';
 var VP_SVG_PAUSE = '<svg width="15" height="15" viewBox="0 0 24 24" fill="#e5e9f2"><rect x="6.5" y="5.5" width="4" height="13" rx="1.4"/><rect x="13.5" y="5.5" width="4" height="13" rx="1.4"/></svg>';
 var _lastRecUrl = null;
@@ -6607,7 +7189,7 @@ function finishRecording(){
   var type = (recorder && recorder.mimeType) ? recorder.mimeType : "video/webm";
   var blob = new Blob(recChunks, { type: type });
   var isMp4 = type.indexOf("mp4") >= 0;
-  lastRecordedVideo = { blob: blob, isMp4: isMp4, id: Date.now() };
+  lastRecordedVideo = { blob: blob, isMp4: isMp4, id: Date.now(), stateKey: exportStateCacheKey() };
   if(_lastRecUrl){ try{ URL.revokeObjectURL(_lastRecUrl); }catch(e){} }
   var url = URL.createObjectURL(blob);
   _lastRecUrl = url;
@@ -6621,6 +7203,10 @@ function finishRecording(){
   openModal("videoModal");
   if(!isMp4) toast("当前浏览器不支持直接导出 MP4，已保存为 WebM（VLC 可播放）");
   else toast("MP4 影片录制完成");
+  if(_autoPopQrAfterRec){
+    _autoPopQrAfterRec = false;
+    shareRecordedVideoToQr();
+  }
 }
 
 /* ================= 反馈（前台填写） ================= */
@@ -6708,6 +7294,157 @@ document.addEventListener("click", function(e){
   }
 }, true);
 
+/* ================= 页面黑色 / 白色背景主题一键切换（默认黑色背景） ================= */
+var UI_THEME_KEY = "chatgen-ui-theme";
+function applyUiBgTheme(mode, quiet){
+  var isLight = (mode === "light");
+  document.body.classList.toggle("theme-light", isLight);
+  var badge = $("bgThBadge"), txt = $("bgThTxt");
+  if(badge) badge.textContent = isLight ? "🌙" : "☀";
+  if(txt) txt.textContent = isLight ? "黑色背景" : "白色背景";
+  try{ localStorage.setItem(UI_THEME_KEY, isLight ? "light" : "dark"); }catch(e){}
+  if(!quiet) toast(isLight ? "已切换为清爽白色背景（再点可切回黑色）" : "已切换为深邃黑色背景（再点可切换白色）");
+}
+(function initUiBgTheme(){
+  var saved = "dark";
+  try{ saved = localStorage.getItem(UI_THEME_KEY) || "dark"; }catch(e){}
+  applyUiBgTheme(saved === "light" ? "light" : "dark", true);
+  if($("btnBgTheme")){
+    $("btnBgTheme").addEventListener("click", function(){
+      var next = document.body.classList.contains("theme-light") ? "dark" : "light";
+      applyUiBgTheme(next, false);
+    });
+  }
+})();
+
+/* ================= 右侧预览「🔍 放大看细节 + 抓手自由拖动」检视器 ================= */
+(function initStageDetailZoom(){
+  var stageEl = $("previewStage"), vp = $("stageViewport"), panWrap = $("phonePanWrap");
+  var btnInspect = $("btnZoomInspect"), txtInspect = $("zoomInspectTxt");
+  var btnIn = $("btnZoomIn"), btnOut = $("btnZoomOut"), btnReset = $("btnZoomReset");
+  var pctEl = $("zoomPctTxt"), rng = $("rngStageZoom");
+  if(!stageEl || !vp || !panWrap) return;
+
+  var inspectOn = false;
+  var zScale = 1;
+  var panX = 0, panY = 0;
+  var dragging = false, startX = 0, startY = 0, baseX = 0, baseY = 0;
+
+  function bodyZoomFactor(){
+    var bw = document.body.offsetWidth;
+    return bw ? (document.body.getBoundingClientRect().width / bw) : 1;
+  }
+  function clampPan(){
+    var maxOff = Math.max(120, Math.round(460 * zScale));
+    panX = Math.max(-maxOff, Math.min(maxOff, panX));
+    panY = Math.max(-maxOff, Math.min(maxOff, panY));
+  }
+  function syncTransform(){
+    clampPan();
+    if(!inspectOn && Math.abs(zScale - 1) < 0.01 && Math.abs(panX) < 1 && Math.abs(panY) < 1){
+      panWrap.style.transform = "";
+    } else {
+      panWrap.style.transform = "translate3d(" + Math.round(panX) + "px," + Math.round(panY) + "px,0) scale(" + zScale.toFixed(3) + ")";
+    }
+    var pct = Math.round(zScale * 100);
+    if(pctEl) pctEl.textContent = pct + "%";
+    if(rng){ rng.value = pct; rng.style.setProperty("--p", Math.round((pct - 60) / (320 - 60) * 100) + "%"); }
+    stageEl.classList.toggle("inspect-on", inspectOn);
+    if(btnInspect) btnInspect.classList.toggle("on", inspectOn);
+    if(txtInspect) txtInspect.textContent = inspectOn ? "退出放大检视" : "放大看细节";
+  }
+  function setZoom(newScale, autoEnableInspect){
+    zScale = Math.max(0.6, Math.min(3.2, Number(newScale) || 1));
+    if(autoEnableInspect && zScale > 1.02) inspectOn = true;
+    if(Math.abs(zScale - 1) < 0.02 && !inspectOn){ panX = 0; panY = 0; }
+    syncTransform();
+  }
+  function resetZoom(quiet){
+    inspectOn = false;
+    zScale = 1; panX = 0; panY = 0;
+    syncTransform();
+    if(!quiet) toast("预览视图已复位 100%");
+  }
+
+  if(btnInspect){
+    btnInspect.addEventListener("click", function(){
+      if(!inspectOn){
+        inspectOn = true;
+        if(zScale < 1.35) zScale = 1.75;
+        syncTransform();
+        toast("已开启细节放大检视：按住预览画面任意位置即可自由拖动查看细节");
+      } else {
+        resetZoom(false);
+      }
+    });
+  }
+  if(btnIn) btnIn.addEventListener("click", function(){ setZoom(zScale + 0.25, true); });
+  if(btnOut) btnOut.addEventListener("click", function(){ setZoom(zScale - 0.25, zScale - 0.25 > 1.02); });
+  if(btnReset) btnReset.addEventListener("click", function(){ resetZoom(false); });
+  if(rng){
+    rng.addEventListener("input", function(){
+      var s = (parseInt(this.value, 10) || 100) / 100;
+      setZoom(s, s > 1.02);
+    });
+  }
+
+  vp.addEventListener("pointerdown", function(e){
+    if(!inspectOn || e.button !== 0) return;
+    dragging = true;
+    vp.classList.add("dragging");
+    var bz = bodyZoomFactor() || 1;
+    startX = e.clientX / bz;
+    startY = e.clientY / bz;
+    baseX = panX; baseY = panY;
+    try{ vp.setPointerCapture(e.pointerId); }catch(err){}
+    e.preventDefault();
+  });
+  vp.addEventListener("pointermove", function(e){
+    if(!dragging) return;
+    var bz = bodyZoomFactor() || 1;
+    panX = baseX + (e.clientX / bz - startX);
+    panY = baseY + (e.clientY / bz - startY);
+    syncTransform();
+  });
+  function stopDrag(){
+    if(!dragging) return;
+    dragging = false;
+    vp.classList.remove("dragging");
+  }
+  vp.addEventListener("pointerup", stopDrag);
+  vp.addEventListener("pointercancel", stopDrag);
+  vp.addEventListener("dblclick", function(e){
+    if(!inspectOn) return;
+    e.preventDefault(); e.stopPropagation();
+    resetZoom(false);
+  });
+  vp.addEventListener("wheel", function(e){
+    if(!inspectOn && !e.ctrlKey && !e.altKey) return;
+    e.preventDefault();
+    var delta = e.deltaY < 0 ? 0.16 : -0.16;
+    var prevS = zScale;
+    var nextS = Math.max(0.6, Math.min(3.2, prevS + delta));
+    if(nextS > 1.02) inspectOn = true;
+    /* 以鼠标所在位置为中心定点缩放 */
+    var r = vp.getBoundingClientRect();
+    var bz = bodyZoomFactor() || 1;
+    var cx = (e.clientX - (r.left + r.width / 2)) / bz;
+    var cy = (e.clientY - (r.top + r.height / 2)) / bz;
+    var ratio = nextS / prevS;
+    panX = cx - (cx - panX) * ratio;
+    panY = cy - (cy - panY) * ratio;
+    zScale = nextS;
+    syncTransform();
+  }, { passive: false });
+
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && inspectOn){
+      resetZoom(false);
+    }
+  });
+  syncTransform();
+})();
+
 /* ================= 初始化 ================= */
 applySite();
 ensureBubbleTimes();
@@ -6716,6 +7453,7 @@ syncGlobalLangUI();
 renderList();
 renderPreview();
 ensureVideoMeta();
+syncAutoRecDurOption();
 preloadLogos();
 autoRefreshPersona();
 
