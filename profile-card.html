@@ -9,7 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
-<script src="weather-hz.js?v=4" defer></script>
+<script>try{if(localStorage.getItem("chatgen-ui-theme")==="light")document.documentElement.classList.add("wx-theme-light");}catch(e){}</script>
+<script src="weather-hz.js?v=5" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -29,11 +30,21 @@ body.theme-light{
   --violet:#7c3aed;--violet2:#6d28d9;--violet3:#6d28d9;--violet-soft:rgba(124,58,237,.10);
 }
 *{margin:0;padding:0;box-sizing:border-box;}
+html{
+  background:radial-gradient(1200px 620px at 18% -6%,rgba(37,99,235,.18),transparent 62%),
+             radial-gradient(1000px 560px at 88% 12%,rgba(124,58,237,.14),transparent 60%),
+             linear-gradient(160deg,#080b12 0%,#0c111d 52%,#0f1524 100%);
+  min-height:100%;
+}
+html.wx-theme-light{
+  background:linear-gradient(155deg,#f1f5fd 0%,#ebf1fb 48%,#f4f0fa 100%);
+}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","PingFang TC","Microsoft YaHei","Microsoft JhengHei",sans-serif;
   -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
-  background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 100%);
-  color:var(--txt);font-size:14px;line-height:1.6;min-height:100vh;padding-top:72px;
+  background:transparent;
+  color:var(--txt);font-size:14px;line-height:1.6;min-height:100vh;
+  padding-top:var(--navH,74px);overflow-x:hidden;
 }
 body:not(.capturing-png){zoom:0.8;min-height:125vh;}
 button,.rst-btn,.dice,.up-box,.chk{
@@ -53,247 +64,268 @@ button:not(:disabled):active,.rst-btn:active,.dice:active{transform:translateY(1
 }
 .dl-btn:hover::after,.qr-top-btn:hover::after,.shuffle-big:hover::after,.lang-pc-btn:hover::after{left:145%;}
 .lang-pc-btn{
-  display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;
-  background:rgba(255,255,255,.16);color:#fff;font-size:13.5px;font-weight:800;
-  border:1.5px solid rgba(255,255,255,.5);white-space:nowrap;
+  display:flex;align-items:center;gap:7px;height:42px;padding:0 15px;border-radius:12px;
+  background:rgba(255,255,255,.16);color:#fff;font-size:13px;font-weight:800;
+  border:1.5px solid rgba(255,255,255,.45);white-space:nowrap;
 }
 .lang-pc-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.26);box-shadow:0 6px 18px rgba(0,0,0,.28);}
 .lang-pc-btn.is-tc{background:linear-gradient(135deg,#10b981,#0284c7);border-color:rgba(255,255,255,.85);}
-input,textarea{font-family:inherit;font-size:15px;color:var(--txt);outline:none;}
+input,textarea,select{font-family:inherit;font-size:15px;color:var(--txt);outline:none;}
+select option{background:#0f172a;color:#f8fafc;}
+body.theme-light select option{background:#ffffff;color:#0f172a;}
 img{user-select:none;}
 
-/* ============ 顶部导航（设计器自身，非手机内） ============ */
+/* ============ 顶部导航 ============ */
 .topnav{
-  background:linear-gradient(100deg,#8b5cf6 0%,#7c3aed 55%,#6d28d9 120%);
-  color:#fff;padding:13px 32px;display:flex;align-items:center;justify-content:space-between;
-  box-shadow:0 4px 24px rgba(124,58,237,.35);position:fixed;top:0;left:0;right:0;z-index:200;
+  background:linear-gradient(100deg,#1e1b4b 0%,#4c1d95 52%,#6d28d9 100%);
+  border-bottom:1px solid rgba(196,181,253,.22);
+  color:#fff;padding:12px 28px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  box-shadow:0 6px 28px rgba(15,10,40,.48);position:fixed;top:0;left:0;right:0;z-index:200;
+}
+body.theme-light .topnav{
+  background:linear-gradient(100deg,#7c3aed 0%,#6d28d9 55%,#5b21b6 100%);
+  box-shadow:0 4px 24px rgba(124,58,237,.3);
 }
 .topnav .brand{display:flex;align-items:center;gap:13px;}
 .logo-badge{width:44px;height:44px;border-radius:12px;overflow:hidden;flex:0 0 44px;box-shadow:0 4px 12px rgba(0,0,0,.4);}
 .logo-badge img{width:100%;height:100%;object-fit:cover;display:block;}
-.topnav h1{font-size:18px;font-weight:700;letter-spacing:.3px;}
+.topnav h1{font-size:18px;font-weight:800;letter-spacing:.3px;}
 .topnav .sub{font-size:12px;color:rgba(255,255,255,.8);font-weight:400;margin-top:1px;}
-.topnav .tn-act{display:flex;align-items:center;gap:11px;}
-.dl-btn{display:flex;align-items:center;gap:8px;height:42px;padding:0 20px;border-radius:12px;
-  background:#fff;color:#7c3aed;font-size:14px;font-weight:800;letter-spacing:.3px;
-  box-shadow:0 5px 16px rgba(0,0,0,.35);transition:.2s;white-space:nowrap;}
-.dl-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.45);}
-.dl-btn:active{transform:scale(.97);}
-.qr-top-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 17px;border-radius:12px;
-  background:linear-gradient(135deg,#0f172a,#0284c7);color:#fff;font-size:13.5px;font-weight:800;
-  border:1px solid rgba(255,255,255,.32);box-shadow:0 5px 16px rgba(0,0,0,.35);transition:.2s;white-space:nowrap;}
+.topnav .tn-act{display:flex;align-items:center;gap:9px;flex-wrap:wrap;justify-content:flex-end;}
+.dl-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 18px;border-radius:12px;
+  background:#fff;color:#6d28d9;font-size:13.5px;font-weight:800;letter-spacing:.3px;
+  box-shadow:0 5px 16px rgba(0,0,0,.32);transition:.2s;white-space:nowrap;}
+.dl-btn:hover{transform:translateY(-2px);box-shadow:0 8px 22px rgba(0,0,0,.42);}
+.qr-top-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;
+  background:linear-gradient(135deg,#0f172a,#0284c7);color:#fff;font-size:13px;font-weight:800;
+  border:1px solid rgba(255,255,255,.32);box-shadow:0 5px 16px rgba(0,0,0,.32);transition:.2s;white-space:nowrap;}
 .qr-top-btn:hover{transform:translateY(-2px);filter:brightness(1.1);box-shadow:0 8px 22px rgba(2,132,199,.45);}
-.qr-top-btn:active{transform:scale(.97);}
-.rst-btn{display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;
+.rst-btn{display:flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:12px;
   background:rgba(255,255,255,.14);color:#fff;font-size:13px;font-weight:700;
-  border:1.5px solid rgba(255,255,255,.45);transition:.2s;}
+  border:1.5px solid rgba(255,255,255,.42);transition:.2s;white-space:nowrap;}
 .rst-btn:hover{background:rgba(255,255,255,.26);}
-
-/* ============ 主佈局 ============ */
-.wrap{display:flex;gap:30px;max-width:1480px;margin:0 auto;padding:26px 28px 60px;align-items:flex-start;}
-
-/* 左侧控制面板（整体放大、宽松好操作） */
-.panel{flex:0 0 580px;background:var(--panel);border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.45);
-  padding:30px;position:sticky;top:96px;max-height:calc(125vh - 116px);overflow-y:auto;}
-.panel h2{font-size:22px;font-weight:800;color:var(--txt);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between;}
-.panel .p-sub{font-size:16px;color:var(--txt3);margin-bottom:22px;line-height:1.7;}
-.shuffle-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:68px;border-radius:16px;
-  background:linear-gradient(100deg,#8b5cf6,#7c3aed);color:#fff;font-size:21px;font-weight:800;letter-spacing:.5px;
-  box-shadow:0 6px 18px rgba(124,58,237,.4);transition:.2s;margin-bottom:12px;}
-.shuffle-big:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(124,58,237,.55);}
-.shuffle-big:active{transform:scale(.98);}
-.reset-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:58px;border-radius:16px;
-  background:transparent;border:2px solid #6d5a8f;color:var(--violet3);font-size:19px;font-weight:800;letter-spacing:.5px;
-  transition:.2s;margin-bottom:22px;}
-.reset-big:hover{background:var(--violet-soft);border-color:var(--violet);color:#c4b5fd;}
-.reset-big:active{transform:scale(.98);}
-.sec{margin-bottom:26px;}
-.sec-t{font-size:17px;font-weight:800;color:#9d8fc0;letter-spacing:.6px;margin-bottom:13px;display:flex;align-items:center;gap:8px;}
-.sec-t::before{content:"";width:5px;height:20px;border-radius:3px;background:linear-gradient(#8b5cf6,#6d28d9);}
-.f{display:flex;flex-direction:column;gap:8px;margin-bottom:16px;}
-.f label{font-size:16px;color:var(--txt2);font-weight:700;display:flex;align-items:center;justify-content:space-between;}
-.f label .dice{width:32px;height:32px;border-radius:9px;background:var(--violet-soft);color:var(--violet3);font-size:16px;display:flex;align-items:center;justify-content:center;transition:.15s;}
-.f label .dice:hover{background:var(--violet);color:#fff;}
-.f input,.f textarea,.f select{width:100%;border:2px solid var(--line);border-radius:14px;padding:15px 18px;font-size:18px;color:var(--txt);background:var(--input);transition:.15s;}
-.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--violet);box-shadow:0 0 0 4px rgba(139,92,246,.18);}
-.f textarea{resize:vertical;min-height:80px;line-height:1.6;}
-.f2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
-.up-box{width:100%;border:2px dashed var(--line);border-radius:16px;background:var(--panel2);padding:26px 18px;text-align:center;
-  cursor:pointer;transition:.15s;font-size:16px;color:var(--txt2);font-weight:700;line-height:1.6;}
-.up-box:hover{border-color:var(--violet);color:var(--violet3);background:var(--violet-soft);}
-.up-box img{max-width:100%;max-height:120px;border-radius:10px;margin-bottom:8px;display:block;margin-left:auto;margin-right:auto;}
-body.theme-light .panel{border:1px solid #d8e1f0;box-shadow:0 12px 34px rgba(15,23,42,.08);}
-body.theme-light .sec-t{color:#5b21b6;}
-body.theme-light .chk.on{color:#6d28d9;}
-
-/* 顶栏闪传品牌直达按钮 */
 .sc-top-link{
   display:inline-flex;align-items:center;gap:6px;height:42px;padding:0 14px;border-radius:12px;
-  background:linear-gradient(135deg,rgba(247,190,56,.24),rgba(245,158,11,.15));
-  border:1.5px solid rgba(253,230,138,.65);color:#fef3c7;font-size:13.5px;font-weight:900;
+  background:linear-gradient(135deg,rgba(247,190,56,.26),rgba(245,158,11,.16));
+  border:1.5px solid rgba(253,230,138,.68);color:#fef3c7;font-size:13.5px;font-weight:900;
   text-decoration:none;white-space:nowrap;box-shadow:0 4px 14px rgba(0,0,0,.22);
   transition:transform .18s ease,background .18s ease;
 }
-.sc-top-link:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(247,190,56,.36),rgba(245,158,11,.25));color:#fff;}
+.sc-top-link:hover{transform:translateY(-2px);background:linear-gradient(135deg,rgba(247,190,56,.38),rgba(245,158,11,.26));color:#fff;}
 .sc-top-link svg{width:19px;height:19px;flex:0 0 19px;}
 
-/* 右侧细节放大检视栏 */
+/* ============ 主布局 ============ */
+.wrap{display:flex;gap:30px;max-width:1460px;margin:0 auto;padding:24px 28px 60px;align-items:flex-start;justify-content:center;}
+
+/* 左侧控制面板 */
+aside.panel{flex:0 1 580px;min-width:460px;background:var(--panel);border:1px solid rgba(148,163,184,.2);border-radius:24px;
+  box-shadow:0 12px 36px rgba(0,0,0,.45);padding:28px;position:sticky;top:calc(var(--navH,74px) + 16px);
+  max-height:calc(125vh - var(--navH,74px) - 34px);overflow-y:auto;z-index:2;}
+aside.panel::-webkit-scrollbar{width:6px;}
+aside.panel::-webkit-scrollbar-thumb{background:rgba(148,163,184,.3);border-radius:6px;}
+body.theme-light aside.panel{border-color:#d8e1f0;box-shadow:0 12px 34px rgba(15,23,42,.08);}
+.panel .p-sub{font-size:14.5px;color:var(--txt3);font-weight:500;margin-bottom:20px;line-height:1.68;}
+.act-row-top{display:grid;grid-template-columns:1.35fr 1fr;gap:12px;margin-bottom:16px;}
+.shuffle-big{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:56px;border-radius:15px;
+  background:linear-gradient(100deg,#8b5cf6,#6d28d9);color:#fff;font-size:17.5px;font-weight:800;letter-spacing:.4px;
+  box-shadow:0 6px 18px rgba(124,58,237,.38);}
+.shuffle-big:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(124,58,237,.52);}
+.reset-big{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;height:56px;border-radius:15px;
+  background:var(--panel2);border:1.8px solid var(--line);color:var(--violet3);font-size:16.5px;font-weight:800;}
+.reset-big:hover{background:var(--violet-soft);border-color:var(--violet);}
+.sec{margin-bottom:24px;}
+.sec-t{font-size:16.5px;font-weight:800;color:var(--violet3);letter-spacing:.4px;margin-bottom:12px;display:flex;align-items:center;gap:8px;}
+body.theme-light .sec-t{color:#5b21b6;}
+.sec-t::before{content:"";width:5px;height:18px;border-radius:3px;background:linear-gradient(#8b5cf6,#6d28d9);}
+.f{display:flex;flex-direction:column;gap:7px;margin-bottom:14px;}
+.f label{font-size:15px;color:var(--txt2);font-weight:700;display:flex;align-items:center;justify-content:space-between;}
+.f label .dice,.sec-t .dice{height:28px;padding:0 9px;border-radius:8px;background:var(--violet-soft);color:var(--violet3);font-size:13.5px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+.f label .dice:hover,.sec-t .dice:hover{background:var(--violet);color:#fff;}
+.f input,.f textarea,.f select{width:100%;border:1.5px solid var(--line);border-radius:13px;padding:12px 15px;font-size:16.5px;font-weight:600;color:var(--txt);background:var(--input);transition:.15s;}
+.f input:focus,.f textarea:focus,.f select:focus{border-color:var(--violet);box-shadow:0 0 0 3px rgba(139,92,246,.22);}
+.f2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.up-card{display:flex;flex-direction:column;gap:7px;}
+.up-card-hd{display:flex;align-items:center;justify-content:space-between;font-size:14px;font-weight:700;color:var(--txt2);}
+.up-mini-rand{padding:3px 9px;border-radius:7px;background:var(--violet-soft);color:var(--violet3);font-size:12.5px;font-weight:700;}
+.up-mini-rand:hover{background:var(--violet);color:#fff;}
+.up-box{width:100%;border:2px dashed var(--line);border-radius:15px;background:var(--panel2);padding:18px 14px;text-align:center;
+  font-size:14.5px;color:var(--txt2);font-weight:700;line-height:1.55;}
+.up-box:hover{border-color:var(--violet);color:var(--violet3);background:var(--violet-soft);}
+.up-box img{max-width:100%;height:86px;object-fit:cover;border-radius:10px;margin:0 auto 8px;display:block;}
+.up-sub{font-size:12.5px;color:var(--txt3);font-weight:500;margin-top:2px;}
+
+/* 勾选框组 */
+.chk-grid{display:flex;flex-wrap:wrap;gap:9px;}
+.chk{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:11px;border:1.5px solid var(--line);background:var(--input);font-size:14px;font-weight:600;color:var(--txt2);user-select:none;}
+.chk input{display:none;}
+.chk svg{width:16px;height:16px;flex:0 0 16px;}
+.chk .vpn-txt{font-size:10.5px;font-weight:800;letter-spacing:.4px;}
+.chk:hover{border-color:var(--violet);}
+.chk.on{border-color:var(--violet);color:var(--violet3);background:var(--violet-soft);}
+
+/* ============ 右侧：名片预览与自由细节放大检视 ============ */
+.stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:430px;position:sticky;top:calc(var(--navH,74px) + 16px);align-self:flex-start;z-index:10;}
+.stage.inspect-on{z-index:185;}
 .pc-zoom-bar{
   position:relative;z-index:195;
   display:flex;align-items:center;gap:6px;padding:8px 13px;border-radius:14px;margin-bottom:10px;
   background:var(--panel);border:1px solid var(--line);box-shadow:0 10px 28px rgba(0,0,0,.32);
 }
-.pc-zbtn{height:32px;padding:0 11px;border-radius:9px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:12.5px;font-weight:800;}
+.pc-zbtn{height:32px;padding:0 12px;border-radius:9px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff;font-size:12.5px;font-weight:800;}
 .pc-zbtn.on{background:linear-gradient(135deg,#059669,#0284c7);}
 .pc-zstep{width:30px;height:30px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--txt);font-size:15px;font-weight:800;}
-.pc-zpct{min-width:50px;text-align:center;font-size:12.5px;font-weight:800;color:var(--violet3);}
+.pc-zpct{min-width:50px;text-align:center;font-size:12.5px;font-weight:800;color:var(--violet3);font-variant-numeric:tabular-nums;}
 .pc-zrst{height:30px;padding:0 10px;border-radius:8px;background:var(--panel2);border:1px solid var(--line);color:var(--txt2);font-size:12px;font-weight:700;}
-.pc-viewport{width:100%;min-width:520px;padding:18px 24px 26px;border-radius:26px;background:rgba(19,26,43,.38);border:1px solid var(--line-soft);display:flex;justify-content:center;}
-body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
-.stage.inspect-on{z-index:175;}
-.stage.inspect-on .pc-viewport{overflow:visible !important;max-width:none !important;max-height:none !important;min-width:620px;border:1.5px dashed var(--violet);cursor:grab;user-select:none;}
+.pc-zoom-tip{
+  position:relative;z-index:195;display:none;margin-bottom:8px;padding:5px 13px;border-radius:999px;
+  background:rgba(15,23,42,.92);border:1px solid rgba(139,92,246,.5);color:#ddd6fe;font-size:12px;font-weight:700;
+}
+body.theme-light .pc-zoom-tip{background:#f5f3ff;color:#5b21b6;border-color:#a78bfa;}
+.stage.inspect-on .pc-zoom-tip{display:inline-flex;}
+.pc-viewport{padding:16px 22px 24px;border-radius:28px;background:rgba(19,26,43,.38);border:1px solid rgba(148,163,184,.16);display:flex;justify-content:center;}
+body.theme-light .pc-viewport{background:rgba(255,255,255,.58);border-color:rgba(148,163,184,.26);}
+.stage.inspect-on .pc-viewport{overflow:visible !important;max-width:none !important;max-height:none !important;border:1.5px dashed var(--violet);cursor:grab;user-select:none;}
 .stage.inspect-on .pc-viewport.dragging{cursor:grabbing;}
-.stage.inspect-on #screen{pointer-events:none;box-shadow:0 36px 90px rgba(0,0,0,.65),0 0 0 2px rgba(139,92,246,.4);}
+.stage.inspect-on #screen{pointer-events:none;box-shadow:0 36px 90px rgba(0,0,0,.65),0 0 0 2px rgba(139,92,246,.45);}
 
-/* 勾选框组（状态栏图标） */
-.chk-grid{display:flex;flex-wrap:wrap;gap:10px;}
-.chk{display:inline-flex;align-items:center;gap:7px;padding:10px 15px;border-radius:12px;border:2px solid var(--line);background:var(--input);font-size:15px;font-weight:600;color:var(--txt2);cursor:pointer;transition:.15s;user-select:none;}
-.chk input{display:none;}
-.chk svg{width:17px;height:17px;flex:0 0 17px;}
-.chk .vpn-txt{font-size:10.5px;font-weight:800;letter-spacing:.4px;}
-.chk:hover{border-color:#5b5b5b;}
-.chk.on{border-color:var(--violet);color:#c4b5fd;background:var(--violet-soft);}
-
-/* ============ 右侧：手机屏幕（390×844，直角无圆角，深色模式） ============ */
-.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;min-width:400px;position:sticky;top:96px;align-self:flex-start;}
+/* ============ 手机名片屏幕（390×844 真机比例） ============ */
 .screen{width:390px;height:844px;background:#161616;position:relative;display:flex;flex-direction:column;overflow:hidden;
   border-radius:0;box-shadow:0 24px 60px rgba(0,0,0,.55);
-  font-family:"Roboto","Noto Sans TC","PingFang TC","Microsoft JhengHei",sans-serif;
+  font-family:"Roboto","PingFang SC","Noto Sans TC","Microsoft YaHei",sans-serif;
   -webkit-font-smoothing:antialiased;}
-
-/* ============ 封面（全屏大图，无任何态態栏图标） ============ */
 .p-cover{height:200px;background:
-  radial-gradient(420px 220px at 88% -20%,rgba(139,92,246,.38),transparent 62%),
-  radial-gradient(380px 220px at -8% 115%,rgba(124,58,237,.30),transparent 60%),
-  radial-gradient(200px 120px at 55% 40%,rgba(167,139,250,.12),transparent 70%),
-  linear-gradient(165deg,#2b2440 0%,#221c33 45%,#1a1626 100%);
-  position:relative;overflow:hidden;flex:0 0 auto;cursor:grab;}
-.p-cover.has-cover{cursor:grab;}
-/* 封面图：用 background-image 实现 cover 裁切（html2canvas 不支持 object-fit，背景图方案导出不变形） */
+  radial-gradient(420px 220px at 88% -20%,rgba(236,72,153,.42),transparent 62%),
+  radial-gradient(380px 220px at -8% 115%,rgba(124,58,237,.38),transparent 60%),
+  radial-gradient(220px 140px at 55% 40%,rgba(56,189,248,.20),transparent 70%),
+  linear-gradient(165deg,#2e1f47 0%,#211a38 48%,#171526 100%);
+  position:relative;overflow:hidden;flex:0 0 auto;cursor:grab;touch-action:none;}
+.p-cover:active{cursor:grabbing;}
 .p-cover-img{position:absolute;inset:0;z-index:1;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;user-select:none;}
-.p-cover::before{content:"";position:absolute;inset:0;z-index:2;
-  background:linear-gradient(180deg,rgba(0,0,0,.28) 0%,rgba(0,0,0,0) 30%,rgba(0,0,0,0) 72%,rgba(0,0,0,.3) 100%);}
-/* 态態栏：透明、压在封面顶部；样式由 .screen 的 st-* class 控制 */
+.p-cover::before{content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+  background:linear-gradient(180deg,rgba(0,0,0,.30) 0%,rgba(0,0,0,0) 32%,rgba(0,0,0,0) 70%,rgba(0,0,0,.35) 100%);}
 .p-status{position:absolute;top:0;left:0;right:0;z-index:10;height:46px;display:flex;align-items:center;justify-content:space-between;
-  padding:0 20px 0 22px;color:#fff;font-size:14px;font-weight:500;font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 2px rgba(0,0,0,.45);}
+  padding:0 20px 0 22px;color:#fff;font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;
+  text-shadow:0 1px 2px rgba(0,0,0,.45);pointer-events:none;}
 .p-status .ps-left{display:inline-flex;align-items:center;min-width:0;}
 .p-status .st-icons{display:inline-flex;align-items:center;gap:6px;margin-left:9px;}
 .p-status .st-icons svg{width:16px;height:16px;opacity:.95;}
 .p-status .st-icons .vpn-txt{font-size:10px;font-weight:800;letter-spacing:.3px;opacity:.95;}
 .p-status .ps-r{display:flex;align-items:center;gap:6px;font-size:12px;}
 .p-status .ps-r svg{width:15px;height:15px;opacity:.96;}
-/* 样式2：iPhone 灵动岛 */
-.p-island{display:none;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:112px;height:29px;border-radius:20px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);}
+.p-island{display:none;position:absolute;left:50%;top:9px;transform:translateX(-50%);width:112px;height:29px;border-radius:20px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);pointer-events:none;}
 .screen.st-island .p-island{display:block;}
-/* 样式4：Android 劉海 */
-.p-notch{display:none;position:absolute;left:50%;top:0;transform:translateX(-50%);width:168px;height:25px;border-radius:0 0 16px 16px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);}
+.p-notch{display:none;position:absolute;left:50%;top:0;transform:translateX(-50%);width:168px;height:25px;border-radius:0 0 16px 16px;background:#000;z-index:30;box-shadow:0 0 0 1px rgba(255,255,255,.04);pointer-events:none;}
 .screen.st-notch .p-notch{display:block;}
-/* 样式5：居中时钟（Fold/平板风格） */
 .screen.st-center .p-status{justify-content:flex-end;}
 .screen.st-center .ps-left{position:absolute;left:50%;transform:translateX(-50%);}
-/* logo：图标 + 下方文字，垂直排列 */
-.p-cover .nav-logo{position:absolute;top:52px;left:17px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;}
-.p-cover .nav-logo .logo-icon{width:44px;height:44px;border-radius:12px;overflow:hidden;
-  box-shadow:0 2px 10px rgba(0,0,0,.5);background:#1a0f2e;}
+.p-cover .nav-logo{position:absolute;top:52px;left:17px;z-index:5;display:flex;flex-direction:column;align-items:center;gap:5px;pointer-events:none;}
+.p-cover .nav-logo .logo-icon{width:44px;height:44px;border-radius:12px;overflow:hidden;box-shadow:0 2px 10px rgba(0,0,0,.5);background:#1a0f2e;}
 .p-cover .nav-logo .logo-icon img{width:100%;height:100%;object-fit:cover;display:block;}
 .p-cover .nav-logo .nav-logo-txt{font-size:13px;font-weight:700;color:#fff;letter-spacing:.5px;text-shadow:0 1px 3px rgba(0,0,0,.55);line-height:1;}
 
-/* 头像：绝对定位，可在整张卡片内自由拖动（边界受限于卡片） */
 .screen > .p-avatar{position:absolute;left:22px;top:156px;z-index:8;width:88px;height:88px;border-radius:50%;border:4px solid #161616;overflow:hidden;box-shadow:0 8px 22px rgba(0,0,0,.5);background:linear-gradient(135deg,#3b2d5c,#241a3a);display:flex;align-items:center;justify-content:center;color:#8b74c9;cursor:grab;touch-action:none;}
 .screen > .p-avatar::after{content:"";position:absolute;inset:0;border-radius:50%;border:1px solid rgba(255,255,255,.08);pointer-events:none;}
-.screen > .p-avatar img{width:100%;height:100%;object-fit:cover;display:block;pointer-events:none;-webkit-user-drag:none;}
-/* 头像图：同样用 background-image 方案，保证导出时非正方形图片不变形 */
 .p-avatar-img{position:absolute;inset:0;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;}
 
-/* ============ 主体 ============ */
 .p-body{flex:1;overflow:hidden;position:relative;display:flex;flex-direction:column;background:#161616;min-height:0;}
-.p-head{background:#1f1f1f;border-radius:26px 26px 0 0;padding:44px 24px 10px;position:relative;z-index:5;box-shadow:0 -2px 14px rgba(0,0,0,.25);overflow:visible;flex:0 0 auto;}
-.p-name{font-size:26px;font-weight:900;color:#f5f5f5;margin-top:6px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
-.p-name .lv{font-size:13px;font-weight:700;color:#fff;background:linear-gradient(135deg,#a78bfa,#7c3aed);border-radius:8px;padding:3px 10px;letter-spacing:.3px;display:inline-flex;align-items:center;box-shadow:0 2px 6px rgba(124,58,237,.4);}
-.p-badges{display:flex;align-items:center;gap:9px;margin-top:6px;flex-wrap:wrap;}
-.badge{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 14px;border-radius:999px;font-size:13.5px;font-weight:600;
-  background:rgba(139,92,246,.16);color:#c4b5fd;}
-.badge .tick{width:16px;height:16px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:900;flex:0 0 16px;}
-.p-sign{font-size:15.5px;color:#a3a3a3;margin-top:6px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.p-meta{font-size:14px;color:#737373;margin-top:4px;}
+.p-head{background:#1f1f1f;border-radius:26px 26px 0 0;padding:44px 24px 10px;position:relative;z-index:5;box-shadow:0 -2px 14px rgba(0,0,0,.25);flex:0 0 auto;}
+.p-name{font-size:25px;font-weight:900;color:#f5f5f5;margin-top:6px;display:flex;align-items:center;gap:9px;flex-wrap:wrap;}
+.p-name .lv{font-size:12.5px;font-weight:700;color:#fff;background:linear-gradient(135deg,#a78bfa,#7c3aed);border-radius:8px;padding:3px 10px;letter-spacing:.3px;display:inline-flex;align-items:center;box-shadow:0 2px 6px rgba(124,58,237,.4);}
+.p-badges{display:flex;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap;}
+.badge{display:inline-flex;align-items:center;gap:5px;height:27px;padding:0 13px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(139,92,246,.18);color:#c4b5fd;}
+.badge.b2{background:rgba(236,72,153,.16);color:#f9a8d4;}
+.badge.b3{background:rgba(56,189,248,.16);color:#7dd3fc;}
+.badge .tick{width:15px;height:15px;border-radius:50%;background:linear-gradient(135deg,#a78bfa,#7c3aed);color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:9.5px;font-weight:900;flex:0 0 15px;}
+.p-sign{font-size:15px;color:#a8a8b3;margin-top:6px;line-height:1.55;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.p-meta{font-size:13.5px;color:#787885;margin-top:4px;}
 .p-stats{display:flex;margin-top:10px;padding-top:10px;border-top:1px solid #2a2a2a;}
 .p-stats .st{flex:1;text-align:center;}
-.p-stats .st b{display:block;font-size:21px;font-weight:700;color:#f5f5f5;font-variant-numeric:tabular-nums;}
-.p-stats .st span{font-size:13.5px;color:#737373;font-weight:500;}
+.p-stats .st b{display:block;font-size:20px;font-weight:700;color:#f5f5f5;font-variant-numeric:tabular-nums;}
+.p-stats .st span{font-size:13px;color:#7c7c88;font-weight:500;}
 .p-stats .divider{width:1px;background:#2a2a2a;margin:4px 0;}
 
 .p-tabs{display:flex;background:#1f1f1f;border-bottom:1px solid #262626;z-index:4;padding:0 10px;flex:0 0 auto;}
-.p-tabs .tab{flex:1;text-align:center;padding:12px 0 10px;font-size:16px;font-weight:600;color:#737373;position:relative;cursor:pointer;}
+.p-tabs .tab{flex:1;text-align:center;padding:12px 0 10px;font-size:15.5px;font-weight:600;color:#7c7c88;position:relative;cursor:pointer;transition:color .18s;}
+.p-tabs .tab:hover{color:#cbd5e1;}
 .p-tabs .tab.on{color:#f5f5f5;font-weight:700;}
-.p-tabs .tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:28px;height:3.5px;border-radius:4px;
-  background:linear-gradient(90deg,#a78bfa,#7c3aed);}
+.p-tabs .tab.on::after{content:"";position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:28px;height:3.5px;border-radius:4px;background:linear-gradient(90deg,#a78bfa,#7c3aed);}
 
 .p-scroll{flex:1;overflow:hidden;padding:12px 20px 12px;background:#161616;min-height:0;}
+.tab-pane{display:none;}
+.tab-pane.on{display:block;}
 .info-card{background:#1f1f1f;border-radius:18px;padding:14px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);}
-.info-card h3{font-size:15px;color:#8a8a8a;font-weight:700;margin-bottom:10px;}
-.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 18px;font-size:15px;}
+.info-card h3{font-size:14.5px;color:#8e8e9a;font-weight:700;margin-bottom:10px;}
+.info-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 16px;font-size:14.5px;}
 .info-grid .item{display:flex;align-items:center;gap:7px;min-width:0;}
-.info-grid .ik{color:#8a8a8a;flex:0 0 auto;font-size:14px;}
+.info-grid .ik{color:#8e8e9a;flex:0 0 auto;font-size:13.5px;}
 .info-grid .iv{color:#ececec;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center;gap:6px;}
-.info-grid .iv .cp{width:16px;height:16px;color:#5c5c5c;flex:0 0 16px;cursor:pointer;}
+.info-grid .iv .cp{width:16px;height:16px;color:#787885;flex:0 0 16px;cursor:pointer;transition:color .15s;}
+.info-grid .iv .cp:hover{color:#a78bfa;}
 .info-grid .iv .cp svg{width:16px;height:16px;display:block;}
 .sec-card{background:#1f1f1f;border-radius:18px;padding:14px;margin-bottom:0;box-shadow:0 1px 2px rgba(0,0,0,.3),0 6px 20px rgba(0,0,0,.28);}
 .sec-card .sc-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;}
-.sec-card h3{font-size:16px;font-weight:700;color:#f5f5f5;}
-.sec-card .more-arrow{color:#737373;display:flex;align-items:center;gap:4px;font-size:14px;font-weight:500;}
+.sec-card h3{font-size:15.5px;font-weight:700;color:#f5f5f5;}
+.sec-card .more-arrow{color:#787885;display:flex;align-items:center;gap:4px;font-size:13.5px;font-weight:500;}
 .sec-card .more-arrow svg{width:14px;height:14px;}
 .fam-card{display:flex;align-items:center;gap:14px;}
 .fam-card .fm-cover{width:54px;height:54px;border-radius:14px;overflow:hidden;flex:0 0 54px;background:linear-gradient(135deg,#3b2d5c,#241a3a);position:relative;display:flex;align-items:center;justify-content:center;color:#8b74c9;}
-.fam-card .fm-cover img{width:100%;height:100%;object-fit:cover;display:block;}
-/* 家族封面同样用 background-image 方案，避免匯出变形 */
 .fm-cover-img{position:absolute;inset:0;display:none;background-size:cover;background-position:50% 50%;background-repeat:no-repeat;}
 .fam-card .fm-cover .fm-ph{width:26px;height:26px;}
-.fam-card .fm-name{font-size:16px;font-weight:700;color:#f5f5f5;}
-.fam-card .fm-cnt{font-size:13.5px;color:#8a8a8a;margin-top:2px;}
+.fam-card .fm-name{font-size:15.5px;font-weight:700;color:#f5f5f5;}
+.fam-card .fm-cnt{font-size:13px;color:#8e8e9a;margin-top:2px;}
 
-/* 底部固定操作栏（不懸浮、留安全边距） */
+/* 亲密关系 & 礼物墙真实可切换面板 */
+.cp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.cp-slot{background:#262335;border:1px solid rgba(167,139,250,.18);border-radius:14px;padding:12px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;}
+.cp-ring{width:46px;height:46px;border-radius:50%;border:2px dashed rgba(196,181,253,.42);display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(139,92,246,.1);}
+.cp-tag{font-size:11px;font-weight:700;padding:1.5px 8px;border-radius:999px;background:linear-gradient(90deg,#ec4899,#8b5cf6);color:#fff;}
+.cp-tag.t2{background:linear-gradient(90deg,#38bdf8,#6366f1);}
+.cp-tag.t3{background:linear-gradient(90deg,#f59e0b,#ef4444);}
+.cp-nm{font-size:12px;color:#a8a8b3;font-weight:600;}
+.gift-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;}
+.gift-it{background:#25252b;border-radius:13px;padding:10px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;text-align:center;}
+.gift-ic{font-size:22px;line-height:1.15;}
+.gift-nm{font-size:12px;color:#e5e5ee;font-weight:600;}
+.gift-ct{font-size:11px;color:#a78bfa;font-weight:700;}
+
 .p-footer{flex:0 0 auto;background:#1f1f1f;padding:10px 20px 20px;display:flex;gap:13px;border-top:1px solid #262626;position:relative;z-index:10;}
-.p-footer .btn{flex:1;height:56px;border-radius:18px;font-size:18px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s;position:relative;overflow:hidden;}
+.p-footer .btn{flex:1;height:54px;border-radius:18px;font-size:17.5px;font-weight:700;color:#fff;display:flex;align-items:center;justify-content:center;gap:7px;position:relative;overflow:hidden;}
 .p-footer .btn::after{content:"";position:absolute;top:0;left:10%;right:10%;height:45%;border-radius:0 0 50% 50%;background:linear-gradient(180deg,rgba(255,255,255,.22),rgba(255,255,255,0));pointer-events:none;}
 .p-footer .btn.b-cp{background:linear-gradient(100deg,#8b5cf6,#7c3aed);box-shadow:0 6px 18px rgba(124,58,237,.45);}
-.p-footer .btn.b-chat{background:linear-gradient(100deg,#a78bfa,#8b5cf6);box-shadow:0 6px 18px rgba(139,92,246,.4);}
-.p-footer .btn:active{transform:scale(.97);}
+.p-footer .btn.b-chat{background:linear-gradient(100deg,#ec4899,#8b5cf6);box-shadow:0 6px 18px rgba(139,92,246,.4);}
 
 .empty{color:#525252;}
+#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%) translateY(-12px);background:rgba(15,23,42,.95);border:1px solid rgba(167,139,250,.35);color:#fff;font-size:13.5px;font-weight:700;padding:10px 22px;border-radius:12px;z-index:9950;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 10px 28px rgba(0,0,0,.45);}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
+
+@media (max-width:1100px){
+  .wrap{flex-direction:column;align-items:center;padding:18px 14px 48px;}
+  aside.panel{width:100%;max-width:680px;min-width:0;position:static;max-height:none;}
+  .stage{min-width:0;position:static;}
+}
 </style>
 </head>
 <body>
 
-<div class="topnav">
+<div class="topnav" id="pcTopnav">
   <div class="brand">
     <div class="logo-badge"><img src="logo-susu.png" alt="Susu"></div>
     <div>
       <h1>个人主页设计器</h1>
-      <div class="sub">精致交友 App 个人资料页 · 所有内容均可编辑</div>
+      <div class="sub">高颜值社交 App 个人资料卡 · 所见即所得</div>
     </div>
   </div>
   <div class="tn-act">
-    <a class="rst-btn" href="index.html" style="text-decoration:none;">← 返回聊天记录生成器</a>
+    <a class="rst-btn" href="index.html" style="text-decoration:none;">← 返回聊天生成器</a>
     <button type="button" class="lang-pc-btn" id="pcThemeBtn" title="一键切换黑色背景 / 白色背景">☀ 白色背景</button>
-    <button type="button" class="lang-pc-btn" id="langProfileBtn" title="一键切换名片文字为繁体/简体">🌐 一键转简体</button>
-    <button class="rst-btn" id="resetBtn">↺ 清空</button>
-    <button class="dl-btn" id="dlBtn">⬇ 导出 PNG</button>
-    <button type="button" class="qr-top-btn" id="qrProfileBtn" title="一键极速上传到 shanchuan.win 弹出大图二维码，手机扫码直接保存名片 PNG">
+    <button type="button" class="lang-pc-btn" id="langProfileBtn" title="一键把整张名片文字切换为繁体中文，再点一下切回简体">🌐 一键转繁体</button>
+    <button class="rst-btn" id="resetBtn">↺ 重置</button>
+    <button class="dl-btn" id="dlBtn">⬇ 导出 3x PNG</button>
+    <button type="button" class="qr-top-btn" id="qrProfileBtn" title="一键极速上传到 shanchuan.win 弹出大图二维码，手机扫码直接保存高清名片">
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.4"/><rect x="14" y="3" width="7" height="7" rx="1.4"/><rect x="3" y="14" width="7" height="7" rx="1.4"/><path d="M14 14h3v3h-3zM18 18h3v3h-3zM14 20h2M20 14v2"/></svg>
       <span>扫码下载</span>
     </button>
-    <a class="sc-top-link" href="https://shanchuan.win/" target="_blank" rel="noopener" title="点击直接访问 shanchuan.win 闪传官网，传输其他文件">
+    <a class="sc-top-link" href="https://shanchuan.win/" target="_blank" rel="noopener" title="点击直接访问 shanchuan.win 闪传官网，跨端传输其他文件">
       <svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M7 3h18a3 3 0 0 1 3 3v16.5L20.5 29H7a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3Z" fill="#F7BE38"/><path d="M28 22.5H22.5a2 2 0 0 0-2 2V29L28 22.5Z" fill="#D49412"/><path d="M10.5 13h10.5m0 0-3.2-3.2M21 13l-3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M21.5 19.5H11m0 0 3.2-3.2M11 19.5l3.2 3.2" stroke="#FFF" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <span>闪传</span>
     </a>
@@ -302,30 +334,38 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
 
 <div class="wrap">
   <aside class="panel">
-    <button class="shuffle-big" id="shuffleBtn">🎲 一键随机生成</button>
-    <button class="reset-big" id="resetAllBtn">🗑 一键重置</button>
-    <div class="p-sub">预设已填入「奶糖」人设；所有字段皆可修改、留空即不显示。编辑内容与图片位置会自动保存，下次打开自动恢复。</div>
+    <div class="act-row-top">
+      <button class="shuffle-big" id="shuffleBtn">🎲 一键随机换人设</button>
+      <button class="reset-big" id="resetAllBtn">↺ 恢复初始默认</button>
+    </div>
+    <div class="p-sub">所有资料均可自由编辑（留空自动隐藏），右侧名片支持直接按住「封面」或「头像」自由拖动构图，点击「个人资料 / 亲密关系 / 礼物墙」可切换不同名片页导出。</div>
 
     <div class="sec">
       <div class="sec-t">封面与头像</div>
       <div class="f2">
-        <div class="up-box" id="upCover"><img id="upCoverPrev" style="display:none"><div>上传封面大图</div><div style="font-size:13.5px;color:#999">上传后可在预览卡片内直接拖动定位</div></div>
-        <div class="up-box" id="upAvatar"><img id="upAvatarPrev" style="display:none"><div>上传头像</div><div style="font-size:13.5px;color:#999">上传后可拖到任意位置</div></div>
+        <div class="up-card">
+          <div class="up-card-hd"><span>主页背景封面</span><button type="button" class="up-mini-rand" id="randCoverBtn">🎲 随机封面</button></div>
+          <div class="up-box" id="upCover"><img id="upCoverPrev" style="display:none"><div>点击上传封面大图</div><div class="up-sub">在右侧封面上按住可拖动构图</div></div>
+        </div>
+        <div class="up-card">
+          <div class="up-card-hd"><span>人物头像</span><button type="button" class="up-mini-rand" id="randAvatarBtn">🎲 随机头像</button></div>
+          <div class="up-box" id="upAvatar"><img id="upAvatarPrev" style="display:none"><div>点击上传头像</div><div class="up-sub">在右侧按住头像可任意移动位置</div></div>
+        </div>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-t">状态栏</div>
-      <div class="f"><label>手机样式</label>
+      <div class="sec-t">机型与状态栏</div>
+      <div class="f"><label>手机顶栏样式</label>
         <select id="inStatusStyle">
           <option value="ios">iPhone 经典</option>
-          <option value="island">iPhone 灵动岛</option>
+          <option value="island" selected>iPhone 灵动岛</option>
           <option value="android">Android 直板</option>
-          <option value="notch">Android 刘海</option>
-          <option value="center">居中时钟（Fold）</option>
+          <option value="notch">Android 刘海屏</option>
+          <option value="center">居中时钟（折叠屏）</option>
         </select>
       </div>
-      <div class="f"><label>状态图标（勾选添加）</label>
+      <div class="f"><label>状态栏附加图标（勾选叠加）</label>
         <div class="chk-grid" id="iconChks">
           <label class="chk"><input type="checkbox" value="alarm"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/><path d="M5.5 3 3.5 5M18.5 3l2 2"/></svg>闹钟</label>
           <label class="chk"><input type="checkbox" value="location"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>定位</label>
@@ -334,52 +374,54 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
           <label class="chk"><input type="checkbox" value="moon"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.6 14.2A8.5 8.5 0 0 1 9.8 3.4 8.5 8.5 0 1 0 20.6 14.2Z"/></svg>勿扰</label>
           <label class="chk"><input type="checkbox" value="vpn"><span class="vpn-txt">VPN</span>VPN</label>
           <label class="chk"><input type="checkbox" value="hotspot"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="6" cy="12" r="2.6"/><circle cx="18" cy="12" r="2.6"/><path d="M8.6 12h6.8"/></svg>热点</label>
-          <label class="chk"><input type="checkbox" value="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.7"/></svg>屏幕锁定</label>
+          <label class="chk"><input type="checkbox" value="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.7"/></svg>旋锁</label>
         </div>
       </div>
     </div>
 
     <div class="sec">
       <div class="sec-t">基本资料</div>
-      <div class="f"><label>昵称 <span class="dice" data-d="name">🎲</span></label><input id="inName" value="奶糖"></div>
-      <div class="f"><label>等级 <span class="dice" data-d="level">🎲</span></label><input id="inLevel" value="15"></div>
-      <div class="f"><label>个性签名 <span class="dice" data-d="sign">🎲</span></label><input id="inSign" value="在等一個懂我的人"></div>
       <div class="f2">
-        <div class="f"><label>地区 <span class="dice" data-d="region">🎲</span></label><input id="inRegion" value="新竹"></div>
-        <div class="f"><label>ID 号 <span class="dice" data-d="id">🎲</span></label><input id="inId" value="79390423"></div>
+        <div class="f"><label>昵称 <button type="button" class="dice" data-d="name">🎲 换名</button></label><input id="inName" value="甜茶Mia"></div>
+        <div class="f"><label>等级 <button type="button" class="dice" data-d="level">🎲</button></label><input id="inLevel" value="18"></div>
+      </div>
+      <div class="f"><label>个性签名 <button type="button" class="dice" data-d="sign">🎲 换一句</button></label><input id="inSign" value="晚风很温柔，刚好我也想听你说话"></div>
+      <div class="f2">
+        <div class="f"><label>地区 <button type="button" class="dice" data-d="region">🎲</button></label><input id="inRegion" value="杭州"></div>
+        <div class="f"><label>ID 号 <button type="button" class="dice" data-d="id">🎲</button></label><input id="inId" value="79390423"></div>
       </div>
       <div class="f2">
-        <div class="f"><label>年龄</label><input id="inAge" value="22"></div>
-        <div class="f"><label>星座</label><input id="inZodiac" value="天秤座"></div>
+        <div class="f"><label>年龄 <button type="button" class="dice" data-d="age">🎲</button></label><input id="inAge" value="22"></div>
+        <div class="f"><label>星座 <button type="button" class="dice" data-d="zodiac">🎲</button></label><input id="inZodiac" value="天秤座"></div>
       </div>
     </div>
 
     <div class="sec">
-      <div class="sec-t">标签 <span style="margin-left:auto;font-weight:500;color:#9d8fc0;font-size:13px;" class="dice" data-d="badges">🎲 随机</span></div>
-      <div class="f"><input id="inBadges" value="可御可甜, 認證, 寶藏女孩"></div>
+      <div class="sec-t">个性标签（逗号分隔，最多 3 个） <button type="button" style="margin-left:auto;" class="dice" data-d="badges">🎲 随机一组</button></div>
+      <div class="f"><input id="inBadges" value="认证, 可盐可甜, 声控福利"></div>
     </div>
 
     <div class="sec">
-      <div class="sec-t">数据栏</div>
+      <div class="sec-t">社交数据栏 <button type="button" style="margin-left:auto;" class="dice" data-d="stats">🎲 随机数据</button></div>
       <div class="f2">
-        <div class="f"><label>粉丝</label><input id="inFollowers" value="2.3萬"></div>
+        <div class="f"><label>粉丝</label><input id="inFollowers" value="2.3万"></div>
         <div class="f"><label>关注</label><input id="inFollowing" value="86"></div>
       </div>
-      <div class="f"><label>人气</label><input id="inPopular" value="18.6萬"></div>
+      <div class="f"><label>人气值</label><input id="inPopular" value="18.6万"></div>
     </div>
 
     <div class="sec">
-      <div class="sec-t">家族</div>
+      <div class="sec-t">所属家族 <button type="button" style="margin-left:auto;" class="dice" data-d="fam">🎲 随机家族</button></div>
       <div class="f2">
-        <div class="f"><label>家族名</label><input id="inFamName" value="心動連線"></div>
-        <div class="f"><label>人数</label><input id="inFamCnt" value="1286"></div>
+        <div class="f"><label>家族名称</label><input id="inFamName" value="心动连线"></div>
+        <div class="f"><label>成员人数</label><input id="inFamCnt" value="1286"></div>
       </div>
     </div>
 
-    <div class="sec">
+    <div class="sec" style="margin-bottom:4px;">
       <div class="sec-t">底部按钮文字</div>
       <div class="f2">
-        <div class="f"><label>左按钮</label><input id="inBtn1" value="組CP"></div>
+        <div class="f"><label>左按钮</label><input id="inBtn1" value="处CP"></div>
         <div class="f"><label>右按钮</label><input id="inBtn2" value="私聊"></div>
       </div>
     </div>
@@ -393,111 +435,188 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
       <button type="button" class="pc-zstep" id="pcZoomIn">＋</button>
       <button type="button" class="pc-zrst" id="pcZoomReset">↺ 复位</button>
     </div>
+    <div class="pc-zoom-tip">🖐 按住画面任意位置可自由突破框体拖动查看细节 · 滚轮缩放 · 双击或按 Esc 复位</div>
     <div class="pc-viewport" id="pcViewport">
       <div id="pcPanWrap" style="transform-origin:center center;">
-    <div class="screen" id="screen">
-      <div class="p-cover" id="coverBox">
-        <div class="p-cover-img" id="coverImg" style="display:none"></div>
-        <div class="p-status">
-          <span class="ps-left"><span id="sTime">13:24</span><span class="st-icons" id="statusIcons"></span></span>
-          <span class="ps-r">
-            <!-- WiFi 扇形 -->
-            <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/><path d="M8 9.2a5 5 0 0 0-3.5 1.4l1.05 1.05A3.5 3.5 0 0 1 8 10.6a3.5 3.5 0 0 1 2.45 1.05L11.5 10.6A5 5 0 0 0 8 9.2Z"/><path d="M8 5.8a9 9 0 0 0-6.2 2.5l1.05 1.05A7.5 7.5 0 0 1 8 7.2a7.5 7.5 0 0 1 5.15 2.15l1.05-1.05A9 9 0 0 0 8 5.8Z" opacity=".85"/></svg>
-            <!-- 訊號格 -->
-            <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3" height="4" rx=".6"/><rect x="6.5" y="6.5" width="3" height="6.5" rx=".6"/><rect x="12" y="3.5" width="3" height="9.5" rx=".6"/></svg>
-            <span style="font-size:11.5px;font-weight:700">5G</span>
-            <!-- 電池 -->
-            <svg viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="2.5" stroke="currentColor" opacity=".6"/><rect id="battFill" x="2" y="2" width="16" height="8" rx="1.2" fill="currentColor"/><path d="M23 4v4c1.2-.4 1.8-1.2 1.8-2S24.2 4.4 23 4Z" fill="currentColor" opacity=".6"/></svg>
-            <span id="battPct" style="display:none;font-size:11.5px;font-weight:700">68%</span>
-          </span>
-        </div>
-        <div class="p-island"></div>
-        <div class="p-notch"></div>
-        <div class="nav-logo">
-          <div class="logo-icon"><img src="logo-susu.png" alt="Susu"></div>
-          <span class="nav-logo-txt">Susu</span>
-        </div>
-      </div>
-
-      <div class="p-avatar" id="avatarBox"><div class="p-avatar-img" id="avatarImg" style="display:none"></div><span id="avatarPh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span></div>
-
-      <div class="p-body">
-        <div class="p-head">
-          <div class="p-name"><span id="elName">奶糖</span><span class="lv" id="elLevel" style="display:none">Lv15</span></div>
-          <div class="p-badges" id="badgeRow"></div>
-          <div class="p-sign" id="signRow">「<span id="elSign">在等一個懂我的人</span>」</div>
-          <div class="p-meta"><span id="elRegion">新竹</span><span id="metaSep"> · </span>ID：<span id="elId">79390423</span></div>
-          <div class="p-stats">
-            <div class="st"><b id="elFollowers">2.3萬</b><span>粉絲</span></div>
-            <div class="divider"></div>
-            <div class="st"><b id="elFollowing">86</b><span>關注</span></div>
-            <div class="divider"></div>
-            <div class="st"><b id="elPopular">18.6萬</b><span>人氣</span></div>
-          </div>
-        </div>
-
-        <div class="p-tabs">
-          <div class="tab on">個人資料</div>
-          <div class="tab">親密關係</div>
-          <div class="tab">禮物牆</div>
-        </div>
-
-        <div class="p-scroll" id="scrollArea">
-          <div class="info-card">
-            <h3>基本資料</h3>
-            <div class="info-grid">
-              <div class="item"><span class="ik">ID 號</span><span class="iv"><span id="elId2">79390423</span><span class="cp"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></span></div>
-              <div class="item"><span class="ik">星座</span><span class="iv"><span id="elZodiac">天秤座</span></span></div>
-              <div class="item"><span class="ik">年齡</span><span class="iv"><span id="elAge">22</span></span></div>
-              <div class="item"><span class="ik">地區</span><span class="iv"><span id="elRegion2">新竹</span></span></div>
+        <div class="screen st-island" id="screen">
+          <div class="p-cover" id="coverBox" title="按住上下左右拖动可调整封面构图位置">
+            <div class="p-cover-img" id="coverImg" style="display:none"></div>
+            <div class="p-status">
+              <span class="ps-left"><span id="sTime">13:24</span><span class="st-icons" id="statusIcons"></span></span>
+              <span class="ps-r">
+                <svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 12.5a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/><path d="M8 9.2a5 5 0 0 0-3.5 1.4l1.05 1.05A3.5 3.5 0 0 1 8 10.6a3.5 3.5 0 0 1 2.45 1.05L11.5 10.6A5 5 0 0 0 8 9.2Z"/><path d="M8 5.8a9 9 0 0 0-6.2 2.5l1.05 1.05A7.5 7.5 0 0 1 8 7.2a7.5 7.5 0 0 1 5.15 2.15l1.05-1.05A9 9 0 0 0 8 5.8Z" opacity=".85"/></svg>
+                <svg viewBox="0 0 16 16" fill="currentColor"><rect x="1" y="9" width="3" height="4" rx=".6"/><rect x="6.5" y="6.5" width="3" height="6.5" rx=".6"/><rect x="12" y="3.5" width="3" height="9.5" rx=".6"/></svg>
+                <span style="font-size:11.5px;font-weight:700">5G</span>
+                <svg viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="2.5" stroke="currentColor" opacity=".6"/><rect id="battFill" x="2" y="2" width="16" height="8" rx="1.2" fill="currentColor"/><path d="M23 4v4c1.2-.4 1.8-1.2 1.8-2S24.2 4.4 23 4Z" fill="currentColor" opacity=".6"/></svg>
+                <span id="battPct" style="display:none;font-size:11.5px;font-weight:700">82%</span>
+              </span>
+            </div>
+            <div class="p-island"></div>
+            <div class="p-notch"></div>
+            <div class="nav-logo">
+              <div class="logo-icon"><img src="logo-susu.png" alt="Susu"></div>
+              <span class="nav-logo-txt">Susu</span>
             </div>
           </div>
 
-          <div class="sec-card" id="famCard">
-            <div class="sc-head">
-              <h3>家族</h3>
-              <div class="more-arrow">更多 <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          <div class="p-avatar" id="avatarBox" title="按住可在名片内自由拖动位置"><div class="p-avatar-img" id="avatarImg" style="display:none"></div><span id="avatarPh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="width:44px;height:44px"><circle cx="12" cy="8.2" r="3.6"/><path d="M4.8 20a7.2 7.2 0 0 1 14.4 0"/></svg></span></div>
+
+          <div class="p-body">
+            <div class="p-head">
+              <div class="p-name"><span id="elName">甜茶Mia</span><span class="lv" id="elLevel">Lv18</span></div>
+              <div class="p-badges" id="badgeRow"></div>
+              <div class="p-sign" id="signRow">「<span id="elSign">晚风很温柔，刚好我也想听你说话</span>」</div>
+              <div class="p-meta"><span id="elRegion">杭州</span><span id="metaSep"> · </span>ID：<span id="elId">79390423</span></div>
+              <div class="p-stats">
+                <div class="st"><b id="elFollowers">2.3万</b><span data-ui="粉丝">粉丝</span></div>
+                <div class="divider"></div>
+                <div class="st"><b id="elFollowing">86</b><span data-ui="关注">关注</span></div>
+                <div class="divider"></div>
+                <div class="st"><b id="elPopular">18.6万</b><span data-ui="人气">人气</span></div>
+              </div>
             </div>
-              <div class="fam-card">
-              <div class="fm-cover"><div class="fm-cover-img" id="famCoverImg" style="display:none"></div><svg class="fm-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5L20 11"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></svg></div>
-              <div>
-                <div class="fm-name" id="elFamName">心動連線</div>
-                <div class="fm-cnt" id="elFamCnt">1286 人</div>
+
+            <div class="p-tabs" id="profileTabs">
+              <div class="tab on" data-tab="info" data-ui="个人资料">个人资料</div>
+              <div class="tab" data-tab="cp" data-ui="亲密关系">亲密关系</div>
+              <div class="tab" data-tab="gift" data-ui="礼物墙">礼物墙</div>
+            </div>
+
+            <div class="p-scroll" id="scrollArea">
+              <!-- Tab 1: 个人资料 -->
+              <div class="tab-pane on" id="pane-info">
+                <div class="info-card">
+                  <h3 data-ui="基本资料">基本资料</h3>
+                  <div class="info-grid">
+                    <div class="item"><span class="ik" data-ui="ID 号">ID 号</span><span class="iv"><span id="elId2">79390423</span><span class="cp" id="btnCopyId" title="点击复制 ID"><svg viewBox="0 0 24 24" fill="none"><rect x="9" y="9" width="11" height="11" rx="2" stroke="currentColor" stroke-width="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></span></span></div>
+                    <div class="item"><span class="ik" data-ui="星座">星座</span><span class="iv"><span id="elZodiac">天秤座</span></span></div>
+                    <div class="item"><span class="ik" data-ui="年龄">年龄</span><span class="iv"><span id="elAge">22</span></span></div>
+                    <div class="item"><span class="ik" data-ui="地区">地区</span><span class="iv"><span id="elRegion2">杭州</span></span></div>
+                  </div>
+                </div>
+
+                <div class="sec-card" id="famCard">
+                  <div class="sc-head">
+                    <h3 data-ui="家族">家族</h3>
+                    <div class="more-arrow"><span data-ui="更多">更多</span> <svg viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+                  </div>
+                  <div class="fam-card">
+                    <div class="fm-cover"><div class="fm-cover-img" id="famCoverImg" style="display:none"></div><svg class="fm-ph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 11l8-6.5L20 11"/><path d="M6.5 9.5V19h11V9.5"/><path d="M10 19v-5h4v5"/></svg></div>
+                    <div>
+                      <div class="fm-name" id="elFamName">心动连线</div>
+                      <div class="fm-cnt" id="elFamCnt">1286 人</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 2: 亲密关系 -->
+              <div class="tab-pane" id="pane-cp">
+                <div class="info-card">
+                  <h3 data-ui="亲密守护席位">亲密守护席位</h3>
+                  <div class="cp-grid">
+                    <div class="cp-slot"><span class="cp-tag" data-ui="心动CP">心动CP</span><div class="cp-ring">💍</div><span class="cp-nm" data-ui="虚位以待">虚位以待</span></div>
+                    <div class="cp-slot"><span class="cp-tag t2" data-ui="最佳闺蜜">最佳闺蜜</span><div class="cp-ring">🌸</div><span class="cp-nm" data-ui="虚位以待">虚位以待</span></div>
+                    <div class="cp-slot"><span class="cp-tag t3" data-ui="首席守护">首席守护</span><div class="cp-ring">👑</div><span class="cp-nm" data-ui="虚位以待">虚位以待</span></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tab 3: 礼物墙 -->
+              <div class="tab-pane" id="pane-gift">
+                <div class="info-card" style="margin-bottom:0;">
+                  <h3 data-ui="已点亮星河礼物 (6/12)">已点亮星河礼物 (6/12)</h3>
+                  <div class="gift-grid">
+                    <div class="gift-it"><span class="gift-ic">🏰</span><span class="gift-nm" data-ui="星河城堡">星河城堡</span><span class="gift-ct">×3</span></div>
+                    <div class="gift-it"><span class="gift-ic">👑</span><span class="gift-nm" data-ui="璀璨皇冠">璀璨皇冠</span><span class="gift-ct">×12</span></div>
+                    <div class="gift-it"><span class="gift-ic">🎠</span><span class="gift-nm" data-ui="梦幻木马">梦幻木马</span><span class="gift-ct">×19</span></div>
+                    <div class="gift-it"><span class="gift-ic">🎈</span><span class="gift-nm" data-ui="告白气球">告白气球</span><span class="gift-ct">×52</span></div>
+                    <div class="gift-it"><span class="gift-ic">🌹</span><span class="gift-nm" data-ui="碎钻玫瑰">碎钻玫瑰</span><span class="gift-ct">×99</span></div>
+                    <div class="gift-it"><span class="gift-ic">🦋</span><span class="gift-nm" data-ui="极光之蝶">极光之蝶</span><span class="gift-ct">×28</span></div>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      </div>
 
-      <div class="p-footer">
-        <div class="btn b-cp">❤ <span id="elBtn1">組CP</span></div>
-        <div class="btn b-chat">💬 <span id="elBtn2">私聊</span></div>
-      </div>
-    </div>
+          <div class="p-footer">
+            <div class="btn b-cp">❤ <span id="elBtn1">处CP</span></div>
+            <div class="btn b-chat">💬 <span id="elBtn2">私聊</span></div>
+          </div>
+        </div>
       </div>
     </div>
   </section>
 </div>
 
+<div id="toast"></div>
+
 <script>
 (function(){
   var $=function(id){return document.getElementById(id);};
   function pick(a){return a[Math.floor(Math.random()*a.length)];}
+  function toast(msg){
+    var t=$("toast");if(!t)return;
+    t.textContent=msg;t.classList.add("show");
+    clearTimeout(t._tm);t._tm=setTimeout(function(){t.classList.remove("show");},2200);
+  }
+  function bodyZoom(){
+    var bw=document.body.offsetWidth;
+    return bw?(document.body.getBoundingClientRect().width/bw):1;
+  }
 
-  var NAMES=["奶糖","雨愛","菜菜","餅乾","糖糖","軟軟","桃桃","奶蓋","布丁","柒柒","暖暖","柚子","茶茶","萌萌","甜心","兔兔","椰椰","泡芙","星野","藍莓"];
-  var SIGNS=["在等一個懂我的人","今天也要元氣滿滿呀","慢慢喜歡你，慢慢走下去","想去海邊，想和你一起","生活很苦，但我很甜","先成為自己，再遇見愛情","愛笑的女孩運氣不會差","三餐四季，溫柔有趣","願所有的美好都不期而遇","把日子過成詩","可愛是長久之計","想被偏愛，也想被例外","奶茶要全糖，愛情要滿分","不討好，不將就","綠色聊天，拒絕低俗"];
-  var ZODIAC=["水瓶座","雙魚座","牡羊座","金牛座","雙子座","巨蟹座","獅子座","處女座","天秤座","天蠍座","射手座","摩羯座"];
-  var REGIONS=["新竹","台中","台北","新北","桃園","台南","高雄","基隆","嘉義","宜蘭","花蓮","香港","澳門","新加坡","吉隆坡"];
-  var TAGS=["可御可甜","認證","寶藏女孩","聲控福利","軟萌妹子","元氣滿滿","慢熱型","小吃貨","貓系女友","溫柔姐姐","甜酷女孩","小仙女","梨渦淺笑","奶茶控","甜品控","愛笑","寶藏女孩","暖男一枚","陽光男孩"];
-  var FAM_NAMES=["心動連線","傾城","夜色溫柔","星河","糖罐子","歲月靜好","遇見","甜心小屋","不期而遇"];
-  var LEVELS=[3,5,8,12,15,18,20,22,25,30];
+  /* 顶栏高度动态追踪防窄屏遮挡 */
+  (function syncTopnavH(){
+    var nav=$("pcTopnav");if(!nav)return;
+    function upd(){document.documentElement.style.setProperty("--navH",(nav.offsetHeight||74)+"px");}
+    upd();window.addEventListener("resize",upd);setTimeout(upd,150);
+    if(window.ResizeObserver)new ResizeObserver(upd).observe(nav);
+  })();
 
-  var LS_KEY="susu_profile_card_v1";
+  /* 简繁转换引擎（默认简体，一键切换繁体/简体） */
+  var pcS2T=function(s){return String(s||"");}, pcT2S=function(s){return String(s||"");};
+  try{
+    if(typeof OpenCC!=="undefined"&&OpenCC.Converter){
+      var _c1=OpenCC.Converter({from:"cn",to:"tw"}), _c2=OpenCC.Converter({from:"tw",to:"cn"});
+      pcS2T=function(s){try{return _c1(String(s||""));}catch(e){return String(s||"");}};
+      pcT2S=function(s){try{return _c2(String(s||""));}catch(e){return String(s||"");}};
+    }
+  }catch(e){}
+  var pcIsTc=false;
+  function tr(s){return pcIsTc?pcS2T(s):String(s||"");}
+
+  /* 高质感年轻华人社交人设词库（统一简体源数据，开启繁体时自动精准转换） */
+  var NAMES=[
+    "甜茶Mia","晚风予你","芝士奶盖","白桃乌龙","小鹿乱撞","Yuki初雪","林深见鹿","半糖主义",
+    "奶糖","草莓啵啵","橘子汽水","星野七七","清冷月光","软软Chloe","椰椰拿铁","桃气包",
+    "眠眠兔","微醺玫瑰","春山如笑","云朵收藏家","气泡水Kiki","甜酷小葵"
+  ];
+  var SIGNS=[
+    "晚风很温柔，刚好我也想听你说话",
+    "在等一个频道相同的人，一起看遍人间烟火",
+    "表面慢热高冷，熟了之后话痨本痨✨",
+    "生活偶尔微苦，但我的奶茶和心情都要七分甜",
+    "喜欢雨天、喜欢小猫、喜欢有礼貌又有趣的人",
+    "山高路远，先做自己，再遇见温柔的偏爱",
+    "剧本杀&歌单重度爱好者，深夜电台随时营业",
+    "不敷衍、不将就，每一次相遇都值得认真对待",
+    "想去海边吹吹晚风，刚好缺一个会拍照的搭子",
+    "耳机分你一半，今天的好心情也分你一半",
+    "三餐四季，温柔有趣，有空一起喝杯热拿铁☕",
+    "可爱是长久之计，开心是第一顺位"
+  ];
+  var ZODIAC=["白羊座","金牛座","双子座","巨蟹座","狮子座","处女座","天秤座","天蝎座","射手座","摩羯座","水瓶座","双鱼座"];
+  var REGIONS=["杭州","上海","成都","深圳","北京","广州","南京","苏州","重庆","武汉","长沙","厦门","台北","台中","香港","新加坡"];
+  var TAGS=["认证","可盐可甜","声控福利","宝藏女孩","慢热走心","猫系女友","甜酷少女","剧本杀搭子","温柔御姐","深夜电台","微醺歌单","元气满满","摄影探店","小吃货"];
+  var FAM_NAMES=["心动连线","晚风星河","微醺俱乐部","月光事务所","甜心收藏馆","半夏温柔","云端漫步","不期而遇","星河入梦"];
+  var LEVELS=[6,9,12,15,18,21,24,28,32,36];
+
+  var LS_KEY="susu_profile_card_v2";
   var inputs=["inName","inLevel","inSign","inRegion","inId","inAge","inZodiac","inFollowers","inFollowing","inPopular","inBadges","inFamName","inFamCnt","inBtn1","inBtn2"];
-  /* 封面/头像图的原始地址（dataURL 或相对路径），供家族封面与存档复用 */
   var coverDataUrl=null, avatarDataUrl=null;
+  var coverPosX=50, coverPosY=50;
+  var activeTab="info";
 
-  /* 状态栏小图标（海外常见系统图标，SVG 白色线稿，渲染时注入状态栏） */
   var STATUS_ICONS={
     alarm:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13" r="7.5"/><path d="M12 9.5V13l2.5 1.5"/><path d="M5.5 3 3.5 5M18.5 3l2 2"/></svg>',
     location:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 21s-6.5-5.6-6.5-10.5a6.5 6.5 0 1 1 13 0C18.5 15.4 12 21 12 21Z"/><circle cx="12" cy="10.3" r="2.3"/></svg>',
@@ -509,15 +628,12 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     lock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5.5" y="10.5" width="13" height="9" rx="2"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 6.9-.7"/></svg>'
   };
 
-  /* 态態栏样式與图标渲染 */
   function updateStatusBar(){
     var style=$("inStatusStyle").value;
     var scr=$("screen");
     scr.classList.remove("st-island","st-notch","st-center");
     if(style!=="ios")scr.classList.add("st-"+style);
-    /* Android 系样式显示电量百分比 */
     $("battPct").style.display=(style==="android"||style==="notch"||style==="center")?"inline":"none";
-    /* 勾选的小图标注入态態栏（时间右側） */
     var box=$("statusIcons");box.innerHTML="";
     var checked=document.querySelectorAll("#iconChks input:checked");
     for(var i=0;i<checked.length;i++){
@@ -525,7 +641,6 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
       if(!svg)continue;
       var sp=document.createElement("span");sp.innerHTML=svg;box.appendChild(sp);
     }
-    /* 勾选框高亮態 */
     var labels=document.querySelectorAll("#iconChks .chk");
     for(var j=0;j<labels.length;j++){
       labels[j].classList.toggle("on",labels[j].querySelector("input").checked);
@@ -533,24 +648,60 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
   }
 
   function randInt(min,max){return min+Math.floor(Math.random()*(max-min+1));}
-  function fmtNum(){var r=Math.random();if(r<0.3)return String(randInt(10,99));if(r<0.6)return String(randInt(100,9999));if(r<0.8)return (randInt(1,9)+"."+randInt(1,9))+"萬";return (randInt(1,99)+"."+randInt(1,9))+"萬";}
+  function fmtNum(){
+    var unit=tr("万");
+    var r=Math.random();
+    if(r<0.25)return String(randInt(120,980));
+    if(r<0.72)return (randInt(1,9)+"."+randInt(1,9))+unit;
+    return (randInt(10,58)+"."+randInt(1,9))+unit;
+  }
+  function set(el,pool){
+    var v,cur=el.value;
+    if(Array.isArray(pool)){
+      for(var i=0;i<12;i++){v=tr(pick(pool));if(v!==cur)break;}
+    }else v=tr(pool);
+    el.value=v;
+  }
 
-  function set(el,pool){var v,cur=el.value;if(Array.isArray(pool)){for(var i=0;i<10;i++){v=pick(pool);if(v!==cur)break;}}else v=pool;el.value=v;}
+  function switchTab(tabKey, quiet){
+    activeTab=(["info","cp","gift"].indexOf(tabKey)>=0)?tabKey:"info";
+    document.querySelectorAll("#profileTabs .tab").forEach(function(t){
+      t.classList.toggle("on", t.getAttribute("data-tab")===activeTab);
+    });
+    ["info","cp","gift"].forEach(function(k){
+      var p=$("pane-"+k);if(p)p.classList.toggle("on",k===activeTab);
+    });
+    if(!quiet)saveState();
+  }
+  document.querySelectorAll("#profileTabs .tab").forEach(function(t){
+    t.addEventListener("click",function(){switchTab(t.getAttribute("data-tab"));});
+  });
 
-  /* ============ localStorage 自动保存 / 恢复 ============ */
+  $("btnCopyId").addEventListener("click",function(){
+    var idVal=($("inId").value||"").trim();
+    if(!idVal)return;
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(idVal).catch(function(){});
+    }
+    toast("已复制 ID：" + idVal);
+  });
+
   function saveState(){
     var s={
-      v:3,
+      v:4,
+      pcIsTc:pcIsTc,
+      activeTab:activeTab,
       inputs:{},
       statusStyle:$("inStatusStyle").value,
       statusIcons:(function(){var a=[];var c=document.querySelectorAll("#iconChks input:checked");for(var i=0;i<c.length;i++)a.push(c[i].value);return a;})(),
-      coverPos:$("coverImg").style.backgroundPosition||"50% 50%",
+      coverPosX:coverPosX,
+      coverPosY:coverPosY,
       cover:$("coverImg").style.display!=="none"?coverDataUrl:null,
       avatar:$("avatarImg").style.display!=="none"?avatarDataUrl:null,
       avatarPos:{l:$("avatarBox").style.left||"",t:$("avatarBox").style.top||""}
     };
     inputs.forEach(function(id){s.inputs[id]=$(id).value;});
-    try{localStorage.setItem(LS_KEY,JSON.stringify(s));}catch(err){/* 图片过大超过配额时静默失敗 */}
+    try{localStorage.setItem(LS_KEY,JSON.stringify(s));}catch(err){}
   }
 
   function applyCoverToFam(){
@@ -562,6 +713,18 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     }
   }
 
+  function syncUiLangLabels(){
+    document.querySelectorAll("[data-ui]").forEach(function(el){
+      var base=el.getAttribute("data-ui");
+      el.textContent=pcIsTc?pcS2T(base):base;
+    });
+    var lb=$("langProfileBtn");
+    if(lb){
+      lb.classList.toggle("is-tc",pcIsTc);
+      lb.textContent=pcIsTc?"🌐 已切繁体（点回简体）":"🌐 一键转繁体";
+    }
+  }
+
   function loadState(){
     var raw=null;
     try{raw=localStorage.getItem(LS_KEY);}catch(e){return false;}
@@ -569,21 +732,26 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     var s=null;
     try{s=JSON.parse(raw);}catch(e){return false;}
     if(!s||!s.inputs)return false;
+    pcIsTc=!!s.pcIsTc;
+    syncUiLangLabels();
     inputs.forEach(function(id){if(typeof s.inputs[id]==="string")$(id).value=s.inputs[id];});
     if(s.statusStyle)$("inStatusStyle").value=s.statusStyle;
     if(Array.isArray(s.statusIcons)){
       var boxes=document.querySelectorAll("#iconChks input");
       for(var i=0;i<boxes.length;i++)boxes[i].checked=s.statusIcons.indexOf(boxes[i].value)>=0;
     }
+    if(s.activeTab)switchTab(s.activeTab,true);
     updateStatusBar();
     if(s.cover){
       coverDataUrl=s.cover;
+      coverPosX=typeof s.coverPosX==="number"?s.coverPosX:50;
+      coverPosY=typeof s.coverPosY==="number"?s.coverPosY:50;
       var ci=$("coverImg");
       ci.style.backgroundImage='url("'+s.cover+'")';
       ci.style.display="block";
+      ci.style.backgroundPosition=coverPosX+"% "+coverPosY+"%";
       $("coverBox").classList.add("has-cover");
       $("upCoverPrev").src=s.cover;$("upCoverPrev").style.display="block";
-      if(s.coverPos)ci.style.backgroundPosition=s.coverPos;
       applyCoverToFam();
     }
     if(s.avatar){
@@ -603,26 +771,6 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
 
   function rerender(){render();updateStatusBar();saveState();}
 
-  function shuffleAll(){
-    set($("inName"),NAMES);
-    set($("inLevel"),String(pick(LEVELS)));
-    set($("inSign"),SIGNS);
-    set($("inRegion"),REGIONS);
-    set($("inId"),String(randInt(10000000,99999999)));
-    set($("inAge"),String(randInt(18,28)));
-    set($("inZodiac"),ZODIAC);
-    set($("inFollowers"),fmtNum());
-    set($("inFollowing"),String(randInt(10,999)));
-    set($("inPopular"),fmtNum());
-    set($("inFamName"),FAM_NAMES);
-    set($("inFamCnt"),String(randInt(80,9999)));
-    var n=randInt(2,3),pool=TAGS.slice(),bs=[];
-    for(var i=0;i<n;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
-    set($("inBadges"),bs.join(", "));
-    randomAvatar();
-    rerender();
-  }
-
   function pickOfflineAsian(cat, avoid){
     var db=window.ASIAN_AVATARS||{};
     var arr=db[cat]||[];
@@ -632,6 +780,18 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
       if(v!==avoid)return v;
     }
     return arr[0];
+  }
+  function randomCover(){
+    var src=pickOfflineAsian("vibes", coverDataUrl)||pickOfflineAsian("scenes", coverDataUrl)||pickOfflineAsian("pets", coverDataUrl);
+    if(!src)return;
+    coverDataUrl=src;coverPosX=50;coverPosY=50;
+    var ci=$("coverImg");
+    ci.style.backgroundImage='url("'+src+'")';
+    ci.style.backgroundPosition="50% 50%";
+    ci.style.display="block";
+    $("coverBox").classList.add("has-cover");
+    $("upCoverPrev").src=src;$("upCoverPrev").style.display="block";
+    applyCoverToFam();
   }
   function randomAvatar(){
     var src=pickOfflineAsian("beauties", avatarDataUrl);
@@ -651,10 +811,33 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     }
   }
 
+  function shuffleAll(){
+    set($("inName"),NAMES);
+    set($("inLevel"),String(pick(LEVELS)));
+    set($("inSign"),SIGNS);
+    set($("inRegion"),REGIONS);
+    set($("inId"),String(randInt(10000000,99999999)));
+    set($("inAge"),String(randInt(19,27)));
+    set($("inZodiac"),ZODIAC);
+    set($("inFollowers"),fmtNum());
+    set($("inFollowing"),String(randInt(18,360)));
+    set($("inPopular"),fmtNum());
+    set($("inFamName"),FAM_NAMES);
+    set($("inFamCnt"),String(randInt(120,5600)));
+    var pool=TAGS.slice(),bs=["认证"];
+    pool=pool.filter(function(x){return x!=="认证";});
+    for(var i=0;i<2;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);
+    $("inBadges").value=tr(bs.join(", "));
+    randomAvatar();
+    randomCover();
+    rerender();
+    toast("已随机生成全套高颜值人设资料");
+  }
+
   var badgeColors=["","b2","b3"];
   function render(){
     var name=$("inName").value.trim();
-    $("elName").textContent=name||"暱稱";
+    $("elName").textContent=name||tr("昵称");
     $("elName").classList.toggle("empty",!name);
 
     var level=$("inLevel").value.trim();
@@ -671,7 +854,7 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     if(bs.length){
       bs.forEach(function(b,i){
         var d=document.createElement("span");d.className="badge "+(badgeColors[i]||"");
-        if(b==="認證"||b==="认证"||b==="認證V"){d.innerHTML='<span class="tick">✓</span>認證';}
+        if(b==="認證"||b==="认证"||b==="認證V"||b==="认证V"){d.innerHTML='<span class="tick">✓</span>'+tr("认证");}
         else d.textContent=b;
         badgeRow.appendChild(d);
       });
@@ -689,11 +872,11 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     $("elAge").textContent=$("inAge").value.trim()||"—";
     $("elZodiac").textContent=$("inZodiac").value.trim()||"—";
 
-    $("elFamName").textContent=$("inFamName").value.trim()||"家族名";
-    $("elFamCnt").textContent=($("inFamCnt").value.trim()||"0")+" 人";
+    $("elFamName").textContent=$("inFamName").value.trim()||tr("家族名");
+    $("elFamCnt").textContent=($("inFamCnt").value.trim()||"0")+" "+tr("人");
 
-    $("elBtn1").textContent=$("inBtn1").value.trim()||"組CP";
-    $("elBtn2").textContent=$("inBtn2").value.trim()||"私聊";
+    $("elBtn1").textContent=$("inBtn1").value.trim()||tr("处CP");
+    $("elBtn2").textContent=$("inBtn2").value.trim()||tr("私聊");
   }
 
   function bindUpload(btnId,prevId,imgId){
@@ -706,19 +889,21 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
       r.onload=function(e){
         var url=e.target.result;
         if(imgId==="coverImg"){
-          coverDataUrl=url;
+          coverDataUrl=url;coverPosX=50;coverPosY=50;
           var ci=$("coverImg");
           ci.style.backgroundImage='url("'+url+'")';
           ci.style.display="block";
           $("coverBox").classList.add("has-cover");
           ci.style.backgroundPosition="50% 50%";
           applyCoverToFam();
+          toast("封面已上传，可在右侧封面上按住拖动构图");
         }else{
           avatarDataUrl=url;
           var ai=$("avatarImg");
           ai.style.backgroundImage='url("'+url+'")';
           ai.style.display="block";
           $("avatarPh").style.display="none";
+          toast("头像已上传，可在右侧按住自由拖动位置");
         }
         if(prev){prev.src=url;prev.style.display="block";}
         render();
@@ -729,87 +914,59 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
   }
   bindUpload("upCover","upCoverPrev","coverImg");
   bindUpload("upAvatar","upAvatarPrev","avatarImg");
+  $("randCoverBtn").addEventListener("click",function(){randomCover();saveState();toast("已随机更换封面背景");});
+  $("randAvatarBtn").addEventListener("click",function(){randomAvatar();saveState();toast("已随机更换人物头像");});
 
-  /* ============ 封面拖动调整位置（background-position，天然限制在边界內） ============ */
-  (function(){
-    var box=$("coverBox"), img=$("coverImg");
-    var dragging=false, sx=0, sy=0, px=50, py=50;
-    function getPos(){ var m=/([\d.]+)%\s+([\d.]+)%/.exec(img.style.backgroundPosition||""); return m?[parseFloat(m[1]),parseFloat(m[2])]:[px,py]; }
-    function apply(x,y){
-      px=Math.max(0,Math.min(100,x)); py=Math.max(0,Math.min(100,y));
-      img.style.backgroundPosition=px+"% "+py+"%";
-    }
-    function start(cx,cy){
-      if(img.style.display==="none") return;
-      dragging=true; sx=cx; sy=cy; var p=getPos(); px=p[0]; py=p[1];
-      box.style.cursor="grabbing";
-    }
-    function move(cx,cy){
-      if(!dragging) return;
-      var r=box.getBoundingClientRect();
-      var dx=(cx-sx)/r.width*100, dy=(cy-sy)/r.height*100;
-      /* 拖动方向與 object-position 相反：向左拖 → 图片焦点右移 */
-      apply(px - dx, py - dy);
-      sx=cx; sy=cy;
-    }
-    function end(){ if(!dragging)return; dragging=false; box.style.cursor="grab"; saveState(); }
-    box.addEventListener("mousedown",function(e){
-      if(e.target.closest(".p-status,.nav-logo,.p-nav")) return;
-      start(e.clientX,e.clientY);
-    });
-    window.addEventListener("mousemove",function(e){ move(e.clientX,e.clientY); });
-    window.addEventListener("mouseup",end);
-    box.addEventListener("touchstart",function(e){
-      if(img.style.display==="none") return;
-      var t=e.touches[0]; start(t.clientX,t.clientY);
-    },{passive:true});
-    box.addEventListener("touchmove",function(e){
-      if(!dragging) return;
-      var t=e.touches[0]; move(t.clientX,t.clientY);
+  /* 1) 封面大图自由拖拽构图定位（校准 zoom: 0.8） */
+  (function initCoverDrag(){
+    var cb=$("coverBox"), ci=$("coverImg");
+    var dragging=false, sx=0, sy=0, bx=50, by=50;
+    cb.addEventListener("pointerdown",function(e){
+      if(e.button!==0||$("pcStage").classList.contains("inspect-on")||ci.style.display==="none")return;
+      dragging=true;var z=bodyZoom()||1;
+      sx=e.clientX/z;sy=e.clientY/z;bx=coverPosX;by=coverPosY;
+      try{cb.setPointerCapture(e.pointerId);}catch(err){}
       e.preventDefault();
-    },{passive:false});
-    box.addEventListener("touchend",end);
-    box.addEventListener("touchcancel",end);
+    });
+    cb.addEventListener("pointermove",function(e){
+      if(!dragging)return;
+      var z=bodyZoom()||1;
+      var dx=(e.clientX/z)-sx, dy=(e.clientY/z)-sy;
+      coverPosX=Math.max(0,Math.min(100,bx-dx*0.35));
+      coverPosY=Math.max(0,Math.min(100,by-dy*0.45));
+      ci.style.backgroundPosition=coverPosX.toFixed(1)+"% "+coverPosY.toFixed(1)+"%";
+    });
+    function end(){if(!dragging)return;dragging=false;saveState();}
+    cb.addEventListener("pointerup",end);
+    cb.addEventListener("pointercancel",end);
   })();
 
-  /* ============ 头像自由拖动（限制在卡片边界內，松手即保存） ============ */
-  (function(){
+  /* 2) 头像自由拖拽定位（精准校准 zoom: 0.8，1:1 跟手无漂移） */
+  (function initAvatarDrag(){
     var av=$("avatarBox"), screen=$("screen");
-    var dragging=false, sx=0, sy=0, sl=0, st=0;
-    function start(cx,cy){
-      dragging=true; sx=cx; sy=cy;
+    var dragging=false, sx=0, sy=0, sl=0, st0=0;
+    av.addEventListener("pointerdown",function(e){
+      if(e.button!==0||$("pcStage").classList.contains("inspect-on"))return;
+      dragging=true;var z=bodyZoom()||1;
+      sx=e.clientX/z;sy=e.clientY/z;
       sl=parseFloat(av.style.left)||av.offsetLeft;
-      st=parseFloat(av.style.top)||av.offsetTop;
+      st0=parseFloat(av.style.top)||av.offsetTop;
       av.style.cursor="grabbing";
-    }
-    function move(cx,cy){
-      if(!dragging) return;
-      var nl=sl+(cx-sx), nt=st+(cy-sy);
-      var maxL=screen.clientWidth-av.offsetWidth;
-      var maxT=screen.clientHeight-av.offsetHeight;
-      nl=Math.max(0,Math.min(maxL,nl));
-      nt=Math.max(0,Math.min(maxT,nt));
-      av.style.left=nl+"px";
-      av.style.top=nt+"px";
-    }
-    function end(){ if(!dragging)return; dragging=false; av.style.cursor="grab"; saveState(); }
-    av.addEventListener("mousedown",function(e){
-      if(e.button!==0) return;
-      e.preventDefault();
-      start(e.clientX,e.clientY);
+      try{av.setPointerCapture(e.pointerId);}catch(err){}
+      e.preventDefault();e.stopPropagation();
     });
-    window.addEventListener("mousemove",function(e){ move(e.clientX,e.clientY); });
-    window.addEventListener("mouseup",end);
-    av.addEventListener("touchstart",function(e){
-      var t=e.touches[0]; start(t.clientX,t.clientY);
-    },{passive:true});
-    av.addEventListener("touchmove",function(e){
-      if(!dragging) return;
-      var t=e.touches[0]; move(t.clientX,t.clientY);
-      e.preventDefault();
-    },{passive:false});
-    av.addEventListener("touchend",end);
-    av.addEventListener("touchcancel",end);
+    av.addEventListener("pointermove",function(e){
+      if(!dragging)return;
+      var z=bodyZoom()||1;
+      var nl=sl+((e.clientX/z)-sx), nt=st0+((e.clientY/z)-sy);
+      nl=Math.max(0,Math.min(screen.clientWidth-av.offsetWidth,nl));
+      nt=Math.max(0,Math.min(screen.clientHeight-av.offsetHeight,nt));
+      av.style.left=Math.round(nl)+"px";
+      av.style.top=Math.round(nt)+"px";
+    });
+    function end(){if(!dragging)return;dragging=false;av.style.cursor="grab";saveState();}
+    av.addEventListener("pointerup",end);
+    av.addEventListener("pointercancel",end);
   })();
 
   inputs.forEach(function(id){$(id).addEventListener("input",rerender);});
@@ -822,11 +979,15 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     sign:function(){set($("inSign"),SIGNS);},
     region:function(){set($("inRegion"),REGIONS);},
     id:function(){set($("inId"),String(randInt(10000000,99999999)));},
-    badges:function(){var n=randInt(2,3),pool=TAGS.slice(),bs=[];for(var i=0;i<n;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);set($("inBadges"),bs.join(", "));}
+    age:function(){set($("inAge"),String(randInt(19,28)));},
+    zodiac:function(){set($("inZodiac"),ZODIAC);},
+    badges:function(){var n=randInt(2,3),pool=TAGS.slice(),bs=[];for(var i=0;i<n;i++)bs.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]);$("inBadges").value=tr(bs.join(", "));},
+    stats:function(){set($("inFollowers"),fmtNum());set($("inFollowing"),String(randInt(15,420)));set($("inPopular"),fmtNum());},
+    fam:function(){set($("inFamName"),FAM_NAMES);set($("inFamCnt"),String(randInt(120,6800)));}
   };
   document.querySelectorAll(".dice").forEach(function(el){
     el.addEventListener("click",function(e){
-      e.stopPropagation();
+      e.preventDefault();e.stopPropagation();
       var k=el.getAttribute("data-d");
       if(diceMap[k]){diceMap[k]();rerender();}
     });
@@ -834,83 +995,98 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
 
   $("shuffleBtn").addEventListener("click",shuffleAll);
 
-  /* ============ 一键重置（確認后清空全部內容、图片與位置） ============ */
+  /* 恢复初始精致预设（非留白死黑，一键焕新） */
   function doReset(){
     try{localStorage.removeItem(LS_KEY);}catch(e){}
-    inputs.forEach(function(id){$(id).value="";});
-    coverDataUrl=null;avatarDataUrl=null;
-    var ci=$("coverImg");ci.style.backgroundImage="";ci.style.display="none";ci.style.backgroundPosition="50% 50%";
-    var ai=$("avatarImg");ai.style.backgroundImage="";ai.style.display="none";
-    ["upCoverPrev","upAvatarPrev"].forEach(function(id){$(id).style.display="none";});
-    var fam=$("famCoverImg");fam.style.backgroundImage="";fam.style.display="none";
-    var fph1=document.querySelector(".fm-ph");if(fph1)fph1.style.display="block";
-    $("avatarPh").style.display="block";
-    $("coverBox").classList.remove("has-cover");
+    pcIsTc=false;
+    syncUiLangLabels();
+    $("inName").value="甜茶Mia";
+    $("inLevel").value="18";
+    $("inSign").value="晚风很温柔，刚好我也想听你说话";
+    $("inRegion").value="杭州";
+    $("inId").value=String(randInt(10000000,99999999));
+    $("inAge").value="22";
+    $("inZodiac").value="天秤座";
+    $("inBadges").value="认证, 可盐可甜, 声控福利";
+    $("inFollowers").value="2.3万";
+    $("inFollowing").value="86";
+    $("inPopular").value="18.6万";
+    $("inFamName").value="心动连线";
+    $("inFamCnt").value="1286";
+    $("inBtn1").value="处CP";
+    $("inBtn2").value="私聊";
     $("avatarBox").style.left="";
     $("avatarBox").style.top="";
-    $("inStatusStyle").value="ios";
+    $("inStatusStyle").value="island";
     document.querySelectorAll("#iconChks input").forEach(function(inp){inp.checked=false;});
+    switchTab("info",true);
+    randomAvatar();
+    randomCover();
     render();
     updateStatusBar();
     saveState();
+    toast("已恢复初始默认人设");
   }
   function confirmReset(){
-    if(confirm("确定要一键重置吗？\n所有输入文字、上传的封面与头像、拖动位置都会被清空，且无法复原。"))doReset();
+    if(confirm("确定要恢复初始默认状态吗？\n当前自定义修改与头像位置将恢复为默认精选预设。"))doReset();
   }
   $("resetAllBtn").addEventListener("click",confirmReset);
   $("resetBtn").addEventListener("click",confirmReset);
 
-  /* ============ 导出 PNG & 闪传极速二维码 ============ */
+  /* ============ 导出 3x 高清 PNG & 闪传极速二维码 ============ */
   function captureProfileCanvas(){
-    var screen=$("screen");
+    var screen=$("screen"), pw=$("pcPanWrap");
+    var prevPw=pw?pw.style.transform:"";
     document.body.classList.add("capturing-png");
-    var clone=screen.cloneNode(true);
-    clone.style.position="absolute";
-    clone.style.left="0";
-    clone.style.top="0";
-    clone.style.margin="0";
-    clone.style.boxShadow="none";
-    var holder=document.createElement("div");
-    holder.setAttribute("data-export-holder","1");
-    holder.style.cssText="position:fixed;left:-20000px;top:0;width:390px;height:844px;overflow:hidden;z-index:-1;background:#161616;";
-    holder.appendChild(clone);
-    document.body.appendChild(holder);
-    return html2canvas(clone,{
-      backgroundColor:"#161616",
-      scale:2,
-      useCORS:true,
-      logging:false,
-      width:390,
-      height:844,
-      windowWidth:document.documentElement.scrollWidth,
-      windowHeight:document.documentElement.scrollHeight,
-      onclone:function(doc){doc.body.style.zoom="1";}
-    }).then(function(canvas){
+    if(pw)pw.style.transform="none";
+    var prevSh=screen.style.boxShadow;
+    screen.style.boxShadow="none";
+    function restore(){
       document.body.classList.remove("capturing-png");
-      if(holder.parentNode)document.body.removeChild(holder);
-      return canvas;
-    },function(e){
-      document.body.classList.remove("capturing-png");
-      if(holder.parentNode)document.body.removeChild(holder);
-      throw e;
-    });
+      if(pw)pw.style.transform=prevPw;
+      screen.style.boxShadow=prevSh;
+    }
+    return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
+      return html2canvas(screen,{
+        backgroundColor:"#161616",
+        scale:3,
+        useCORS:true,
+        logging:false,
+        width:390,
+        height:844,
+        onclone:function(doc){
+          doc.body.style.zoom="1";
+          var s=doc.createElement("style");
+          s.textContent="*,*::before,*::after{animation:none !important;transition:none !important;}";
+          doc.head.appendChild(s);
+        }
+      });
+    }).then(function(canvas){restore();return canvas;},function(e){restore();throw e;});
   }
+
   $("dlBtn").addEventListener("click",function(){
+    var btn=this;btn.disabled=true;btn.textContent="正在生成 3x 高清图…";
     captureProfileCanvas().then(function(canvas){
       var a=document.createElement("a");
-      a.download="profile-card.png";a.href=canvas.toDataURL("image/png");a.click();
+      a.download="profile-card-"+Date.now()+".png";
+      a.href=canvas.toDataURL("image/png");
+      a.click();
+      btn.disabled=false;btn.textContent="⬇ 导出 3x PNG";
+      toast("个人主页名片已保存（3x 超清 PNG）");
     }).catch(function(e){
-      console.error(e);alert("导出失败，请重试");
+      btn.disabled=false;btn.textContent="⬇ 导出 3x PNG";
+      toast("导出失败：" + (e&&e.message?e.message:"请重试"));
     });
   });
+
   $("qrProfileBtn").addEventListener("click",function(){
-    if(!window.ShanchuanQR){alert("二维码模块未加载");return;}
+    if(!window.ShanchuanQR){toast("二维码模块未加载");return;}
     ShanchuanQR.shareMedia({
       title:"个人主页名片 · 手机扫码保存",
       filename:"profile-card-"+Date.now()+".png",
       mimeType:"image/png",
       type:"image",
-      estimatedSize:420000,
+      estimatedSize:480000,
       getBlob:function(){
         return captureProfileCanvas().then(function(canvas){
           return new Promise(function(resolve,reject){
@@ -925,69 +1101,56 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
     });
   });
 
-  /* 态態栏：时间实时更新、电量随机（动態调整电池填充宽度） */
   function setStatus(){
     var d=new Date(),h=d.getHours(),m=d.getMinutes();
     $("sTime").textContent=(h<10?"0":"")+h+":"+(m<10?"0":"")+m;
   }
   setStatus();setInterval(setStatus,15000);
-  var battPct=randInt(40,100);
+  var battPct=randInt(58,96);
   var battFill=document.getElementById("battFill");
   if(battFill){battFill.setAttribute("width",String(4+battPct*16/100));}
   $("battPct").textContent=battPct+"%";
 
-  /* 首次载入或净化旧外链头像缓存：自动换为内置亚洲美女离线头像 */
   var restored=loadState();
-  var needMig=false;
-  try{needMig=(localStorage.getItem("susu-profile-asian-v3")!=="1");}catch(e){}
-  if(!restored||needMig||!avatarDataUrl||/^https?:\/\/|^avatars\//i.test(avatarDataUrl)){
-    try{localStorage.setItem("susu-profile-asian-v3","1");}catch(e){}
+  if(!restored||!avatarDataUrl||/^https?:\/\/|^avatars\//i.test(avatarDataUrl)){
     randomAvatar();
+    if(!coverDataUrl)randomCover();
     saveState();
   }
-  /* 一键繁/简切换（名片页）+ 骰子旋转微动效 */
-  var pcS2T=function(s){return String(s||"");}, pcT2S=function(s){return String(s||"");};
-  try{
-    if(typeof OpenCC!=="undefined"&&OpenCC.Converter){
-      var _c1=OpenCC.Converter({from:"cn",to:"tw"}), _c2=OpenCC.Converter({from:"tw",to:"cn"});
-      pcS2T=function(s){try{return _c1(String(s||""));}catch(e){return String(s||"");}};
-      pcT2S=function(s){try{return _c2(String(s||""));}catch(e){return String(s||"");}};
-    }
-  }catch(e){}
-  var pcIsTc=true;
+
   $("langProfileBtn").addEventListener("click",function(){
     pcIsTc=!pcIsTc;
     var conv=pcIsTc?pcS2T:pcT2S;
     inputs.forEach(function(id){var el=$(id);if(el&&el.value)el.value=conv(el.value);});
-    document.querySelectorAll(".p-tabs .tab,.info-card h3,.info-card .ik,.sec-card h3,.more-arrow").forEach(function(n){
-      if(n.childNodes.length===1&&n.childNodes[0].nodeType===3){n.textContent=conv(n.textContent);}
-    });
-    this.classList.toggle("is-tc",pcIsTc);
-    this.textContent=pcIsTc?"🌐 已切繁体（点回简体）":"🌐 一键转繁体";
+    syncUiLangLabels();
     rerender();
+    toast(pcIsTc?"已一键切换为繁体中文（再点可切回简体）":"已一键切回简体中文");
   });
+
   document.addEventListener("click",function(e){
-    var d=e.target&&e.target.closest&&e.target.closest(".dice,#shuffleBtn");
+    var d=e.target&&e.target.closest&&e.target.closest(".dice,#shuffleBtn,#randCoverBtn,#randAvatarBtn");
     if(!d)return;
     d.classList.remove("dice-rolling");void d.offsetWidth;d.classList.add("dice-rolling");
     setTimeout(function(){d.classList.remove("dice-rolling");},450);
   },true);
 
-  /* 黑白双背景主题同步（默认黑色背景，与聊天记录生成器主页联动） */
+  /* 黑白双背景主题同步（默认黑色背景，与主页无缝联动） */
   (function initPcBgTheme(){
     var KEY="chatgen-ui-theme", btn=$("pcThemeBtn");
-    function apply(m){
+    function apply(m, quiet){
       var light=(m==="light");
       document.body.classList.toggle("theme-light",light);
+      document.documentElement.classList.toggle("wx-theme-light",light);
       if(btn)btn.textContent=light?"🌙 黑色背景":"☀ 白色背景";
       try{localStorage.setItem(KEY,light?"light":"dark");}catch(e){}
+      if(!quiet)toast(light?"已切换为白色背景":"已切换为黑色背景");
     }
     var sv="dark";try{sv=localStorage.getItem(KEY)||"dark";}catch(e){}
-    apply(sv);
-    if(btn)btn.addEventListener("click",function(){apply(document.body.classList.contains("theme-light")?"dark":"light");});
+    apply(sv,true);
+    if(btn)btn.addEventListener("click",function(){apply(document.body.classList.contains("theme-light")?"dark":"light",false);});
   })();
 
-  /* 名片右侧预览「🔍 放大看细节 + 抓手自由拖动」 */
+  /* 名片右侧预览「🔍 放大看细节 + 突破框体全屏自由拖动」 */
   (function initPcZoom(){
     var stg=$("pcStage"),vp=$("pcViewport"),pw=$("pcPanWrap");
     var bIns=$("pcZoomInspect"),bIn=$("pcZoomIn"),bOut=$("pcZoomOut"),bRst=$("pcZoomReset"),pct=$("pcZoomPct");
@@ -999,21 +1162,36 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.55);}
       stg.classList.toggle("inspect-on",on);
       if(bIns){bIns.classList.toggle("on",on);bIns.textContent=on?"🔍 退出放大":"🔍 放大看细节";}
     }
-    function rst(){on=false;sc=1;px=0;py=0;sync();}
-    bIns.addEventListener("click",function(){if(!on){on=true;if(sc<1.3)sc=1.7;sync();}else rst();});
-    bIn.addEventListener("click",function(){sc=Math.min(3,sc+0.25);if(sc>1.02)on=true;sync();});
+    function rst(quiet){on=false;sc=1;px=0;py=0;sync();if(!quiet)toast("名片视图已复位 100%");}
+    bIns.addEventListener("click",function(){
+      if(!on){on=true;if(sc<1.3)sc=1.75;sync();toast("已开启放大检视：按住名片任意位置可自由拖动查看细节");}
+      else rst(false);
+    });
+    bIn.addEventListener("click",function(){sc=Math.min(3.5,sc+0.25);if(sc>1.02)on=true;sync();});
     bOut.addEventListener("click",function(){sc=Math.max(0.6,sc-0.25);sync();});
-    bRst.addEventListener("click",rst);
+    bRst.addEventListener("click",function(){rst(false);});
     vp.addEventListener("pointerdown",function(e){
       if(!on||e.button!==0)return;
-      drag=true;vp.classList.add("dragging");sx=e.clientX/0.8;sy=e.clientY/0.8;bx=px;by=py;
+      var z=bodyZoom()||1;
+      drag=true;vp.classList.add("dragging");sx=e.clientX/z;sy=e.clientY/z;bx=px;by=py;
       try{vp.setPointerCapture(e.pointerId);}catch(err){}e.preventDefault();
     });
-    vp.addEventListener("pointermove",function(e){if(!drag)return;px=bx+(e.clientX/0.8-sx);py=by+(e.clientY/0.8-sy);sync();});
+    vp.addEventListener("pointermove",function(e){
+      if(!drag)return;
+      var z=bodyZoom()||1;
+      px=bx+(e.clientX/z-sx);py=by+(e.clientY/z-sy);sync();
+    });
     vp.addEventListener("pointerup",function(){drag=false;vp.classList.remove("dragging");});
-    vp.addEventListener("wheel",function(e){if(!on)return;e.preventDefault();sc=Math.max(0.6,Math.min(3,sc+(e.deltaY<0?0.15:-0.15)));sync();},{passive:false});
+    vp.addEventListener("dblclick",function(e){if(!on)return;e.preventDefault();rst(false);});
+    vp.addEventListener("wheel",function(e){
+      if(!on&&!e.ctrlKey)return;
+      e.preventDefault();sc=Math.max(0.6,Math.min(3.5,sc+(e.deltaY<0?0.15:-0.15)));
+      if(sc>1.02)on=true;sync();
+    },{passive:false});
+    document.addEventListener("keydown",function(e){if(e.key==="Escape"&&on)rst(false);});
   })();
 
+  syncUiLangLabels();
   render();
   updateStatusBar();
 })();

@@ -9,7 +9,8 @@
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
-<script src="weather-hz.js?v=4" defer></script>
+<script>try{if(localStorage.getItem("chatgen-ui-theme")==="light")document.documentElement.classList.add("wx-theme-light");}catch(e){}</script>
+<script src="weather-hz.js?v=5" defer></script>
 <!-- 繁体切换后备字库 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-500.css">
@@ -23,11 +24,20 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 html,body{height:100%;}
+html{
+  background:radial-gradient(1200px 620px at 18% -6%,rgba(37,99,235,.18),transparent 62%),
+             radial-gradient(1000px 560px at 88% 12%,rgba(124,58,237,.14),transparent 60%),
+             linear-gradient(160deg,#080b12 0%,#0c111d 52%,#0f1524 100%);
+}
+html.wx-theme-light{
+  background:linear-gradient(155deg,#f1f5fd 0%,#ebf1fb 48%,#f4f0fa 100%);
+}
 body{
   font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","SF Pro Text","Segoe UI",Roboto,sans-serif;
-  background:linear-gradient(155deg,#eef4fc 0%,#e8effb 45%,#f3eef9 100%);
-  color:#1c2333; font-size:14px; line-height:1.6; min-height:100vh;
+  background:transparent;
+  color:#f1f5f9; font-size:14px; line-height:1.6; min-height:100vh;
   padding-top:var(--navH,76px); /* 顶部导航 fixed 动态占位，折行也绝不遮挡内容 */
+  overflow-x:hidden;
 }
 /* 全局 80% 舒适视觉比例（截图导出与全屏录屏舞台模式下自动归一为 100% 原始像素，保证 3x 导出与 1080p 录制零偏移） */
 body:not(.rec-stage):not(.capturing-png){
@@ -522,16 +532,17 @@ body.theme-light .sc-site-go{color:#92400e;}
 .link-btn:hover{color:#f43f5e;}
 
 /* ============ 右侧舞台（粘性固定 + 手动细节放大检视 & 突破小框自由全屏拖动） ============ */
-.stage{flex:1.15;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:610px;position:sticky;top:calc(var(--navH,76px) + 12px);align-self:flex-start;z-index:10;}
-.stage.inspect-on{z-index:175;}
+.stage{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:12px;min-width:500px;position:sticky;top:calc(var(--navH,76px) + 12px);align-self:flex-start;z-index:10;}
+.stage.inspect-on{z-index:185;}
+body.stage-inspecting .fabs{opacity:0;pointer-events:none;}
 @media (max-width:1620px){
   #pill1,#pill2,#pill3{display:none !important;}
 }
 .stage-zoom-bar{
   position:relative;z-index:195;
   display:flex;align-items:center;gap:7px;flex-wrap:wrap;justify-content:center;
-  padding:9px 15px;border-radius:16px;
-  background:rgba(19,26,43,.94);border:1px solid rgba(148,163,184,.28);
+  padding:9px 14px;border-radius:16px;
+  background:rgba(19,26,43,.95);border:1px solid rgba(148,163,184,.28);
   box-shadow:0 12px 32px rgba(0,0,0,.45);backdrop-filter:blur(12px);
 }
 body.theme-light .stage-zoom-bar{
@@ -584,17 +595,16 @@ body.theme-light .stage-zoom-tip{color:#0369a1;background:rgba(240,249,255,.96);
 .stage.inspect-on .stage-zoom-tip{display:inline-flex;}
 .stage-viewport{
   position:relative;display:flex;align-items:flex-start;justify-content:center;
-  width:100%;min-width:590px;padding:18px 26px 28px;border-radius:32px;
-  background:rgba(15,22,38,.42);border:1px solid rgba(148,163,184,.14);
+  width:auto;padding:16px 22px 24px;border-radius:32px;
+  background:rgba(15,22,38,.40);border:1px solid rgba(148,163,184,.14);
   transition:box-shadow .22s ease,background .22s ease,border-color .22s ease;
 }
 body.theme-light .stage-viewport{
-  background:rgba(255,255,255,.55);border-color:rgba(148,163,184,.24);
+  background:rgba(255,255,255,.58);border-color:rgba(148,163,184,.24);
 }
-/* 放大检视时：框体进一步拓宽，且彻底解除 overflow:hidden 裁切局限！放大后的画面可自由突破框体铺展到全屏任意位置查看细节 */
+/* 放大检视时：不强撑页面横向滚动条，且彻底解除 overflow:hidden 裁切局限！放大后的手机可自由突破框体拖到屏幕正中央任意角度看细节 */
 .stage.inspect-on .stage-viewport{
   overflow:visible !important;max-width:none !important;max-height:none !important;
-  min-width:680px;padding:24px 36px 36px;
   background:radial-gradient(circle at 50% 50%,rgba(30,41,59,.52),rgba(9,13,22,.72));
   border:1.5px dashed rgba(56,189,248,.52);
   box-shadow:0 18px 50px rgba(0,0,0,.38);
@@ -1202,7 +1212,7 @@ body.rec-stage .qnav{display:none !important;}
 .footer .f-links a:hover{color:#4db2ff;}
 
 /* ============ 弹窗 ============ */
-.modal-mask{position:fixed;inset:0;background:rgba(10,18,45,.45);z-index:200;display:none;align-items:center;justify-content:center;padding:20px;}
+.modal-mask{position:fixed;inset:0;background:rgba(5,9,20,.65);backdrop-filter:blur(6px);z-index:950;display:none;align-items:center;justify-content:center;padding:20px;}
 .modal-mask.show{display:flex;}
 .modal{background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.28);max-width:480px;width:100%;max-height:86vh;overflow-y:auto;position:relative;animation:pop .25s ease;}
 @keyframes pop{from{transform:scale(.94) translateY(10px);opacity:0;}to{transform:none;opacity:1;}}
@@ -1278,24 +1288,28 @@ body.rec-stage .qnav{display:none !important;}
 .adm-empty{background:#fff;border-radius:16px;box-shadow:var(--card-shadow);padding:60px 20px;text-align:center;color:#98a2b8;font-size:14px;}
 
 /* toast */
-#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%) translateY(-12px);background:rgba(14,24,56,.92);color:#fff;font-size:13px;padding:10px 22px;border-radius:12px;z-index:600;opacity:0;pointer-events:none;transition:.3s;box-shadow:0 8px 24px rgba(0,0,0,.3);}
+#toast{position:fixed;top:84px;left:50%;transform:translateX(-50%) translateY(-12px);background:rgba(14,24,56,.95);border:1px solid rgba(125,211,252,.28);color:#fff;font-size:13.5px;font-weight:700;padding:10px 22px;border-radius:12px;z-index:9950;opacity:0;pointer-events:none;transition:.28s;box-shadow:0 10px 28px rgba(0,0,0,.42);}
 #toast.show{opacity:1;transform:translateX(-50%) translateY(0);}
 
-/* 响应式（配合 80% 页面缩放校准视口断点，1280px 及以上笔记本均保持左右并排） */
+/* 响应式（配合 80% 页面缩放校准视口断点，1280px 及以上笔记本均保持左右并排且零横向滚动条） */
+@media (max-width:1260px){
+  .panel{min-width:520px;}
+  .stage{min-width:440px;}
+  .phone{zoom:1.12;}
+}
 @media (max-width:1080px){
   .main{flex-direction:column;align-items:stretch;padding:18px 14px 40px;}
   .panel{width:100%;flex:none;max-width:none;min-width:0;}
-  .stage{min-width:0;padding-top:20px;position:static;}
+  .stage{min-width:0;width:100%;padding-top:20px;position:static;}
   .topnav{padding:12px 16px;}
-  body{padding-top:66px;}
+  body{padding-top:var(--navH,66px);}
   .topnav .sub{display:none;}
   .fabs{right:10px;}
   .rec-bar{min-width:0;width:calc(100% - 24px);}
 }
 /* ===== 左侧快捷导航让位（置于响应式块之后以确保覆盖） ===== */
-@media(min-width:1168px){.main{padding-left:224px;}}
-@media(max-width:1200px){.stage{min-width:474px;}.phone{zoom:1.1;}}
-@media(max-width:1150px){.qnav{display:none;}}
+@media(min-width:1240px){.main{padding-left:216px;}}
+@media(max-width:1239px){.qnav{display:none;}}
 
 /* =========================================================================
    高清晰度双主题系统：默认「高级暗夜黑底」 + 一键切换「清爽纯白底 (body.theme-light)」
@@ -1481,9 +1495,12 @@ body.theme-light .theme-top-btn .lt-badge{
 .cnt-pop .cp-mini button:hover{background:#2563eb;border-color:#3b82f6;color:#fff;}
 .footer{background:rgba(11,16,28,.9) !important;border-top:1px solid rgba(148,163,184,.16) !important;color:#cbd5e1 !important;}
 .footer .f-slogan,.footer .f-links a{color:#cbd5e1 !important;}
-.modal{background:#141c2f !important;color:#f1f5f9 !important;border:1px solid rgba(148,163,184,.22);}
+.modal{background:#141c2f !important;color:#f1f5f9 !important;border:1px solid rgba(148,163,184,.24);}
 .modal h2{color:#f8fafc !important;}
+.modal .m-h{color:#60a5fa !important;}
+.modal .m-time{color:#94a3b8 !important;}
 .modal .m-c,.modal .fb-sub{color:#cbd5e1 !important;}
+.modal .m-warn{background:rgba(245,158,11,.13) !important;border-color:rgba(245,158,11,.38) !important;color:#fde68a !important;}
 .modal .m-close{background:#1e293b !important;color:#e2e8f0 !important;}
 .modal .bi-ta,.modal .fb-ta,.modal .bi-lang,.modal .bi-f select{background:#0a0f1c !important;border-color:#2d3d5c !important;color:#f8fafc !important;}
 .modal .bi-up,.modal .bi-ghost{background:#1b263d !important;border-color:#304060 !important;color:#e2e8f0 !important;}
@@ -1586,7 +1603,10 @@ body.theme-light .footer{background:rgba(255,255,255,.88) !important;border-top:
 body.theme-light .footer .f-slogan,body.theme-light .footer .f-links a{color:#334155 !important;}
 body.theme-light .modal{background:#ffffff !important;color:#0f172a !important;border-color:#cbd5e1;}
 body.theme-light .modal h2{color:#0f172a !important;}
+body.theme-light .modal .m-h{color:#2563eb !important;}
+body.theme-light .modal .m-time{color:#64748b !important;}
 body.theme-light .modal .m-c,body.theme-light .modal .fb-sub{color:#334155 !important;}
+body.theme-light .modal .m-warn{background:#fffbeb !important;border-color:#fde68a !important;color:#92400e !important;}
 body.theme-light .modal .m-close{background:#f1f5f9 !important;color:#334155 !important;}
 body.theme-light .modal .bi-ta,body.theme-light .modal .fb-ta,body.theme-light .modal .bi-lang,body.theme-light .modal .bi-f select{background:#ffffff !important;border-color:#cbd5e1 !important;color:#0f172a !important;}
 body.theme-light .modal .bi-up,body.theme-light .modal .bi-ghost{background:#f8fafc !important;border-color:#cbd5e1 !important;color:#1e293b !important;}
@@ -2033,11 +2053,13 @@ body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
     <!-- 3 对话内容 -->
     <div class="card" id="card3">
       <div class="card-title"><span class="num-badge">3</span>对话内容</div>
-      <div class="tpl-btns">
+      <div class="tpl-btns" style="flex-wrap:wrap;">
         <button class="tpl-btn tpl-1" data-tpl="flirt">撩人搭讪</button>
         <button class="tpl-btn tpl-2" data-tpl="sweet">甜蜜升温</button>
         <button class="tpl-btn tpl-3" data-tpl="humor">幽默互怼</button>
         <button class="tpl-btn" data-tpl="meet" style="background:linear-gradient(135deg,#6366f1,#8b5cf6);">同城约玩</button>
+        <button class="tpl-btn" data-tpl="night" style="background:linear-gradient(135deg,#0ea5e9,#2563eb);">深夜走心</button>
+        <button class="tpl-btn" data-tpl="cool" style="background:linear-gradient(135deg,#ec4899,#8b5cf6);">高冷反差</button>
       </div>
       <div class="bt-bar">
         <div class="bt-txt">
@@ -2533,27 +2555,50 @@ var TEMPLATES = {
   ],
   sweet: [
     { type:"time", text:"今天21:18" },
-    { type:"them", text:"刚刷到你的主页，感觉我们爱好还挺像的✨" },
-    { type:"me",   text:"真的吗？你也喜欢玩剧本杀？", read:true },
-    { type:"them", text:"超爱玩！情感本推理本都打，上周刚冲了一个超好玩的新本" },
-    { type:"me",   text:"太巧了，这周末正好缺一个人，要不要一起组局？", read:true },
-    { type:"them", text:"好呀好呀，算我一个！" },
+    { type:"them", text:"刚刷到你的主页，感觉我们歌单和喜好还挺像的✨" },
+    { type:"me",   text:"真的吗？你也喜欢深夜听 R&B 和打剧本杀？", read:true },
+    { type:"them", text:"对呀！推理本情感本都玩，而且你置顶那首我循环了一整周" },
+    { type:"me",   text:"这默契度有点犯规了，周末正好缺个队友，一起组局？", read:true },
+    { type:"them", text:"好呀，那我先把周六晚上留给你啦😊" },
     { type:"system", text: SUSU_SYS_NOTICE }
   ],
   humor: [
     { type:"time", text:"今天19:35" },
-    { type:"them", text:"你晚饭吃了没？" },
-    { type:"me",   text:"刚吃完，你呢？", read:true },
-    { type:"them", text:"我还没，等你请我喝奶茶呢😏" },
-    { type:"me",   text:"你这逻辑跟系统匹配一样丝滑", read:true },
-    { type:"them", text:"哈哈哈哈哈那必须的" }
+    { type:"them", text:"刚点开你资料卡，发现一个很严重的问题" },
+    { type:"me",   text:"？什么问题，我先做好心理准备", read:true },
+    { type:"them", text:"你离我才 3 公里，居然到现在才滑到我😏" },
+    { type:"me",   text:"哈哈哈哈我的错，罚我请你喝杯冰美式赔罪", read:true },
+    { type:"them", text:"冰美式太苦啦，换成三分糖杨枝甘露我就原谅你" },
+    { type:"me",   text:"成交，口味还挺会挑", read:true },
+    { type:"system", text: SUSU_SYS_NOTICE }
   ],
   meet: [
     { type:"time", text:"今天15:20" },
-    { type:"them", text:"平时周末都喜欢去哪里逛呀？" },
-    { type:"me",   text:"看展、探店喝咖啡，或者找个地方吹吹晚风", read:true },
-    { type:"them", text:"那审美很在线诶！周六下午有空一起喝杯咖啡吗？" },
-    { type:"me",   text:"可以啊，地点你挑，我准时到", read:true },
+    { type:"them", text:"平时周末在杭州都喜欢去哪边逛呀？" },
+    { type:"me",   text:"天气好就去西湖边或良渚走走，下雨就找家安静的咖啡馆看展", read:true },
+    { type:"them", text:"品味很在线诶！刚好天目里新开了一个摄影展，一直没找到搭子" },
+    { type:"me",   text:"巧了我也收藏了那个展，周六下午一起去看看？", read:true },
+    { type:"them", text:"可以呀！看完顺便去吃旁边那家超火的漂亮饭～" },
+    { type:"system", text: SUSU_SYS_NOTICE }
+  ],
+  night: [
+    { type:"time", text:"今天00:42" },
+    { type:"them", text:"这么晚还没睡，是在加班还是在想心事呀🌙" },
+    { type:"me",   text:"刚忙完手头的事，听着雨声反而有点睡不着了", read:true },
+    { type:"them", text:"我也是，下雨天窝在被子里总想找个人说说话" },
+    { type:"voice", side:"them", dur:6, red:false, text:"给你听听窗外的雨声，是不是超助眠" },
+    { type:"me",   text:"声音好好听，比白噪音管用多了", read:true },
+    { type:"them", text:"哈哈那今晚专属电台营业五分钟，听完乖乖睡觉" },
+    { type:"system", text: SUSU_SYS_NOTICE }
+  ],
+  cool: [
+    { type:"time", text:"今天20:15" },
+    { type:"me",   text:"看你签名写着生人勿近，鼓起勇气打个招呼👋", read:true },
+    { type:"them", text:"那是写给无聊的人看的" },
+    { type:"me",   text:"那我这种刚给猫铲完屎的算无聊吗", read:true },
+    { type:"them", text:"？？？你有猫？！快发来看看！" },
+    { type:"me",   text:"高冷人设一秒破功哈哈哈哈，等我拍一张给你", read:true },
+    { type:"them", text:"咳…在小动物面前可以破例一次🐱" },
     { type:"system", text: SUSU_SYS_NOTICE }
   ]
 };
@@ -2683,9 +2728,9 @@ function defaultSite(){
     pill3:"100% 还原真机细节",
     footerSlogan:"聊天记录生成器 · 一键生成超真实的聊天截图",
     wmTitle:"聊天记录生成器",
-    wmTime:"全新升级 · Susu 清爽社交主题",
-    wmNew:"全新默认主题「Susu」：1:1 还原渐变个人资料卡（MBTI 角标、音色标签、年龄星座、个性标签）、Ta 的最近动态 4 图照片墙、青蓝气泡与已读状态、绿色防诈提示及底部萌宠破冰语栏；\n预览区直接可点：点击卡片「︾ / ︽」即可展开或收起最近动态，点击底部「< 收起 / > 展开」切换破冰语栏，点击头像或昵称直接随机换新，双击任意消息原地改字；\n保留「批量导入 / 图片识字」、左上角「3 ~ 1000 条对话条数控制」、3x 高清无边框 PNG 截图导出及 1080p/1440p 视频录制。",
-    wmOpt:"默认采用简体中文排版，每条消息卡片右上角仍可单独切换「简 / 繁」；\n内置 Susu / WhatsApp / LINE / Telegram / 微信 五款软件主题，随时一键切换对比；\n所有自定义配置自动保存在本地浏览器，刷新不丢失，顶栏支持「一键重置」。",
+    wmTime:"全新升级 · Susu / 微信 / WhatsApp / LINE / Telegram 五合一",
+    wmNew:"全新默认「Susu」主题：1:1 还原渐变资料卡（MBTI、音色、年龄星座、个性标签）、最近动态 4 图照片墙、青蓝气泡与已读回执、防诈提示及萌宠破冰语；\n右侧「🔍 放大看细节」自由检视：一键放大并突破框体自由拖拽查看截图局部细节，顶栏支持「黑白背景切换」、「一键繁简转换」与「杭州实时天气特效」；\n跨端闪传极速扫码：保存 PNG、文字与录制 MP4（默认跟随聊天最长视频从头录到尾）旁均配备闪传二维码，0.1 秒出码，手机扫码直接保存。",
+    wmOpt:"预览区所见即所得：直接点击卡片「︾ / ︽」展开动态墙、点击头像或昵称秒换新资料、双击任意气泡原地改字、点击未上传的图片/视频占位框直接选图；\n内置 450+ 张海外华人/亚洲美女与中国男生习惯头像库（真人、猫狗萌宠、风景意境、二次元、趣味梗图），离线秒切绝无老外面孔；\n所有修改自动保存在本地浏览器，顶栏支持「一键重置」。",
     wmWarn:"⚠️ 提示：生成内容仅供娱乐创意与界面设计演示，请合规使用。如有建议可通过右侧「问题与反馈」留言。",
     wmBtn:"我知道了",
     modalVer:"4.0.0",
@@ -3345,7 +3390,7 @@ function msgHtml(m, mi, lastTime, meLabel){
   var voiceW0 = 0;
   if(m.type==="image"){
     body = m.img ? '<img class="pic" src="'+m.img+'" alt="">' :
-      '<div style="width:150px;height:110px;border-radius:10px;background:rgba(128,138,160,.22);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(100,110,130,.9);">'+uiT("图片")+'</div>';
+      '<div data-up-mi="'+mi+'" title="点击直接上传图片" style="width:158px;height:114px;border-radius:11px;background:rgba(128,138,160,.16);border:1.5px dashed rgba(128,138,160,.45);display:flex;flex-direction:column;gap:4px;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:rgba(90,100,122,.92);cursor:pointer;"><span>🖼 '+uiT("点击上传图片")+'</span></div>';
     if(m.text) body += '<div class="pic-cap'+langCls(m)+'">'+esc(msgText(m))+'</div>';
   } else if(m.type==="video"){
     if(m.img && m.poster){
@@ -3357,7 +3402,7 @@ function msgHtml(m, mi, lastTime, meLabel){
            + '<div class="vid-play">' + VID_PLAY_SVG + '</div>'
            + (m.dur ? '<span class="vid-dur">'+fmtDur(m.dur)+'</span>' : '') + '</div>';
     } else {
-      body = '<div style="width:150px;height:110px;border-radius:10px;background:rgba(128,138,160,.22);display:flex;align-items:center;justify-content:center;font-size:12px;color:rgba(100,110,130,.9);">'+uiT("视频")+'</div>';
+      body = '<div data-up-mi="'+mi+'" title="点击直接上传影片" style="width:158px;height:114px;border-radius:11px;background:rgba(128,138,160,.16);border:1.5px dashed rgba(128,138,160,.45);display:flex;flex-direction:column;gap:5px;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:rgba(90,100,122,.92);cursor:pointer;"><span>🎬 '+uiT("点击上传影片")+'</span></div>';
     }
     if(m.text) body += '<div class="pic-cap'+langCls(m)+'">'+esc(msgText(m))+'</div>';
   } else if(m.type==="voice"){
@@ -5140,6 +5185,16 @@ document.addEventListener("dblclick", function(e){
 }, true);
 
 $("screen").addEventListener("click", async function(e){
+  var upPh = e.target.closest("[data-up-mi]");
+  if(upPh){
+    e.stopPropagation(); e.preventDefault();
+    var umi = parseInt(upPh.getAttribute("data-up-mi"), 10);
+    var cards = document.querySelectorAll("#msgList .msg-card");
+    if(cards[umi]){
+      var fi = cards[umi].querySelector('input[type="file"]');
+      if(fi){ fi.click(); return; }
+    }
+  }
   var actEl = e.target.closest("[data-act]");
   if(actEl){
     var act = actEl.getAttribute("data-act");
@@ -6074,9 +6129,21 @@ $("bgClear").addEventListener("click", function(){
   toast("已清除背景图片");
 });
 
-/* ==================== 批量导入 / 图片识字 ==================== */
-var FILLER_THEM = ["在吗？","刚看到你发的动态","哈哈哈哈哈","真的假的呀","我也这么觉得","那就这么说定啦","你今天吃饭没","好呀好呀","晚点再聊～","刚好我也在想这件事","你也太有趣了吧","先忙一下，一会回你","刚忙完，看到消息啦"];
-var FILLER_ME   = ["在的","怎么啦","我也这么觉得","好嘞","那就这样吧","刚刚在忙","哈哈，你说得对","晚点语音聊","我等你消息","收到～","可以啊","那就约起来","嗯嗯，我知道啦"];
+/* ==================== 批量导入 / 图片识字 & 自然对话扩充库 ==================== */
+var FILLER_THEM = [
+  "刚刚在忙一件事，现在空下来啦","真的假的，你也太会说了吧","哈哈哈哈被你逗笑了","今天外面风好大，出门记得多穿点",
+  "我刚点了一杯热拿铁，你下午喝什么？","感觉和你聊天还挺放松的","你平时下班一般都干嘛呀","周末有没有什么好玩的推荐？",
+  "刚看到一只超胖的小橘猫，第一时间想发给你","你这作息比我还夜猫子诶","等下要去吃顿好的犒劳一下自己","我朋友刚还在跟我提这家店！",
+  "这么巧的吗，简直有点默契在身上","那必须的，说到做到哦","先去洗个水果，一会接着聊～","刚听完你说的那首歌，前奏一响就爱上了",
+  "你性格真的挺好相处的","要是周末不下雨就可以出去逛逛了","猜猜我刚刚吃到了什么神仙甜品","好呀，那就这么愉快地决定啦✨"
+];
+var FILLER_ME = [
+  "刚忙完手头的工作，秒回！","哈哈那说明我们频道很对得上","真的，不骗你","我刚也在想这个，太巧了吧",
+  "下午靠一杯冰美式续命☕","平时喜欢去健身或者找朋友聚聚","周末有空的话可以一起去探店呀","快发来看看，我对小猫完全没抵抗力",
+  "还不是因为跟你聊天忘了看时间","下次带你去吃那家私藏宝藏小馆，巨香","可以啊，随时奉陪","我也觉得，今天心情瞬间变好了",
+  "去吧去吧，我正好回两封消息","那歌我单曲循环好几天了，越听越上头","说话算话，不许放鸽子哈哈","外面的雨好像小一点了",
+  "好嘞，听你的安排","这种小事包在我身上","跟你聊天确实一点都不累","收到～晚点语音跟你说"
+];
 function fillerFor(key){
   var p = (key === "me") ? FILLER_ME : FILLER_THEM;
   return p[Math.floor(Math.random() * p.length)];
@@ -7378,6 +7445,7 @@ function applyUiBgTheme(mode, quiet){
     if(pctEl) pctEl.textContent = pct + "%";
     if(rng){ rng.value = pct; rng.style.setProperty("--p", Math.round((pct - 60) / (360 - 60) * 100) + "%"); }
     stageEl.classList.toggle("inspect-on", inspectOn);
+    document.body.classList.toggle("stage-inspecting", inspectOn);
     if(btnInspect) btnInspect.classList.toggle("on", inspectOn);
     if(txtInspect) txtInspect.textContent = inspectOn ? "退出放大检视" : "放大看细节";
   }

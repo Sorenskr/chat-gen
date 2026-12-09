@@ -62,14 +62,15 @@
   function injectStyles() {
     if (document.getElementById("hzWeatherStyle")) return;
     var css = [
-      /* 将页面底色上移至 html 根节点，使 body 透明，从而让 z-index:0 的背景天气画布天然位于背景之上、所有编辑卡片与输入框之下，100% 绝不挡字！ */
       "html{background:radial-gradient(1200px 620px at 18% -6%,rgba(37,99,235,.18),transparent 62%),radial-gradient(1000px 560px at 88% 12%,rgba(124,58,237,.14),transparent 60%),linear-gradient(160deg,#080b12 0%,#0c111d 52%,#0f1524 100%);min-height:100%;}",
       "html.wx-theme-light{background:linear-gradient(155deg,#f1f5fd 0%,#ebf1fb 48%,#f4f0fa 100%);}",
       "body:not(.rec-stage):not(.capturing-png){background:transparent !important;}",
-      ".main,.wrap,.footer{position:relative;z-index:2;}",
-      "#hzWxCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:0;transition:opacity .45s ease;}",
-      "#hzWxEdgeCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:4;transition:opacity .45s ease;}",
+      /* 仅对左侧编辑栏 aside.panel 与 footer 设 z-index:2，绝不给 .main/.wrap 设局部层叠上下文，防止右侧放大预览或左侧快捷导航被积雪层穿模！ */
+      "aside.panel,.footer{position:relative;z-index:2;}",
+      "#hzWxCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:0;transition:opacity .35s ease;}",
+      "#hzWxEdgeCanvas{position:fixed;left:0;top:0;right:0;bottom:0;width:100vw;height:100vh;pointer-events:none;z-index:3;transition:opacity .25s ease;}",
       "html.wx-hide #hzWxCanvas,html.wx-hide #hzWxEdgeCanvas{opacity:0 !important;display:none !important;}",
+      "html.wx-inspecting #hzWxEdgeCanvas{opacity:0 !important;}",
 
       ".hz-wx-ctl{position:relative;display:inline-flex;align-items:center;}",
       ".hz-wx-pill{display:inline-flex;align-items:center;gap:7px;height:44px;padding:0 13px;border-radius:13px;background:linear-gradient(135deg,rgba(255,255,255,.20),rgba(255,255,255,.09));border:1.5px solid rgba(255,255,255,.42);color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap;box-shadow:0 3px 12px rgba(0,18,55,.25);}",
@@ -877,7 +878,12 @@
 
     var kind = effectiveKind();
     var isLight = document.body.classList.contains("theme-light");
+    var isInspecting =
+      !!document.querySelector(".stage.inspect-on") ||
+      !!document.querySelector(".modal-mask.show") ||
+      !!document.querySelector(".sc-qr-mask.show");
     document.documentElement.classList.toggle("wx-theme-light", isLight);
+    document.documentElement.classList.toggle("wx-inspecting", isInspecting);
     var sp = getSprites(isLight);
     syncCardRects(now, false);
 
