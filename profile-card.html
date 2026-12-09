@@ -6,6 +6,7 @@
 <title>个人主页设计器 · 聊天记录生成器</title>
 <link rel="icon" type="image/png" href="logo-susu.png">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -21,11 +22,34 @@
 }
 *{margin:0;padding:0;box-sizing:border-box;}
 body{
-  font-family:-apple-system,BlinkMacSystemFont,"PingFang TC","Microsoft JhengHei",sans-serif;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","PingFang TC","Microsoft YaHei","Microsoft JhengHei",sans-serif;
   background:linear-gradient(160deg,#1e1e1e 0%,#181818 45%,#141414 100%);
   color:var(--txt);font-size:14px;line-height:1.6;min-height:100vh;padding-top:72px;
 }
-button{font-family:inherit;cursor:pointer;border:none;background:none;}
+body:not(.capturing-png){zoom:0.8;min-height:125vh;}
+button,.rst-btn,.dice,.up-box,.chk{
+  font-family:inherit;cursor:pointer;
+  transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1),background-color .18s ease,border-color .18s ease,filter .18s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+button{border:none;background:none;}
+button:not(:disabled):active,.rst-btn:active,.dice:active{transform:translateY(1px) scale(.955) !important;transition-duration:.08s !important;}
+@keyframes pcDiceRoll{0%{transform:rotate(0) scale(1);}30%{transform:rotate(-16deg) scale(1.15);}65%{transform:rotate(14deg) scale(1.08);}100%{transform:rotate(0) scale(1);}}
+.dice-rolling{animation:pcDiceRoll .42s cubic-bezier(.34,1.56,.64,1) !important;}
+.dl-btn,.qr-top-btn,.shuffle-big,.lang-pc-btn{position:relative;overflow:hidden;}
+.dl-btn::after,.qr-top-btn::after,.shuffle-big::after,.lang-pc-btn::after{
+  content:"";position:absolute;top:0;bottom:0;left:-110%;width:65%;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.28) 50%,transparent 100%);
+  transform:skewX(-20deg);transition:left .52s cubic-bezier(.22,1,.36,1);pointer-events:none;
+}
+.dl-btn:hover::after,.qr-top-btn:hover::after,.shuffle-big:hover::after,.lang-pc-btn:hover::after{left:145%;}
+.lang-pc-btn{
+  display:flex;align-items:center;gap:7px;height:42px;padding:0 16px;border-radius:12px;
+  background:rgba(255,255,255,.16);color:#fff;font-size:13.5px;font-weight:800;
+  border:1.5px solid rgba(255,255,255,.5);white-space:nowrap;
+}
+.lang-pc-btn:hover{transform:translateY(-2px);background:rgba(255,255,255,.26);box-shadow:0 6px 18px rgba(0,0,0,.28);}
+.lang-pc-btn.is-tc{background:linear-gradient(135deg,#10b981,#0284c7);border-color:rgba(255,255,255,.85);}
 input,textarea{font-family:inherit;font-size:15px;color:var(--txt);outline:none;}
 img{user-select:none;}
 
@@ -61,7 +85,7 @@ img{user-select:none;}
 
 /* 左侧控制面板（整体放大、宽松好操作） */
 .panel{flex:0 0 580px;background:var(--panel);border-radius:24px;box-shadow:0 8px 30px rgba(0,0,0,.45);
-  padding:30px;position:sticky;top:96px;max-height:calc(100vh - 116px);overflow-y:auto;}
+  padding:30px;position:sticky;top:96px;max-height:calc(125vh - 116px);overflow-y:auto;}
 .panel h2{font-size:22px;font-weight:800;color:var(--txt);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between;}
 .panel .p-sub{font-size:16px;color:var(--txt3);margin-bottom:22px;line-height:1.7;}
 .shuffle-big{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;height:68px;border-radius:16px;
@@ -220,6 +244,7 @@ img{user-select:none;}
   </div>
   <div class="tn-act">
     <a class="rst-btn" href="index.html" style="text-decoration:none;">← 返回聊天记录生成器</a>
+    <button type="button" class="lang-pc-btn" id="langProfileBtn" title="一键切换名片文字为繁体/简体">🌐 一键转简体</button>
     <button class="rst-btn" id="resetBtn">↺ 清空</button>
     <button class="dl-btn" id="dlBtn">⬇ 导出 PNG</button>
     <button type="button" class="qr-top-btn" id="qrProfileBtn" title="一键极速上传到 shanchuan.win 弹出大图二维码，手机扫码直接保存名片 PNG">
@@ -781,6 +806,7 @@ img{user-select:none;}
   /* ============ 导出 PNG & 闪传极速二维码 ============ */
   function captureProfileCanvas(){
     var screen=$("screen");
+    document.body.classList.add("capturing-png");
     var clone=screen.cloneNode(true);
     clone.style.position="absolute";
     clone.style.left="0";
@@ -800,11 +826,14 @@ img{user-select:none;}
       width:390,
       height:844,
       windowWidth:document.documentElement.scrollWidth,
-      windowHeight:document.documentElement.scrollHeight
+      windowHeight:document.documentElement.scrollHeight,
+      onclone:function(doc){doc.body.style.zoom="1";}
     }).then(function(canvas){
+      document.body.classList.remove("capturing-png");
       if(holder.parentNode)document.body.removeChild(holder);
       return canvas;
     },function(e){
+      document.body.classList.remove("capturing-png");
       if(holder.parentNode)document.body.removeChild(holder);
       throw e;
     });
@@ -859,6 +888,34 @@ img{user-select:none;}
     randomAvatar();
     saveState();
   }
+  /* 一键繁/简切换（名片页）+ 骰子旋转微动效 */
+  var pcS2T=function(s){return String(s||"");}, pcT2S=function(s){return String(s||"");};
+  try{
+    if(typeof OpenCC!=="undefined"&&OpenCC.Converter){
+      var _c1=OpenCC.Converter({from:"cn",to:"tw"}), _c2=OpenCC.Converter({from:"tw",to:"cn"});
+      pcS2T=function(s){try{return _c1(String(s||""));}catch(e){return String(s||"");}};
+      pcT2S=function(s){try{return _c2(String(s||""));}catch(e){return String(s||"");}};
+    }
+  }catch(e){}
+  var pcIsTc=true;
+  $("langProfileBtn").addEventListener("click",function(){
+    pcIsTc=!pcIsTc;
+    var conv=pcIsTc?pcS2T:pcT2S;
+    inputs.forEach(function(id){var el=$(id);if(el&&el.value)el.value=conv(el.value);});
+    document.querySelectorAll(".p-tabs .tab,.info-card h3,.info-card .ik,.sec-card h3,.more-arrow").forEach(function(n){
+      if(n.childNodes.length===1&&n.childNodes[0].nodeType===3){n.textContent=conv(n.textContent);}
+    });
+    this.classList.toggle("is-tc",pcIsTc);
+    this.textContent=pcIsTc?"🌐 已切繁体（点回简体）":"🌐 一键转繁体";
+    rerender();
+  });
+  document.addEventListener("click",function(e){
+    var d=e.target&&e.target.closest&&e.target.closest(".dice,#shuffleBtn");
+    if(!d)return;
+    d.classList.remove("dice-rolling");void d.offsetWidth;d.classList.add("dice-rolling");
+    setTimeout(function(){d.classList.remove("dice-rolling");},450);
+  },true);
+
   render();
   updateStatusBar();
 })();
