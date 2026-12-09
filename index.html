@@ -525,6 +525,7 @@ body.rec-stage .rec-stage-tip{display:block;left:16px;top:auto;bottom:64px;trans
 .ip-card{align-self:center;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);color:#fff;font-size:11px;border-radius:10px;padding:5px 12px;margin:2px 0;text-shadow:0 1px 2px rgba(0,0,0,.2);}
 
 .sys-msg{align-self:center;background:#fff8e1;color:#8a6d3b;font-size:11.5px;border-radius:12px;padding:5px 14px;max-width:86%;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.06);}
+.screen:not(.th-susu) .susu-only-sys{display:none !important;}
 .time-msg{align-self:center;font-size:11px;color:rgba(120,128,150,.9);background:rgba(126,126,146,.10);padding:2px 10px;border-radius:8px;}
 
 .bubble-row{display:flex;gap:8px;max-width:78%;align-items:flex-end;}
@@ -1455,9 +1456,9 @@ body.rec-stage .qnav{display:none !important;}
       </div>
 
       <div id="susuOnly">
-        <div class="switch-row"><span class="lbl">显示顶栏昵称旁「<b>Susu 私密匹配</b>」Logo 标识</span><label class="switch"><input type="checkbox" id="swBrandBadge" checked><span class="slider-sw"></span></label></div>
+        <div class="switch-row"><span class="lbl">显示顶栏「<b>Susu 私密匹配</b>」Logo 标识</span><label class="switch"><input type="checkbox" id="swBrandBadge" checked><span class="slider-sw"></span></label></div>
         <div class="field" id="brandBadgeBox">
-          <label>顶栏昵称旁品牌标识文案（左侧自动带 SuSu 图标）</label>
+          <label>顶栏品牌标识文案（在昵称前方展示，带 SuSu 图标）</label>
           <input class="inp" id="inBrandText" value="Susu 私密匹配" maxlength="18" placeholder="Susu 私密匹配">
         </div>
         <div class="switch-row"><span class="lbl">显示个人资料卡片</span><label class="switch"><input type="checkbox" id="swCard" checked><span class="slider-sw"></span></label></div>
@@ -1972,6 +1973,19 @@ function ensureBubbleTimes(){
 var OLD_TIME_DEFAULTS = { "8/7 10:33":40, "8/7 14:20":20, "8/7 19:45":0 };
 
 var SUSU_SYS_NOTICE = "本平台是绿色平台，谨防诱导打赏和网络诈骗，一切以线下约玩为由加微信或QQ并进行要礼物、转账的行为均涉嫌诈骗，本平台严令禁止！如有上述情况，请立即举报！";
+function isSusuOnlySysMsg(m){
+  if(!m || m.type !== "system") return false;
+  var tx = String(m.text || "");
+  return tx === SUSU_SYS_NOTICE || tx.indexOf("本平台是绿色平台") >= 0 || tx.indexOf("谨防诱导打赏") >= 0;
+}
+function defaultSysNoticeForTheme(th){
+  if(th === "susu") return SUSU_SYS_NOTICE;
+  if(th === "wx")   return "你已添加了对方，现在可以开始聊天了。";
+  if(th === "wa")   return "消息和通话均采用端到端加密。对话之外的任何人都无法读取或收听。";
+  if(th === "tg")   return "已开启私密聊天";
+  if(th === "line") return "你们已成为好友，快来打个招呼吧！";
+  return "系统提示";
+}
 
 var TEMPLATES = {
   flirt: [
@@ -2554,7 +2568,7 @@ function buildNavbar(os){
       '<span class="nav-name'+NMTAP+'" style="text-align:center;"><span class="t1">'+(grp?(gname+"（"+((st.members||[]).length+2)+"）"):fullTitle)+'</span></span>'+
       '<span class="nav-ico">'+ic("moreH",20)+'</span></div>';
   }
-  /* Susu 主题：左返回 <，中间双行（🍿昵称 + [Logo] Susu 私密匹配，第二行 2小时前），右侧横向三圆点 ••• */
+  /* Susu 主题：左返回 <，中间双行（[Logo] Susu 私密匹配 + 昵称，第二行 2小时前），右侧横向三圆点 ••• */
   var subLine = "";
   if(grp){
     subLine = '<div class="t2">'+gc+'</div>';
@@ -2565,8 +2579,8 @@ function buildNavbar(os){
   var brandBadgeHtml = (st.showBrandBadge !== false && btxtRaw)
     ? '<span class="susu-nav-brand"><img class="susu-nav-logo" src="'+currentLogoSrc()+'" alt="Susu"><span class="susu-nav-btxt">'+esc(btxtRaw)+'</span></span>'
     : '';
-  var center = '<div class="nav-name'+NMTAP+'" title="点击随机换一个昵称"><div class="t1"><span class="susu-nm-txt">'+
-    (grp ? gname : fullTitle) + '</span>' + brandBadgeHtml + '</div>' + subLine + '</div>';
+  var center = '<div class="nav-name'+NMTAP+'" title="点击随机换一个昵称"><div class="t1">'+
+    brandBadgeHtml + '<span class="susu-nm-txt">' + (grp ? gname : fullTitle) + '</span></div>' + subLine + '</div>';
   return '<div class="navbar"><div class="nv-left"><span class="nav-back">'+ic("back",22)+'</span></div>'+
     center +
     '<div class="nv-right"><span class="nav-ico">'+ic("moreH",21)+'</span></div></div>';
@@ -2760,6 +2774,9 @@ function callText(m){
 
 function msgHtml(m, mi, lastTime, meLabel){
   if(m.type==="system"){
+    if(st.theme!=="susu" && isSusuOnlySysMsg(m)){
+      return '<div class="sys-msg susu-only-sys" style="display:none"></div>';
+    }
     var sysSafe = esc(msgText(m));
     if(st.theme==="susu"){
       sysSafe = sysSafe.replace(/(立即举报|立即舉報)/g, '<span class="sys-link">$1</span>');
@@ -3466,6 +3483,9 @@ function buildMsgCard(m){
     var card = document.createElement("div");
     card.className = "msg-card" + (m.folded ? " folded" : "") + (m.type==="voice" ? " has-voice" : "");
     card.dataset.id = m.id;
+    if(st.theme !== "susu" && isSusuOnlySysMsg(m)){
+      card.style.display = "none";
+    }
 
     var head = document.createElement("div");
     head.className = "msg-head";
@@ -4070,7 +4090,7 @@ function seedMembers(){
 document.querySelectorAll(".theme-btn").forEach(function(b){
   b.addEventListener("click", function(){
     st.theme = b.dataset.theme;
-    refreshThemeUI(); renderPreview(); save();
+    refreshThemeUI(); renderList(); renderPreview(); save();
   });
 });
 
@@ -4112,8 +4132,13 @@ function rerollName(onlyEmoji){
       st.name = n;
       st.nameAuto = true;
     }
+    /* 随机换名时约一半概率带表情、一半概率清爽无表情，更贴近真实用户习惯 */
+    st.nameEmoji = (Math.random() < 0.48)
+      ? pickRand(male ? SHUFFLE_POOLS.maleEmojis : SHUFFLE_POOLS.emojis, st.nameEmoji)
+      : "";
+  } else {
+    st.nameEmoji = pickRand(male ? SHUFFLE_POOLS.maleEmojis : SHUFFLE_POOLS.emojis, st.nameEmoji);
   }
-  st.nameEmoji = pickRand(male ? SHUFFLE_POOLS.maleEmojis : SHUFFLE_POOLS.emojis, st.nameEmoji);
   if($("inName")) $("inName").value = st.name;
   if($("inNameEmoji")) $("inNameEmoji").value = st.nameEmoji || "";
   renderPreview(); save();
@@ -4694,8 +4719,17 @@ function syncAvatarKindUI(){
 
 /* ================= 一键换人（AI 生成昵称签名 + 随机头像资料） ================= */
 var SHUFFLE_POOLS = {
-  names: ["菜菜","饼干","小雨","糖糖","软软","奈奈","桃桃","米粒","栗子","可乐","奶盖","布丁","柒柒","暖暖","柚子","茶茶","萌萌","朵拉","贝贝","甜心","酱酱","兔兔","椰椰","泡芙","星野","蓝莓","小鱼","晴晴","沫沫","奶糖"],
-  maleNames: ["阿哲","小宇","浩然","阿凯","杰哥","阿纬","铭铭","小志","Eric","Kevin","阿伦","大志","威威","小豪","子轩","家豪","阿祥","士勋","俊杰","志明","修杰","冠廷","宇辰","柏翰","奕辰","承翰","宇翔","彦廷","秉澄","宏毅"],
+  names: [
+    "桃子cc","小鹿yuki","林奈Nana","晚晚","半糖去冰","软糖0520","奶糖Mia","不吃香菜","草莓99","可乐Kiki",
+    "知意","月亮邮递员","白茶Sora","小雨77","甜妹Chloe","奈奈_c7","泡芙521","今天不熬夜","橘子Lulu","晚风Echo",
+    "茶茶momo","星野404","糯米_03","三分熟甜","Chloe7","Yuki_02","Momo22","小鱼儿y9","椰椰coco","晴天0715",
+    "奶盖04","夏日汽水","安安Amy","甜心_77","朵拉Dora","布丁98","云朵朵","山茶花开","芝士波波","Luna99"
+  ],
+  maleNames: [
+    "阿哲Leo","子轩Jay","陈默","阿凯88","小宇Max","不喝冰美式","老凯Eric","浩然07","风起南山","林野Kai",
+    "Kevin95","大志1024","小豪97","阿宇_k9","半杯威士忌","陆远","宇辰23","阿伦_v8","Leo_7","Jason08",
+    "少年游","修杰Ray","阿纬66","柏翰_h","熬夜冠军","冠廷Alan","小杰007","北风Will","夜航船","Ryan_99"
+  ],
   emojis: ["🍿","🍓","🍑","🧸","🌸","🐰","🍒","⭐","🎀","🐱","🍬","🌙","🍉","🐳","🦊","💫"],
   maleEmojis: ["🏀","🎮","🏋️","🎧","🚀","⚽","🏄","🚴","🎸","🐺","🦅","🔥","☕","🎱","🏈","🎤"],
   tags: ["中二少女","人皮话多","古灵精怪","可御可甜","可爱公主","软萌妹子","元气满满","声控福利","反差萌","慢热型","自来熟","小吃货","猫系女友","犬系女孩","社牛本牛","温柔姐姐","甜酷女孩","熬夜冠军","追剧达人","游戏少女","奶凶奶凶","笑起来甜","话痨本痨","黏人精","小作精","小傲娇","小醋包","小哭包","小甜心","小辣椒","小可爱","小仙女","小恶魔","小太阳","梨涡浅笑","单眼皮","大眼睛","婴儿肥","高马尾","齐刘海","空气刘海","黑长直","奶茶控","甜品控","火锅控","烤肉控","日料控","抹茶控","巧克力控","草莓控","芋泥控","芝士控","面包控","烘焙新手","下厨小能手","拍照达人","自拍狂魔","修图高手","穿搭博主","美妆达人","护肤达人","香水控","口红控","美甲控","饰品控","包包控","盲盒控","手账控","文具控","扭蛋达人","抓娃娃高手","早起鸟","夜猫子","赖床冠军","睡神本神","干饭人","减肥中","健身小白","瑜伽新手","散步达人","爬山爱好者","旅行爱好者","说走就走","爱逛街","探店达人","美食地图","吃货本货","光盘行动","无辣不欢","嗜甜如命","咖啡续命","奶茶续命","果汁爱好者","保温杯选手","泡脚达人","看书爱好者","小说控","漫画控","动漫控","二次元","追番达人","日剧控","韩剧控","电影控","纪录片控","音乐控","耳机党","歌单收藏家","演唱会控","KTV麦霸","吉他新手","唱歌好听","跳舞爱好者","画画爱好者","插画控","手作达人","编织达人","写字好看","写文爱好者","日记控","摘抄控","恋爱脑","母胎单身","等一个他","细节控","需要被哄","喜欢被夸","爱撒娇","需要陪伴","怕黑","怕孤单","笑点低","泪点低","共情力强","心思细腻","敏感温柔","外冷内热","嘴硬心软","刀子嘴豆腐心","仪式感","浪漫主义","现实主义","理想主义","学生党","大学生","研究生","考研党","留学党","上班族","打工人","社畜一枚","自由职业","设计师","老师","护士","空姐","柜姐","客服","编辑","运营","策划","会计","HR","医学生","文科生","理科生","艺术生","学霸","学渣","考公党","铲屎官","养猫达人","养狗达人","多肉控","养花达人","猫咪奴","狗狗奴","兔兔控","仓鼠控","动物保护","素食主义","轻食主义","骑车上班","地铁通勤","独居生活","合租中","爱干净","收纳达人","整理控","家务小能手","会做饭","厨艺不错","外卖达人","探店狂魔","爱拍照","爱自拍","爱笑","爱哭","爱闹","爱安静","爱热闹","爱雨天","爱晴天","爱下雪","爱夏天","爱秋天","爱海","爱山","爱日出","爱日落","爱星星","爱月亮","爱花","爱草","爱猫","爱狗","爱音乐","爱电影","爱旅行","爱自由","爱生活","爱自己","佛系少女","玻璃心","元气少女","甜妹","盐系女孩","御姐","学姐","学妹","邻家女孩","气质型","氛围感","初恋脸","素颜好看","淡妆控","睡衣控","卫衣控","裙子控","牛仔控","白色控","黑色控","粉色控","紫色控","蓝色控","碎花控","格纹控","条纹控","娃娃领","小个子","微胖","偏瘦","马甲线","锁骨杀","小个子穿搭","显高穿搭","简约风","日系风","法式风","复古风","甜美风","盐系","奶系","辣系","清冷系","文艺青年","小清新","森女系","学院风","运动风","休闲风","通勤风"],
@@ -4770,24 +4804,49 @@ function pickTags(){
   for(var i=0;i<4;i++){ out.push(pool.splice(Math.floor(Math.random()*pool.length),1)[0]); }
   return out;
 }
-/* ---------- 昵称生成：词库 × 前后缀组合，几乎无限，且保证和上一个不同 ---------- */
-var NAME_F_HEAD = ["小","阿","奶","糖","软","甜","萌","糯","柚","桃","栗","莓","柠","芋","棉","云","星","月","猫","兔","鹿","鱼","海","晴","雨","夏","初","柒","喵","团","圆","球","布","泡","焦","丸","花","桐","禾","茉","豆","年","橘","桃","芝","奶","小","安","可","知"];
-var NAME_F_TAIL = ["糖","糖糖","酱","崽","崽崽","宝","包子","团子","子","儿","饼","奶盖","布丁","泡芙","蛋挞","丸子","汤圆","蛋糕","果冻","奶糖","雪糕","薯条","汽水","酸奶","奶酪","奶昔","小铺","星球","日记","口袋","软糖","年糕","椰椰","贝贝","朵朵","桃桃","圆圆"];
-var NAME_M_HEAD = ["阿","小","老","大","子","奕","柏","承","宇","宥","廷","睿","少","阿","小","阿","大"];
-var NAME_M_TAIL = ["哲","宇","豪","杰","轩","凯","翔","辰","纬","伦","志","明","翰","澈","野","泽","宸","昊","彬","洋","诚","韬"];
-var NAME_SUFFIX = ["","","","","","","","","","_"]; /* 少量后缀，进一步拉大组合空间 */
+/* ---------- 昵称生成：支持 2~5 字中文、前中后英、前中后数字、中英数下划线混搭及纯英文网名 ---------- */
+var NAME_F_CN2 = ["晚晚","知意","林奈","桃子","奶糖","小鹿","白茶","橘子","软糖","星野","晴天","奈奈","泡芙","可乐","椰椰","糯米","初夏","云朵","清欢","鹿鸣","眠眠","棠梨","青柠","枝枝","南风"];
+var NAME_F_CN_LONG = ["半糖去冰","不吃香菜","今天不熬夜","月亮邮递员","夏日汽水","三分熟甜","山茶花开","芝士波波","草莓奶昔","偷喝汽水","银河信使","晚风很温柔","猫系小甜","甜度超标","日落收藏家"];
+var NAME_F_EN = ["cc","yuki","Nana","Mia","Kiki","Sora","Chloe","Lulu","Echo","momo","Amy","coco","Luna","Cici","Zoey","Vivi","abby","Rina"];
+var NAME_M_CN2 = ["阿哲","陈默","陆远","阿凯","林野","子轩","浩然","小宇","修杰","北风","阿伦","江川","顾言","牧野","沈舟","季白","承宇","阿纬"];
+var NAME_M_CN_LONG = ["不喝冰美式","风起南山","半杯威士忌","熬夜冠军","夜航船","山海皆可平","追风少年","人间清醒","三分热度","落日飞车","耳机分你一半"];
+var NAME_M_EN = ["Leo","Jay","Max","Eric","Ray","Kai","Kevin","Alan","Will","Ryan","Jason"," Alex"," Sean","Evan"," Zac"];
+var NAME_NUMS = ["7","07","22","23","66","77","88","95","97","98","99","02","03","04","233","404","520","521","0520","0715","1024"];
 
 function genName(male){
-  var H = male ? NAME_M_HEAD : NAME_F_HEAD;
-  var T = male ? NAME_M_TAIL : NAME_F_TAIL;
-  var n = pickRand(H, null) + pickRand(T, null);
-  if(!male && Math.random() < 0.22) n += pickRand(NAME_SUFFIX, null);
-  return n.length > 6 ? n.slice(0,6) : n;
+  var cn2 = male ? NAME_M_CN2 : NAME_F_CN2;
+  var cnL = male ? NAME_M_CN_LONG : NAME_F_CN_LONG;
+  var enP = male ? NAME_M_EN : NAME_F_EN;
+  var r = Math.random();
+  /* 1) ~30%：前面中文 + 后面英文（如 桃子cc、林奈Nana、阿哲Leo） */
+  if(r < 0.30){
+    var sep1 = Math.random() < 0.18 ? "_" : "";
+    return pickRand(cn2, null) + sep1 + pickRand(enP, null).trim();
+  }
+  /* 2) ~24%：前面中文 + 后面数字（如 软糖0520、小雨77、阿凯88） */
+  if(r < 0.54){
+    var sep2 = Math.random() < 0.16 ? "_" : "";
+    return pickRand(cn2, null) + sep2 + pickRand(NAME_NUMS, null);
+  }
+  /* 3) ~14%：前面中文 + 短英文/字母 + 数字（如 奈奈_c7、阿宇k9） */
+  if(r < 0.68){
+    var letters = "abcdefghkmnpqrstuvwxyz";
+    var ch = letters[Math.floor(Math.random() * letters.length)];
+    var dg = String(1 + Math.floor(Math.random() * 99));
+    return pickRand(cn2, null) + (Math.random() < 0.45 ? "_" : "") + ch + dg;
+  }
+  /* 4) ~22%：2字或 4~5字纯中文多样长度（避免清一色三个字） */
+  if(r < 0.90){
+    return Math.random() < 0.45 ? pickRand(cn2, null) : pickRand(cnL, null);
+  }
+  /* 5) ~10%：英文 + 可选数字（如 Chloe7、Kevin95、Yuki_02） */
+  var enBase = pickRand(enP, null).trim();
+  return Math.random() < 0.65 ? (enBase + (Math.random() < 0.25 ? "_" : "") + pickRand(NAME_NUMS, null).slice(0,2)) : enBase;
 }
 function randName(male, avoid){
   var pool = male ? SHUFFLE_POOLS.maleNames : SHUFFLE_POOLS.names;
   for(var i=0;i<50;i++){
-    var n = Math.random() < 0.6 ? genName(male) : pickRand(pool, avoid);
+    var n = Math.random() < 0.68 ? genName(male) : pickRand(pool, avoid);
     if(n !== avoid && n) return n;
   }
   return genName(male) + (10 + Math.floor(Math.random()*89));
@@ -5332,7 +5391,7 @@ $("btnShuffle").addEventListener("click", async function(){
   st.name       = randName(male, st.name);
   st.nameAuto   = true;
   st.bio        = genBio(male);
-  st.nameEmoji  = pickRand(male ? SHUFFLE_POOLS.maleEmojis : SHUFFLE_POOLS.emojis, st.nameEmoji);
+  st.nameEmoji  = (Math.random() < 0.48) ? pickRand(male ? SHUFFLE_POOLS.maleEmojis : SHUFFLE_POOLS.emojis, st.nameEmoji) : "";
   st.age        = 18 + Math.floor(Math.random()*11);
   st.zodiac     = pickRand(ZODIAC_LIST, st.zodiac);
   st.mbti       = pickRand(MBTI_LIST, st.mbti);
@@ -5368,7 +5427,7 @@ document.querySelectorAll(".tpl-btn").forEach(function(b){
 document.querySelectorAll(".add-btn[data-add]").forEach(function(b){
   b.addEventListener("click", function(){
     var t = b.dataset.add, m;
-    if(t==="system") m={ type:"system", text: SUSU_SYS_NOTICE };
+    if(t==="system") m={ type:"system", text: defaultSysNoticeForTheme(st.theme) };
     else if(t==="time") m={ type:"time", text: "今天" + liveTimeStr() };
     else if(t==="image") m={ type:"image", text:"", side:"them", img:null };
     else if(t==="video") m={ type:"video", text:"", side:"them", img:null };
@@ -5973,6 +6032,7 @@ $("btnTextQr").addEventListener("click", function(){
       return;
     }
     if(m.type === "system"){
+      if(st.theme !== "susu" && isSusuOnlySysMsg(m)) return;
       if((m.text||"").trim()) lines.push("（系统提示：" + msgText(m).trim() + "）");
       return;
     }
