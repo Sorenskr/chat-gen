@@ -376,7 +376,7 @@ input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;heigh
 .icon-btn:hover{background:#e8edf7;color:#1c2333;}
 .icon-btn.del:hover{background:#ffe9e9;color:#d64545;}
 .drag-handle{cursor:grab;color:#b3bccf;font-size:17px;letter-spacing:-2px;padding:0 3px;user-select:none;}
-.msg-body{max-height:420px;transition:max-height .2s ease,opacity .2s ease,padding .2s ease;opacity:1;padding:14px 16px;border-top:1px dashed #e8ecf4;}
+.msg-body{max-height:960px;transition:max-height .24s cubic-bezier(.22,1,.36,1),opacity .2s ease,padding .2s ease;opacity:1;padding:14px 16px;border-top:1px dashed #e8ecf4;}
 .msg-card.folded .msg-body{max-height:0;opacity:0;padding-top:0;padding-bottom:0;border-top-color:transparent;overflow:hidden;}
 .msg-card textarea.inp{min-height:104px;resize:vertical;line-height:1.72;font-size:16.5px;}
 .msg-meta{display:flex;gap:8px;margin-top:8px;align-items:center;flex-wrap:wrap;}
@@ -1845,7 +1845,10 @@ function msgText(m){
 function uiT(s){
   var str = s == null ? "" : String(s);
   if(!str) return "";
-  return (typeof st !== "undefined" && st && st.globalTrad) ? s2t(str) : str;
+  if(typeof st !== "undefined" && st && st.globalTrad){
+    return s2t(str).replace(/请输入消息/g, "請輸入訊息").replace(/输入消息/g, "輸入訊息");
+  }
+  return str;
 }
 function langCls(m){ return isTrad(m) ? " txt-tc" : ""; }
 function globLangCls(){ return (typeof st !== "undefined" && st && st.globalTrad) ? " txt-tc" : ""; }
