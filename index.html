@@ -7,6 +7,7 @@
 <link rel="icon" type="image/png" href="logo-susu.png">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
+<script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
 <!-- 繁体切换后备字库 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-400.css">
@@ -1441,18 +1442,18 @@ body.rec-stage .qnav{display:none !important;}
         <div class="hint" style="margin:6px 0 12px;">年轻真人＝高清真实男女头像；二次元＝10 万张动漫头像库；卡通＝在线无限生成。在右侧预览里直接点「头像」也能秒换一张</div>
       </div>
 
-      <div class="field" id="maleKindField" style="margin-top:-2px;"><label>男生头像类型（真实习惯偏好）</label>
+      <div class="field" id="maleKindField" style="margin-top:-2px;"><label>中国男生头像习惯偏好（作用于「我的头像」及男生角色）</label>
         <div class="seg ava-seg" id="avaSegMale" style="width:100%;">
           <button data-kind="auto" style="flex:1;">自动混合</button>
-          <button data-kind="real" style="flex:1;">真人帅照</button>
-          <button data-kind="anime" style="flex:1;">二次元</button>
+          <button data-kind="real" style="flex:1;">亚洲男生</button>
+          <button data-kind="pet" style="flex:1;">猫狗动物</button>
           <button data-kind="scene" style="flex:1;">风景意境</button>
         </div>
         <div class="seg ava-seg" id="avaSegMale2" style="width:100%;margin-top:6px;">
-          <button data-kind="pet" style="flex:1;">猫狗宠物</button>
+          <button data-kind="anime" style="flex:1;">二次元</button>
           <button data-kind="fun" style="flex:1;">趣味梗图</button>
         </div>
-        <div class="hint" style="margin:6px 0 12px;">可按喜好指定「我」或男生的头像风格（真人帅照、二次元动漫、风景、宠物、梗图）。女生头像不受这里影响</div>
+        <div class="hint" style="margin:6px 0 12px;">全部采用海外华人/亚洲面孔与中国男生常用头像（亚洲男人自拍、猫狗动物、风景意境、二次元、梗图），绝无欧美老外面孔；点击上方按钮即可秒换「我的头像」</div>
       </div>
 
       <div id="susuOnly">
@@ -2085,7 +2086,7 @@ function defaultState(){
     quickWords:["晚安","在干嘛","比心心","戳一戳"],
     timeAuto:true, time:"", signal:4, network:"5g", battery:83,
     showMsgTime:false,
-    avatarStyle:"beauty", avatarMale:"real", autoPersona:false, nameAuto:true, avatarCustom:false,
+    avatarStyle:"beauty", avatarMale:"auto", autoPersona:false, nameAuto:true, avatarCustom:false,
     showBattNum:true, charging:false, silent:false, brightness:100,
     sbExtras:{bt:false,btHp:false,dnd:false,loc:false,alarm:false,vpn:false,hotspot:false,lock:false},
     sbText:"",
@@ -4689,21 +4690,23 @@ document.querySelectorAll("#avaSeg button").forEach(function(b){
     }
   });
 });
-/* 男生头像类型：风景 / 宠物 / 座驾爱好 / 二次元 / 趣味梗图 …… 女生头像不受影响 */
+/* 男生头像偏好：女生模式下点选直接秒换「我的头像」（我方为中国男生习惯）；男生模式下换对方头像 */
 document.querySelectorAll("#avaSegMale button, #avaSegMale2 button").forEach(function(b){
   b.addEventListener("click", async function(){
     st.avatarMale = b.dataset.kind;
     syncAvatarKindUI();
     save();
-    if(st.sex !== "m"){ toast("已设为「" + b.textContent.trim() + "」，切到男生后生效"); return; }
-    toast("正在换一张…");
-    var ava = await fetchAvatar("m");
+    var ava = await fetchMaleByKind(avatarKindForMale());
     if(ava){
-      st.avatar = ava; st.avatarCustom = false;
-      refreshAvatarBox("Other"); renderPreview(); save();
-      toast("已换成「" + b.textContent.trim() + "」头像");
-    } else {
-      toast("头像加载失败，请再点一次");
+      if(st.sex === "m"){
+        st.avatar = ava; st.avatarCustom = false;
+        refreshAvatarBox("Other");
+      } else {
+        st.myAvatar = ava; st.myAvatarCustom = false;
+        refreshAvatarBox("Me");
+      }
+      renderPreview(true); save();
+      toast((st.sex === "m" ? "对方头像" : "「我」的头像") + "已换成「" + b.textContent.trim() + "」");
     }
   });
 });
@@ -4712,9 +4715,8 @@ function syncAvatarKindUI(){
   document.querySelectorAll("#avaSegMale button, #avaSegMale2 button").forEach(function(x){
     x.classList.toggle("on", (x.dataset.kind || "auto") === cur);
   });
-  /* 女生模式下这一行只是设置项，切到男生才生效：仍然显示，方便用户预设 */
   var f = $("maleKindField");
-  if(f) f.style.opacity = (st.sex === "m") ? "1" : ".62";
+  if(f) f.style.opacity = "1";
 }
 
 /* ================= 一键换人（AI 生成昵称签名 + 随机头像资料） ================= */
@@ -4854,36 +4856,104 @@ function randName(male, avoid){
 /* ---------- 每次打开网站：自动换一个头像 + 昵称 ----------
    规则：用户手动改过的东西不覆盖 —— 手动上传头像后头像就不再自动换，
         手动改过昵称后昵称也不再自动换；点「🎲 一键换人」或卡片上的「随机」会重新交给自动。 */
-/* ---------- 首次打开 / 一键重置：确保头像与 4 张动态照片自动就绪 ---------- */
+/* ---------- 内置 450 张海外华人/亚洲美女与中国男生习惯（亚洲男生、猫狗动物、风景意境、二次元、梗图）无重复轮换抽卡器 ---------- */
+var _asianDecks = {};
+function pickAsianOffline(cat, extraAvoid){
+  var db = window.ASIAN_AVATARS || {};
+  var src = db[cat];
+  if(!Array.isArray(src) || !src.length) return null;
+  var deck = _asianDecks[cat];
+  if(!deck || !deck.length){
+    deck = src.slice();
+    for(var i = deck.length - 1; i > 0; i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = deck[i]; deck[i] = deck[j]; deck[j] = tmp;
+    }
+    _asianDecks[cat] = deck;
+  }
+  var avoidSet = {};
+  if(st.avatar) avoidSet[st.avatar] = 1;
+  if(st.myAvatar) avoidSet[st.myAvatar] = 1;
+  (st.moments || []).forEach(function(m){ if(m) avoidSet[m] = 1; });
+  if(Array.isArray(extraAvoid)) extraAvoid.forEach(function(a){ if(a) avoidSet[a] = 1; });
+  for(var k = 0; k < deck.length; k++){
+    if(!avoidSet[deck[k]]){
+      return deck.splice(k, 1)[0];
+    }
+  }
+  return deck.pop() || src[Math.floor(Math.random() * src.length)];
+}
+
+/* ---------- 首次打开 / 历史老外缓存一次性自动净化 / 一键重置：0ms 瞬时填入亚洲美女 + 中国男生/萌宠头像 ---------- */
+var ASIAN_MIGRATE_KEY = "susu-asian-avatar-v3";
 function ensureInitialMedia(){
+  var needMigrate = false;
+  try{ needMigrate = (localStorage.getItem(ASIAN_MIGRATE_KEY) !== "1"); }catch(e){}
+  if(needMigrate){
+    try{ localStorage.setItem(ASIAN_MIGRATE_KEY, "1"); }catch(e){}
+    if(st.avatarCustom !== true) st.avatar = null;
+    if(!st.myAvatarCustom) st.myAvatar = null;
+    if(["real","pet","scene","anime","fun","auto"].indexOf(st.avatarMale) < 0 || st.avatarMale === "real"){
+      st.avatarMale = "auto";
+      syncAvatarKindUI();
+    }
+    st.moments = st.moments || [null,null,null,null];
+    st.momentsCustom = st.momentsCustom || [false,false,false,false];
+    for(var mi = 0; mi < 4; mi++){
+      if(!st.momentsCustom[mi]) st.moments[mi] = null;
+    }
+  }
+  var changed = false;
   if(!st.avatar && st.avatarCustom !== true){
-    fetchAvatar(st.sex).then(function(d){
-      if(d && !st.avatar && st.avatarCustom !== true){
-        st.avatar = d; refreshAvatarBox("Other"); renderPreview(true); save();
-      }
-    });
+    var initOther = (st.sex === "m") ? pickAsianOffline("guys") : pickAsianOffline("beauties");
+    if(initOther){
+      st.avatar = initOther; refreshAvatarBox("Other"); changed = true;
+    } else {
+      fetchAvatar(st.sex).then(function(d){
+        if(d && !st.avatar && st.avatarCustom !== true){
+          st.avatar = d; refreshAvatarBox("Other"); renderPreview(true); save();
+        }
+      });
+    }
   }
   if(!st.myAvatar && !st.myAvatarCustom){
-    fetchMaleByKind("anime").then(function(d){
-      if(d && !st.myAvatar && !st.myAvatarCustom){
-        st.myAvatar = d; refreshAvatarBox("Me"); renderPreview(true); save();
-      }
-    });
+    /* 我方（男生）：首次默认在「亚洲男人真人」与「猫狗动物萌宠」之间随机，100% 符合中国男生头像习惯 */
+    var initMePool = (Math.random() < 0.56) ? "guys" : "pets";
+    var initMe = pickAsianOffline(initMePool) || pickAsianOffline("guys");
+    if(initMe){
+      st.myAvatar = initMe; refreshAvatarBox("Me"); changed = true;
+    } else {
+      fetchAvatar("m").then(function(d){
+        if(d && !st.myAvatar && !st.myAvatarCustom){
+          st.myAvatar = d; refreshAvatarBox("Me"); renderPreview(true); save();
+        }
+      });
+    }
   }
   var moms = st.moments || [null,null,null,null];
   var customs = st.momentsCustom || [false,false,false,false];
   for(var i=0; i<4; i++){
     if(!moms[i] && !customs[i]){
-      (function(idx){
-        fetchMomentPic(st.sex === "m", idx).then(function(p){
-          if(p && !(st.momentsCustom && st.momentsCustom[idx])){
-            st.moments = st.moments || [null,null,null,null];
-            st.moments[idx] = p;
-            renderMomentsEditor(); renderPreview(true); save();
-          }
-        });
-      })(i);
+      var fastMom = (st.sex === "m")
+        ? pickAsianOffline(i % 2 === 1 ? "vibes" : "guys")
+        : pickAsianOffline("beauties");
+      if(fastMom){
+        st.moments[i] = fastMom; changed = true;
+      } else {
+        (function(idx){
+          fetchMomentPic(st.sex === "m", idx).then(function(p){
+            if(p && !(st.momentsCustom && st.momentsCustom[idx])){
+              st.moments = st.moments || [null,null,null,null];
+              st.moments[idx] = p;
+              renderMomentsEditor(); renderPreview(true); save();
+            }
+          });
+        })(i);
+      }
     }
+  }
+  if(changed){
+    renderMomentsEditor(); renderPreview(true); save();
   }
 }
 
@@ -4925,60 +4995,24 @@ function autoRefreshPersona(){
   return nameChanged;
 }
 
-/* ================= 东亚年轻女生高清头像与最近动态照片池（过 weserv 256 方图代理，无 404、导出 PNG 零跨域污染） ================= */
-var FEMALE_ASIA_URLS = [
-  "https://live.staticflickr.com/65535/52537057798_58067480af_b.jpg",
-  "https://live.staticflickr.com/65535/52537057763_8b537eae53_b.jpg",
-  "https://live.staticflickr.com/65535/52536987020_16aee42b28_b.jpg",
-  "https://live.staticflickr.com/2289/5724301274_19cdbd8720_b.jpg",
-  "https://live.staticflickr.com/65535/52537057743_9233d64790_b.jpg",
-  "https://live.staticflickr.com/65535/52232592994_247084f924_b.jpg",
-  "https://live.staticflickr.com/65535/52536801049_50b80bf994_b.jpg",
-  "https://live.staticflickr.com/65535/52521760125_8e6098fee5_b.jpg",
-  "https://live.staticflickr.com/65535/52521559739_a4c7f68f45_b.jpg",
-  "https://live.staticflickr.com/65535/52217149379_4af6f977eb_b.jpg",
-  "https://live.staticflickr.com/65535/52144500291_45ffdab056_b.jpg",
-  "https://live.staticflickr.com/65535/52521559754_980fe75d09_b.jpg",
-  "https://live.staticflickr.com/65535/52235600622_aa9f05720a_b.jpg",
-  "https://live.staticflickr.com/65535/52521829993_65e4cfe21b_b.jpg",
-  "https://live.staticflickr.com/65535/52207749061_6e05e3f2fa_b.jpg",
-  "https://live.staticflickr.com/65535/52520816677_161c0df421_b.jpg",
-  "https://live.staticflickr.com/65535/52067212668_3dedb4c710_b.jpg",
-  "https://live.staticflickr.com/65535/51757833728_43708fdded_b.jpg",
-  "https://live.staticflickr.com/6054/6353145319_0f51a0b7db_b.jpg",
-  "https://live.staticflickr.com/6038/6339552717_3a92419264_b.jpg",
-  "https://live.staticflickr.com/8628/16014120393_3f627d6f8a_b.jpg",
-  "https://live.staticflickr.com/6153/6234520678_563d56d73b_b.jpg"
-];
-var _femUrlLast = "";
+/* ================= 海外华人/亚洲年轻美女高清头像与最近动态照片池（内置 196 张离线 Base64，0ms 秒出、绝无欧美老外面孔） ================= */
 function fetchFemaleReal(){
-  var u = FEMALE_ASIA_URLS[Math.floor(Math.random() * FEMALE_ASIA_URLS.length)];
-  var guard = 0;
-  while(u === _femUrlLast && guard++ < 6){
-    u = FEMALE_ASIA_URLS[Math.floor(Math.random() * FEMALE_ASIA_URLS.length)];
-  }
-  _femUrlLast = u;
-  return imgToDataURL(proxy256(u), 10000).then(function(d){
-    return d || fetchWaifu();
-  });
+  var hit = pickAsianOffline("beauties");
+  if(hit) return Promise.resolve(hit);
+  return fetchWaifu();
 }
 
-/* Susu「Ta的最近动态」4 张照片获取 */
-var _momUsedUrls = {};
+/* Susu「Ta的最近动态」4 张照片获取（女生 100% 亚洲美女生活照；男生为亚洲男生 + 意境/萌宠照） */
 function fetchMomentPic(male, slotIdx){
   if(!male){
-    var pool = FEMALE_ASIA_URLS.filter(function(x){ return !_momUsedUrls[x]; });
-    if(!pool.length){ _momUsedUrls = {}; pool = FEMALE_ASIA_URLS; }
-    var u = pool[Math.floor(Math.random() * pool.length)];
-    _momUsedUrls[u] = 1;
-    return imgToDataURL(proxy256(u), 10000).then(function(d){
-      return d || fetchWaifu() || Promise.resolve(momentFallbackSVG(slotIdx || 0));
-    });
+    var b = pickAsianOffline("beauties");
+    if(b) return Promise.resolve(b);
+    return fetchWaifu().then(function(d){ return d || momentFallbackSVG(slotIdx || 0); });
   }
-  var job = (slotIdx % 2 === 1) ? fetchScene() : fetchMaleReal();
-  return Promise.resolve(job).then(function(d){
-    return d || fetchPexelsFace() || Promise.resolve(momentFallbackSVG(slotIdx || 0));
-  });
+  var mCat = (slotIdx % 3 === 1) ? "vibes" : ((slotIdx % 3 === 2) ? "pets" : "guys");
+  var mHit = pickAsianOffline(mCat) || pickAsianOffline("guys");
+  if(mHit) return Promise.resolve(mHit);
+  return Promise.resolve(momentFallbackSVG(slotIdx || 0));
 }
 async function randomizeAllMoments(keepCustom){
   st.moments = st.moments || [null,null,null,null];
@@ -5019,7 +5053,8 @@ function waifuAvatarUrl(){
        + ".jpg&w=256&h=256&fit=cover&output=jpg&q=82";
 }
 function fetchWaifu(){
-  /* 代理偶尔抽风：连试两次，再不行回落到本地库，绝不留空 */
+  var off = pickAsianOffline("anime");
+  if(off) return Promise.resolve(off);
   return imgToDataURL(waifuAvatarUrl(), 12000)
     .then(function(d){ return d || imgToDataURL(waifuAvatarUrl(), 12000); });
 }
@@ -5099,11 +5134,11 @@ function fetchMaleFace(tryN){
    搞笑梗图、emoji。这里每一类都接在线接口，取到的图统一交给 weserv 压成 256 方图
    （weserv 带 ACAO:*，导出 PNG 不会污染画布）；任何一类挂了都自动回落，绝不留空。 */
 var MALE_KINDS = [
-  { k:"anime", w:26 },   /* 二次元：中国男生最常用的一类 */
-  { k:"real",  w:22 },   /* 真人自拍：中国人其实不太爱用，只占两成 */
-  { k:"fun",   w:20 },   /* 趣味梗图：emoji 表情 + 像素/机器人等搞怪图案 */
-  { k:"scene", w:18 },   /* 风景意境 */
-  { k:"pet",   w:14 }    /* 猫狗宠物 */
+  { k:"real",  w:42 },   /* 亚洲/中国男人真人照片（144 张离线华人男生自拍/生活照） */
+  { k:"pet",   w:32 },   /* 猫狗动物萌宠（橘猫、柴犬、修勾等中国男生高频头像） */
+  { k:"scene", w:12 },   /* 风景意境（海边日落、球场、背影） */
+  { k:"anime", w:8  },   /* 二次元动漫 */
+  { k:"fun",   w:6  }    /* 趣味搞笑梗图 */
 ];
 function avatarKindForMale(){
   var s = st.avatarMale || "auto";
@@ -5232,6 +5267,8 @@ function picsumScene(){
   return imgToDataURL(proxy256("https://picsum.photos/seed/" + seed + "/600"), 12000);
 }
 function fetchScene(){
+  var off = pickAsianOffline("vibes");
+  if(off) return Promise.resolve(off);
   var cat = WM_CATS[Math.floor(Math.random()*WM_CATS.length)];
   var job = (_wmCache[cat] && _wmCache[cat].length) ? Promise.resolve(_wmCache[cat]) : wmLoadCat(cat);
   return job.then(function(pool){
@@ -5257,6 +5294,8 @@ function dogPic(){
     .catch(function(){ return null; });
 }
 function fetchPet(){
+  var off = pickAsianOffline("pets");
+  if(off) return Promise.resolve(off);
   if(Math.random() < 0.5){
     var t = Date.now() + "" + Math.floor(Math.random()*9999);
     return imgToDataURL(proxy256("https://cataas.com/cat?width=600&_" + t), 12000)
@@ -5282,6 +5321,8 @@ function funAvatarUrl(){
        + "&size=256&backgroundColor=" + bg + "&radius=0";
 }
 function fetchFun(){
+  var off = pickAsianOffline(Math.random() < 0.65 ? "memes" : "cartoons") || pickAsianOffline("memes");
+  if(off) return Promise.resolve(off);
   return imgToDataURL(funAvatarUrl(), 12000).then(function(d){
     return d || imgToDataURL(cartoonAvatarUrl(true), 8000);
   });
@@ -5322,8 +5363,10 @@ function facePoolPick(tryN){
   });
 }
 function fetchMaleReal(){
-  /* 只用精选池（已人工筛掉女性 / 儿童 / 非东亚面孔）：宁可少几张，也绝不再冒出老外 */
-  return facePoolPick().then(function(d){ return d || fetchMaleFace(); });
+  /* 100% 使用内置 144 张海外华人/亚洲男生真人头像库，彻底切断欧美老外 Pexels 图库 */
+  var off = pickAsianOffline("guys");
+  if(off) return Promise.resolve(off);
+  return facePoolPick();
 }
 
 function imgToDataURL(url, timeoutMs){
@@ -5370,15 +5413,17 @@ function fetchAvatar(sex){
   var style = avatarStyleNow();
   var p;
   if(male && style === "cartoon"){
-    p = imgToDataURL(cartoonAvatarUrl(true), 8000).then(function(d){ return d || fetchMaleReal(); });
+    var mc = pickAsianOffline("cartoons");
+    p = mc ? Promise.resolve(mc) : imgToDataURL(cartoonAvatarUrl(true), 8000).then(function(d){ return d || fetchMaleReal(); });
   } else if(male){
     p = fetchMaleByKind(avatarKindForMale());
   } else if(style === "waifu"){
     p = fetchWaifu().then(function(d){ return d || fetchFemaleReal(); });
   } else if(style === "cartoon"){
-    p = imgToDataURL(cartoonAvatarUrl(false), 8000).then(function(d){ return d || fetchFemaleReal(); });
+    var fc = pickAsianOffline("cartoons");
+    p = fc ? Promise.resolve(fc) : imgToDataURL(cartoonAvatarUrl(false), 8000).then(function(d){ return d || fetchFemaleReal(); });
   } else {
-    p = fetchFemaleReal().then(function(d){ return d || imgToDataURL(cartoonAvatarUrl(false), 8000); });
+    p = fetchFemaleReal();
   }
   return p.then(function(d){ return d || fallbackAvatarDataURL(male); });
 }

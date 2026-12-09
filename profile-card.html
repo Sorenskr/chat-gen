@@ -6,6 +6,7 @@
 <title>个人主页设计器 · 聊天记录生成器</title>
 <link rel="icon" type="image/png" href="logo-susu.png">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -540,34 +541,32 @@ img{user-select:none;}
     rerender();
   }
 
-  var PROFILE_AVATARS=[
-    "https://live.staticflickr.com/65535/52537057798_58067480af_b.jpg",
-    "https://live.staticflickr.com/65535/52537057763_8b537eae53_b.jpg",
-    "https://live.staticflickr.com/65535/52536987020_16aee42b28_b.jpg",
-    "https://live.staticflickr.com/65535/52537057743_9233d64790_b.jpg",
-    "https://live.staticflickr.com/65535/52536801049_50b80bf994_b.jpg",
-    "https://live.staticflickr.com/65535/52521760125_8e6098fee5_b.jpg",
-    "https://live.staticflickr.com/65535/52521559739_a4c7f68f45_b.jpg",
-    "https://live.staticflickr.com/65535/52521559754_980fe75d09_b.jpg",
-    "https://live.staticflickr.com/65535/52521829993_65e4cfe21b_b.jpg",
-    "https://live.staticflickr.com/65535/52520816677_161c0df421_b.jpg"
-  ];
-  function proxyAva(u){
-    return "https://images.weserv.nl/?url="+encodeURIComponent(u.replace(/^https?:\/\//i,""))+"&w=256&h=256&fit=cover&output=jpg&q=84";
+  function pickOfflineAsian(cat, avoid){
+    var db=window.ASIAN_AVATARS||{};
+    var arr=db[cat]||[];
+    if(!arr.length)return null;
+    for(var t=0;t<12;t++){
+      var v=arr[Math.floor(Math.random()*arr.length)];
+      if(v!==avoid)return v;
+    }
+    return arr[0];
   }
   function randomAvatar(){
-    var src=proxyAva(pick(PROFILE_AVATARS));
+    var src=pickOfflineAsian("beauties", avatarDataUrl);
+    if(!src)return;
     avatarDataUrl=src;
     var ai=$("avatarImg");
     ai.style.backgroundImage='url("'+src+'")';
     ai.style.display="block";
     $("avatarPh").style.display="none";
     $("upAvatarPrev").src=src;$("upAvatarPrev").style.display="block";
-    var famSrc=proxyAva(pick(PROFILE_AVATARS));
-    var fam=$("famCoverImg");
-    fam.style.backgroundImage='url("'+famSrc+'")';
-    fam.style.display="block";
-    var fph0=document.querySelector(".fm-ph");if(fph0)fph0.style.display="none";
+    var famSrc=pickOfflineAsian("vibes", src)||pickOfflineAsian("beauties", src);
+    if(famSrc){
+      var fam=$("famCoverImg");
+      fam.style.backgroundImage='url("'+famSrc+'")';
+      fam.style.display="block";
+      var fph0=document.querySelector(".fm-ph");if(fph0)fph0.style.display="none";
+    }
   }
 
   var badgeColors=["","b2","b3"];
@@ -851,9 +850,15 @@ img{user-select:none;}
   if(battFill){battFill.setAttribute("width",String(4+battPct*16/100));}
   $("battPct").textContent=battPct+"%";
 
-  /* 首次载入：优先恢复 localStorage；无存档則填入奶糖預设 + 随机真人头像 */
+  /* 首次载入或净化旧外链头像缓存：自动换为内置亚洲美女离线头像 */
   var restored=loadState();
-  if(!restored)randomAvatar();
+  var needMig=false;
+  try{needMig=(localStorage.getItem("susu-profile-asian-v3")!=="1");}catch(e){}
+  if(!restored||needMig||!avatarDataUrl||/^https?:\/\/|^avatars\//i.test(avatarDataUrl)){
+    try{localStorage.setItem("susu-profile-asian-v3","1");}catch(e){}
+    randomAvatar();
+    saveState();
+  }
   render();
   updateStatusBar();
 })();
