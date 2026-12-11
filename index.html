@@ -1722,56 +1722,107 @@ body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
   border-radius:7px;padding:4px 10px;font-size:14px;cursor:pointer;font-weight:800;
 }
 
-/* 可视化超长图自由框选弹窗（左侧一屏全景缩略导航条 + 右侧完整高清大图联动微调，绝不截断！） */
-#longCropModal .modal{max-width:920px;width:95vw;max-height:92vh;display:flex;flex-direction:column;}
-#longCropModal .modal-body{max-height:89vh;overflow-y:auto;}
-#longCropModal h2{font-size:23px !important;font-weight:800;}
-#longCropModal .m-time{font-size:15px !important;color:#e2e8f0 !important;font-weight:600;}
+/* 主面板外层：自由框选 + 放大镜看大图并排按钮组 & 选好了导出脉冲引导 */
+.la-head-btns{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.btn-outside-loupe{
+  display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;
+  font-size:15px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#059669,#0d9488);color:#fff;border:1.5px solid rgba(110,231,183,.55);
+  box-shadow:0 4px 14px rgba(16,185,129,.32);transition:transform .15s,filter .15s;
+}
+.btn-outside-loupe:hover{filter:brightness(1.09);transform:translateY(-1px);}
+@keyframes exportReadyPulse{
+  0%{box-shadow:0 0 0 0 rgba(16,185,129,.85),0 8px 24px rgba(16,185,129,.45);transform:scale(1);}
+  35%{box-shadow:0 0 0 9px rgba(16,185,129,0),0 12px 30px rgba(16,185,129,.65);transform:scale(1.018);}
+  70%{box-shadow:0 0 0 0 rgba(16,185,129,.65),0 8px 24px rgba(16,185,129,.4);}
+  100%{box-shadow:0 0 0 8px rgba(16,185,129,0);transform:scale(1);}
+}
+.export-ready-pulse{animation:exportReadyPulse 1.25s ease-out 2;}
+.toast{z-index:10250 !important;}
+
+/* 可视化超长图自由框选巨幕工作台（适配 body zoom:0.8，占满 96%×94% 真实视口，支持点击图片定点放大缩小 + 放大镜看成品大图） */
+#longCropModal{z-index:10020 !important;padding:10px !important;}
+#longCropModal .modal{
+  width:96% !important;max-width:1660px !important;
+  height:94% !important;max-height:95% !important;
+  padding:18px 24px !important;
+  display:flex !important;flex-direction:column !important;overflow:hidden !important;
+}
+#longCropModal .modal-body{
+  flex:1 1 auto !important;min-height:0 !important;max-height:none !important;
+  display:flex !important;flex-direction:column !important;overflow:hidden !important;
+  padding-right:2px;
+}
+#longCropModal .lcm-head-row{
+  display:flex;align-items:baseline;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding-right:38px;margin-bottom:6px;flex:0 0 auto;
+}
+#longCropModal h2{font-size:24px !important;font-weight:900;margin:0 !important;}
+#longCropModal .m-time{font-size:15px !important;color:#cbd5e1 !important;font-weight:600;margin:2px 0 0 !important;}
 .lcm-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
-  padding:10px 14px;margin:10px 0 8px;border-radius:11px;
-  background:#1b263e;border:1.5px solid #334466;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  padding:9px 14px;margin:6px 0 8px;border-radius:12px;
+  background:#172238;border:1.5px solid #33466b;flex:0 0 auto;
 }
 .lcm-checks{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15.5px;font-weight:700;color:#ffffff;}
-.lcm-checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
-.lcm-checks input[type=checkbox]{width:17px;height:17px;accent-color:#10b981;cursor:pointer;}
-.lcm-dim-info{font-size:15.5px;font-weight:800;color:#38bdf8;}
-.lcm-sliders-bar{
-  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
-  padding:9px 14px;margin:0 0 10px;border-radius:11px;
-  background:#131c31;border:1.5px solid #2b3b5c;font-size:15px;font-weight:700;color:#f8fafc;
+.lcm-checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;user-select:none;}
+.lcm-checks input[type=checkbox]{width:18px;height:18px;accent-color:#10b981;cursor:pointer;}
+.lcm-zoom-ctl{
+  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
+  padding:4px 10px;border-radius:10px;background:#0d1526;border:1px solid #2e4268;
 }
-.lcm-sl-grp{display:flex;align-items:center;gap:7px;flex:1;min-width:210px;}
+.lcm-z-lbl{font-size:14px;font-weight:800;color:#93c5fd;white-space:nowrap;}
+.lcm-z-btn{
+  min-width:32px;height:30px;padding:0 9px;border-radius:8px;font-size:14.5px;font-weight:800;
+  cursor:pointer;background:#1e293b;color:#f8fafc;border:1px solid #3b4f76;transition:all .14s;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;
+}
+.lcm-z-btn:hover{border-color:#38bdf8;background:#26354d;color:#fff;}
+.lcm-z-btn.on{background:rgba(14,165,233,.28);border-color:#38bdf8;color:#fff;}
+#lcmZoomRng{width:105px;accent-color:#38bdf8;cursor:pointer;height:6px;margin:0;}
+.lcm-z-val{min-width:48px;text-align:center;font-size:14.5px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;}
+.lcm-loupe-topbtn{
+  display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border-radius:9px;
+  font-size:14.5px;font-weight:800;cursor:pointer;
+  background:linear-gradient(135deg,#f59e0b,#d97706);color:#fff;border:1px solid #fcd34d;
+  box-shadow:0 3px 12px rgba(245,158,11,.35);transition:transform .14s,filter .14s;
+}
+.lcm-loupe-topbtn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+.lcm-dim-info{font-size:15px;font-weight:800;color:#38bdf8;white-space:nowrap;}
+
+.lcm-sliders-bar{
+  display:flex;align-items:center;gap:14px;flex-wrap:wrap;
+  padding:8px 14px;margin:0 0 10px;border-radius:11px;
+  background:#121b2f;border:1.5px solid #2b3b5c;font-size:15px;font-weight:700;color:#f8fafc;
+  flex:0 0 auto;
+}
+.lcm-sl-grp{display:flex;align-items:center;gap:8px;flex:1;min-width:220px;}
 .lcm-sl-grp input[type=range]{flex:1;accent-color:#10b981;cursor:pointer;height:6px;}
 .lcm-sl-val{min-width:46px;text-align:right;color:#6ee7b7;font-weight:800;font-variant-numeric:tabular-nums;}
-.lcm-view-btns{display:flex;gap:6px;flex-wrap:wrap;}
-.lcm-vbtn{
-  padding:5px 10px;border-radius:8px;font-size:13.5px;font-weight:700;cursor:pointer;
-  background:#1e293b;color:#e2e8f0;border:1px solid #3b4f76;
-}
-.lcm-vbtn:hover{border-color:#38bdf8;color:#fff;}
 
-/* 双栏框选舞台：左侧一屏总览整张超长图 + 右侧完整高清滚动视图 */
+/* 双栏框选巨幕舞台：自动撑满弹窗剩余全部高度 */
 .lcm-dual-wrap{
-  display:flex;gap:14px;align-items:stretch;height:56vh;min-height:360px;max-height:580px;
+  display:flex;gap:16px;align-items:stretch;
+  flex:1 1 auto !important;min-height:360px !important;height:auto !important;max-height:none !important;
+  overflow:hidden;
 }
 .lcm-minimap-col{
-  flex:0 0 156px;display:flex;flex-direction:column;align-items:center;
-  background:#070b14;border:1.5px solid #2d3d5c;border-radius:12px;padding:8px 8px 10px;
+  flex:0 0 202px;display:flex;flex-direction:column;align-items:center;
+  background:#070c17;border:1.5px solid #2d3d5c;border-radius:14px;padding:10px 10px 12px;
   user-select:none;
 }
-.lcm-mm-title{font-size:13.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;text-align:center;line-height:1.3;}
+.lcm-mm-title{font-size:14px;font-weight:800;color:#7dd3fc;margin-bottom:8px;text-align:center;line-height:1.35;}
 .lcm-mm-track{
   position:relative;flex:1;width:100%;min-height:0;
   display:flex;align-items:center;justify-content:center;overflow:hidden;
 }
 .lcm-mm-box{
   position:relative;height:100%;max-width:100%;aspect-ratio:auto;
-  background:#111827;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
+  background:#111827;border-radius:5px;box-shadow:0 6px 20px rgba(0,0,0,.55);cursor:pointer;
 }
 .lcm-mm-box img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;pointer-events:none;}
 .lcm-mm-handle{
-  position:absolute;left:-4px;right:-4px;height:20px;margin-top:-10px;z-index:6;
+  position:absolute;left:-5px;right:-5px;height:22px;margin-top:-11px;z-index:6;
   cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;
 }
 .lcm-mm-handle::before{
@@ -1779,72 +1830,238 @@ body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
   background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.95);
 }
 .lcm-mm-pill{
-  position:relative;z-index:1;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;
-  background:#059669;color:#fff;border:1px solid rgba(255,255,255,.75);white-space:nowrap;
+  position:relative;z-index:1;padding:1.5px 8px;border-radius:999px;font-size:12px;font-weight:800;
+  background:#059669;color:#fff;border:1px solid rgba(255,255,255,.8);white-space:nowrap;
 }
 
-/* 右侧高清大图滚动区：彻底改用 block + inline-block + overflow:visible，绝不截断任何超长聊天记录！ */
+/* 右侧高清大图滚动与点击缩放舞台 */
 .lcm-stage-wrap{
   position:relative;flex:1;min-width:0;height:100%;overflow-y:auto;overflow-x:auto;
-  border-radius:12px;background:#050914;border:1.5px solid #2d3d5c;
-  padding:22px 20px;display:block;text-align:center;
+  border-radius:14px;background:radial-gradient(circle at 50% 30%,#0c1528,#050913);
+  border:1.5px solid #2d3d5c;padding:20px 28px 36px;display:block;text-align:center;
 }
+.lcm-click-zoom-tip{
+  display:inline-flex;align-items:center;gap:6px;
+  padding:4px 12px;border-radius:999px;
+  background:rgba(14,165,233,.16);border:1px solid rgba(56,189,248,.45);
+  color:#bae6fd;font-size:13.5px;font-weight:700;white-space:nowrap;
+}
+body.theme-light .lcm-click-zoom-tip{
+  background:#e0f2fe;border-color:#38bdf8;color:#0369a1;
+}
+.lcm-stage-inner{display:block;width:100%;text-align:center;}
 .lcm-canvas-box{
-  position:relative;display:inline-block;width:390px;max-width:100%;height:auto !important;
-  user-select:none;box-shadow:0 12px 36px rgba(0,0,0,.6);border-radius:4px;
+  position:relative;display:inline-block;width:560px;max-width:none !important;height:auto !important;
+  user-select:none;box-shadow:0 16px 48px rgba(0,0,0,.68);border-radius:6px;
   overflow:visible !important;background:#111827;vertical-align:top;
+  cursor:zoom-in;transition:box-shadow .18s;
 }
+.lcm-canvas-box.is-zoomed-in{cursor:zoom-out;}
 .lcm-canvas-box.fit-all-mode{
-  width:auto !important;height:100% !important;
+  width:auto !important;max-width:100% !important;height:auto !important;cursor:zoom-in;
 }
 .lcm-canvas-box.fit-all-mode img{
-  height:100% !important;width:auto !important;max-width:100% !important;
+  height:var(--lcm-fit-h,520px) !important;width:auto !important;max-width:100% !important;object-fit:contain;
 }
-.lcm-canvas-box img{display:block;width:100%;height:auto;pointer-events:none;border-radius:4px;}
+.lcm-canvas-box img{display:block;width:100%;height:auto;pointer-events:none;border-radius:6px;}
 .lcm-mask-top,.lcm-mask-bot{
-  position:absolute;left:0;right:0;background:rgba(2,6,23,.74);
+  position:absolute;left:0;right:0;background:rgba(2,6,23,.75);
   pointer-events:none;z-index:2;
 }
 .lcm-mask-top{top:0;height:0%;}
 .lcm-mask-bot{bottom:0;height:0%;}
 .lcm-active-frame{
   position:absolute;left:0;right:0;top:0%;bottom:0%;
-  border:2.5px solid #10b981;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
+  border:3px solid #10b981;box-shadow:inset 0 0 0 1px rgba(255,255,255,.45),0 0 22px rgba(16,185,129,.22);
   pointer-events:none;z-index:3;
 }
+/* 选区右上角跟随悬浮放大镜按钮：选好区域后顺手一点即可查看大图 */
+.lcm-float-loupe{
+  position:absolute;right:12px;top:14px;z-index:7;
+  display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:999px;
+  font-size:14px;font-weight:800;color:#ffffff;cursor:pointer;white-space:nowrap;
+  background:linear-gradient(135deg,rgba(245,158,11,.96),rgba(217,119,6,.96));
+  border:1.5px solid #fef08a;box-shadow:0 6px 20px rgba(0,0,0,.55);
+  transition:transform .15s,filter .15s;
+}
+/* 一屏看全图模式下画卷较窄，将悬浮放大镜置于画卷右侧外沿，既保持横向单行又绝不遮挡全览长图 */
+.lcm-canvas-box.fit-all-mode .lcm-float-loupe{
+  right:auto;left:calc(100% + 14px);
+}
+.lcm-float-loupe:hover{transform:scale(1.06);filter:brightness(1.08);}
+.lcm-float-loupe svg{width:16px;height:16px;flex:0 0 auto;}
+
 .lcm-handle{
-  position:absolute;left:-8px;right:-8px;height:32px;margin-top:-16px;z-index:5;
+  position:absolute;left:-10px;right:-10px;height:34px;margin-top:-17px;z-index:6;
   display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;
 }
 .lcm-handle::before{
-  content:"";position:absolute;left:0;right:0;top:50%;height:3.5px;margin-top:-1.75px;
+  content:"";position:absolute;left:0;right:0;top:50%;height:4px;margin-top:-2px;
   background:linear-gradient(90deg,#10b981,#38bdf8,#10b981);
-  box-shadow:0 0 10px rgba(16,185,129,.9);
+  box-shadow:0 0 12px rgba(16,185,129,.95);
 }
 .lcm-h-pill{
-  position:relative;z-index:1;padding:4px 14px;border-radius:999px;
-  font-size:14px;font-weight:800;color:#fff;
+  position:relative;z-index:1;padding:5px 16px;border-radius:999px;
+  font-size:14.5px;font-weight:800;color:#fff;
   background:linear-gradient(135deg,#059669,#0284c7);
-  border:1.5px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,0,0,.55);
-  white-space:nowrap;
+  border:1.5px solid rgba(255,255,255,.88);box-shadow:0 4px 14px rgba(0,0,0,.6);
+  white-space:nowrap;transition:transform .14s;
 }
+.lcm-handle:hover .lcm-h-pill{transform:scale(1.05);}
+.lcm-handle.near-top .lcm-h-pill{transform:translateY(14px);}
+.lcm-handle.near-bot .lcm-h-pill{transform:translateY(-14px);}
+
 .lcm-loading{
-  padding:60px 16px;text-align:center;color:#f1f5f9;font-size:16.5px;font-weight:700;width:100%;
+  padding:80px 16px;text-align:center;color:#f1f5f9;font-size:17px;font-weight:700;width:100%;
 }
 .lcm-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+  margin-top:12px;padding-top:10px;border-top:1px solid rgba(148,163,184,.18);flex:0 0 auto;
 }
-.lcm-foot-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.lcm-foot-left{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lcm-foot-right{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
 .lcm-btn{
-  padding:10px 16px;border-radius:10px;font-size:15.5px;font-weight:800;cursor:pointer;
+  padding:10px 16px;border-radius:11px;font-size:15.5px;font-weight:800;cursor:pointer;
   border:1.5px solid #3b4f76;background:#1e293b;color:#ffffff;transition:all .15s;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;
 }
-.lcm-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
-.lcm-btn.pri{background:linear-gradient(135deg,#10b981,#059669);border-color:#10b981;color:#fff;}
-.lcm-btn.dl{background:linear-gradient(135deg,#2563eb,#0284c7);border-color:#38bdf8;color:#fff;}
-.lcm-btn.vid{background:linear-gradient(135deg,#e11d48,#db2777);border-color:#fb7185;color:#fff;}
+.lcm-btn:hover{filter:brightness(1.09);transform:translateY(-1px);}
+.lcm-btn.sub-dl{padding:9px 13px;font-size:14px;background:#172238;border-color:#33466b;color:#cbd5e1;}
+.lcm-btn.sub-dl:hover{color:#fff;border-color:#38bdf8;}
+.lcm-btn.loupe{
+  padding:11px 20px;font-size:16px;
+  background:linear-gradient(135deg,#f59e0b,#d97706);border-color:#fcd34d;color:#ffffff;
+  box-shadow:0 6px 20px rgba(245,158,11,.35);
+}
+.lcm-btn.done-main{
+  padding:11px 30px;font-size:17.5px;font-weight:900;letter-spacing:.5px;
+  background:linear-gradient(135deg,#10b981,#059669);border:1.5px solid #6ee7b7;color:#ffffff;
+  box-shadow:0 8px 24px rgba(16,185,129,.45);
+}
+.lcm-btn.done-main:hover{box-shadow:0 10px 28px rgba(16,185,129,.62);transform:translateY(-1.5px) scale(1.02);}
 
-/* 白色主题适配长图面板（高对比纯深色字） */
+/* ================= 🔍 放大镜：已框选成品高清大图独立全屏检视层 (#lcmZoomPreviewMask) ================= */
+.lzv-mask{
+  position:fixed;inset:0;z-index:10090;display:none;flex-direction:column;
+  background:rgba(3,7,18,.93);backdrop-filter:blur(12px);color:#f8fafc;
+}
+.lzv-mask.show{display:flex;animation:lcSlideDown .16s ease;}
+.lzv-top{
+  display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;
+  padding:14px 24px;background:rgba(15,23,42,.95);border-bottom:1.5px solid #29395a;flex:0 0 auto;
+}
+.lzv-title-grp{display:flex;align-items:center;gap:12px;flex-wrap:wrap;}
+.lzv-title{font-size:20px;font-weight:900;color:#ffffff;display:inline-flex;align-items:center;gap:8px;}
+.lzv-meta{
+  padding:4px 12px;border-radius:999px;font-size:14px;font-weight:800;
+  background:rgba(16,185,129,.2);border:1px solid rgba(52,211,153,.55);color:#6ee7b7;
+}
+.lzv-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lzv-cbtn{
+  height:36px;padding:0 14px;border-radius:9px;font-size:14.5px;font-weight:800;cursor:pointer;
+  background:#1e293b;color:#f8fafc;border:1.5px solid #3b4f76;transition:all .14s;
+}
+.lzv-cbtn:hover{border-color:#38bdf8;background:#283753;color:#fff;}
+.lzv-cbtn.on{background:rgba(14,165,233,.3);border-color:#38bdf8;color:#fff;}
+.lzv-zlabel{min-width:56px;text-align:center;font-size:15px;font-weight:900;color:#38bdf8;font-variant-numeric:tabular-nums;}
+.lzv-close-x{
+  width:38px;height:38px;border-radius:10px;font-size:22px;font-weight:800;cursor:pointer;
+  background:rgba(239,68,68,.18);color:#fecaca;border:1.5px solid rgba(248,113,113,.45);
+  display:inline-flex;align-items:center;justify-content:center;transition:all .15s;
+}
+.lzv-close-x:hover{background:#ef4444;color:#fff;border-color:#fca5a5;}
+
+.lzv-body{
+  flex:1 1 auto;min-height:0;overflow:auto;padding:24px 28px 36px;
+  text-align:center;display:block;
+}
+.lzv-tip-pill{
+  display:inline-flex;align-items:center;gap:6px;margin-bottom:14px;padding:5px 15px;border-radius:999px;
+  font-size:13.5px;font-weight:700;color:#bae6fd;background:rgba(15,23,42,.88);border:1px solid rgba(56,189,248,.4);
+}
+.lzv-stage-row{display:block;width:100%;text-align:center;}
+.lzv-img-wrap{
+  position:relative;display:inline-block;vertical-align:top;
+  border-radius:10px;box-shadow:0 22px 68px rgba(0,0,0,.8),0 0 0 1.5px rgba(148,163,184,.25);
+  background:#0f172a;overflow:hidden;cursor:zoom-in;user-select:none;
+}
+.lzv-img-wrap.is-zoomed{cursor:zoom-out;}
+.lzv-img-wrap.fit-screen{height:auto !important;width:auto !important;}
+.lzv-img-wrap.fit-screen img{height:var(--lzv-fit-h,600px) !important;width:auto !important;max-width:92vw !important;object-fit:contain;}
+.lzv-img-wrap img{display:block;width:100%;height:auto;}
+.lzv-loading{padding:90px 20px;font-size:18px;font-weight:800;color:#e2e8f0;text-align:center;}
+
+.lzv-foot{
+  display:flex;align-items:center;justify-content:center;gap:18px;flex-wrap:wrap;
+  padding:14px 24px;background:rgba(15,23,42,.96);border-top:1.5px solid #29395a;flex:0 0 auto;
+}
+.lzv-back-btn{
+  padding:11px 22px;border-radius:11px;font-size:16px;font-weight:800;cursor:pointer;
+  background:#1e293b;color:#f1f5f9;border:1.5px solid #475569;transition:all .15s;
+}
+.lzv-back-btn:hover{border-color:#94a3b8;background:#334155;color:#fff;}
+.lzv-done-btn{
+  padding:12px 36px;border-radius:11px;font-size:18px;font-weight:900;cursor:pointer;
+  background:linear-gradient(135deg,#10b981,#059669);color:#ffffff;border:1.5px solid #6ee7b7;
+  box-shadow:0 8px 26px rgba(16,185,129,.48);transition:all .15s;
+}
+.lzv-done-btn:hover{transform:translateY(-1.5px) scale(1.02);filter:brightness(1.07);}
+
+/* 窄屏与移动端自适应：保证框选弹窗与大图层在 390×844 手机竖屏上底栏「放大镜查看大图」与「✓ 选好了」100% 首屏可见且画卷宽敞不挤压 */
+@media (max-width: 860px){
+  #longCropModal{padding:4px !important;}
+  #longCropModal .modal{width:98% !important;height:96% !important;max-height:97% !important;padding:10px 12px !important;}
+  #longCropModal .lcm-head-row{padding-right:30px;gap:6px;margin-bottom:4px;}
+  #longCropModal h2{font-size:18px !important;}
+  #longCropModal .m-time{font-size:12.5px !important;line-height:1.35;}
+  .lcm-dim-info{font-size:12.5px;white-space:normal;word-break:break-word;}
+  .lcm-toolbar{padding:6px 9px;margin:4px 0 5px;gap:6px;}
+  .lcm-checks{font-size:13px;gap:9px;}
+  .lcm-checks input[type=checkbox]{width:15px;height:15px;}
+  .lcm-zoom-ctl{padding:3px 7px;gap:5px;width:100%;justify-content:space-between;}
+  #lcmZoomRng{width:76px;flex:1;min-width:56px;}
+  .lcm-z-btn{height:27px;padding:0 7px;font-size:12.5px;min-width:26px;}
+  .lcm-loupe-topbtn{height:28px;padding:0 9px;font-size:12.5px;}
+  .lcm-sliders-bar{padding:6px 9px;margin:0 0 6px;gap:6px;font-size:13px;}
+  .lcm-sl-grp{min-width:140px;}
+  .lcm-click-zoom-tip{font-size:12px;padding:2px 9px;white-space:normal;}
+  .lcm-dual-wrap{min-height:160px !important;gap:8px;}
+  .lcm-minimap-col{flex:0 0 92px;padding:6px 5px;}
+  .lcm-mm-title{font-size:11.5px;}
+  .lcm-stage-wrap{padding:12px 10px 20px;}
+  .lcm-foot{margin-top:8px;padding-top:8px;gap:6px;}
+  .lcm-btn{padding:8px 11px;font-size:13.5px;}
+  .lcm-btn.loupe{padding:9px 13px;font-size:14px;flex:1;}
+  .lcm-btn.done-main{padding:9px 16px;font-size:15px;flex:1;}
+  .lzv-top,.lzv-foot{padding:10px 12px;gap:8px;}
+  .lzv-body{padding:12px 10px 20px;}
+  .lzv-title{font-size:16px;}
+  .lzv-meta{font-size:12px;padding:3px 9px;}
+  .lzv-cbtn{height:31px;padding:0 9px;font-size:12.5px;}
+  .lzv-tip-pill{font-size:12px;padding:4px 10px;margin-bottom:10px;}
+  .lzv-back-btn{padding:9px 14px;font-size:14px;flex:1;}
+  .lzv-done-btn{padding:9px 18px;font-size:15.5px;flex:1;}
+}
+@media (max-width: 640px){
+  /* 手机窄竖屏隐藏左侧缩略列，把 100% 宽度留给主画卷，且底栏分行排布确保所有按钮横向单行清晰稳居首屏内 */
+  #longCropModal .m-time{display:none;}
+  .lcm-z-lbl{display:none;}
+  .lcm-click-zoom-tip{display:none;}
+  .lcm-minimap-col{display:none !important;}
+  .lcm-stage-wrap{padding:10px 8px 16px;}
+  .lcm-foot{flex-direction:column;align-items:stretch;gap:6px;margin-top:6px;padding-top:6px;}
+  .lcm-foot-left{width:100%;display:flex;}
+  .lcm-foot-left #lcmResetBtn{width:100%;padding:6px 10px;font-size:12.5px;}
+  .lcm-foot-left .sub-dl{display:none;}
+  .lcm-foot-right{width:100%;display:flex;gap:8px;flex-wrap:nowrap;}
+  .lcm-btn.loupe{flex:1.15;padding:9px 8px;font-size:13.5px;min-width:0;}
+  .lcm-btn.done-main{flex:1;padding:9px 10px;font-size:14.5px;min-width:0;}
+  .lcm-h-pill{font-size:12px;padding:3px 10px;}
+  .lcm-float-loupe{right:6px;padding:4.5px 9px;font-size:12px;}
+  .lcm-canvas-box.fit-all-mode .lcm-float-loupe{right:auto;left:calc(100% + 8px);}
+}
+
+/* 白色主题适配长图面板与巨幕框选弹窗（高对比纯深色字） */
 body.theme-light .long-shot-bar{background:linear-gradient(135deg,#eff6ff,#e0f2fe);border-color:#60a5fa;}
 body.theme-light .long-shot-bar.is-on{background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border-color:#10b981;}
 body.theme-light .lsb-t1{color:#0f172a;}
@@ -1869,11 +2086,28 @@ body.theme-light .la-m-item.in-sel .la-m-idx{background:#059669;color:#ffffff;}
 body.theme-light .la-m-tag{background:#ffe4e6;color:#be123c;}
 body.theme-light .la-crop-badge{background:#fef3c7;border-color:#f59e0b;color:#78350f;}
 body.theme-light .la-crop-reset{background:#f59e0b;color:#ffffff;border-color:#d97706;}
+body.theme-light #longCropModal .m-time{color:#334155 !important;}
 body.theme-light .lcm-toolbar,body.theme-light .lcm-sliders-bar{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a;}
 body.theme-light .lcm-checks{color:#0f172a;}
-body.theme-light .lcm-dim-info,body.theme-light .lcm-sl-val{color:#0369a1;}
-body.theme-light .lcm-vbtn,body.theme-light .lcm-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
-body.theme-light .lcm-btn.pri,body.theme-light .lcm-btn.dl,body.theme-light .lcm-btn.vid{color:#fff;}
+body.theme-light .lcm-zoom-ctl{background:#ffffff;border-color:#cbd5e1;}
+body.theme-light .lcm-z-lbl{color:#0369a1;}
+body.theme-light .lcm-z-btn{background:#f8fafc;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .lcm-z-btn.on{background:#0284c7;color:#ffffff;border-color:#0284c7;}
+body.theme-light .lcm-dim-info,body.theme-light .lcm-sl-val,body.theme-light .lcm-z-val{color:#0369a1;}
+body.theme-light .lcm-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .lcm-btn.sub-dl{background:#f8fafc;color:#334155;border-color:#cbd5e1;}
+body.theme-light .lcm-btn.loupe,
+body.theme-light .lcm-loupe-topbtn,
+body.theme-light .lcm-float-loupe{
+  background:linear-gradient(135deg,#f59e0b,#d97706) !important;
+  border-color:#d97706 !important;
+  color:#ffffff !important;
+}
+body.theme-light .lcm-btn.done-main{
+  background:linear-gradient(135deg,#10b981,#059669) !important;
+  border-color:#059669 !important;
+  color:#ffffff !important;
+}
 
 /* ================= 图片 / 视频自由缩放 & 预览直接拖拽 & 流式自适应排版 ================= */
 .bubble-row.has-media{max-width:92%;}
@@ -2402,41 +2636,58 @@ body.theme-light .mx-io-btn{background:#f1f5f9;color:#1e293b;border-color:#cbd5e
   </div>
 </div>
 
-<!-- ============ 可视化长图区域自由裁切弹窗（左侧一屏全景总览 + 右侧完整高清滚动联动，支持任意超长对话 0%~100% 全量框选） ============ -->
+<!-- ============ 可视化长图区域自由裁切巨幕工作台（超大视野 + 点击图片放大缩小 + 放大镜查看大图 + 选好了闭环） ============ -->
 <div class="modal-mask" id="longCropModal">
   <div class="modal">
-    <button class="m-close" data-close="longCropModal">×</button>
+    <button class="m-close" data-close="longCropModal" title="关闭窗口">×</button>
     <div class="modal-body">
-      <h2>✂️ 自选长图截取区域</h2>
-      <div class="m-time">左侧「一屏全景条」可一眼看全超长聊天记录并快速框出大段范围；右侧「高清大图」支持滚轮浏览到底并精细微调（包含里面的视频）</div>
+      <div class="lcm-head-row">
+        <div>
+          <h2>✂️ 自选长图截取区域</h2>
+          <div class="m-time">直接<b>点击右侧长图</b>可放大/缩小精细截取；框选好后点 <b>🔍 放大镜查看大图</b> 检查成品，满意后点下方 <b>「✓ 选好了」</b> 即可关闭并导出</div>
+        </div>
+        <span class="lcm-dim-info" id="lcmDimInfo">预计高清尺寸：计算中…</span>
+      </div>
+
       <div class="lcm-toolbar">
         <div class="lcm-checks">
-          <label title="开启后自动加载全部完整对话供您从头到尾自由框选"><input type="checkbox" id="lcmAllMsgs" checked>显示全部对话消息</label>
+          <label title="开启后自动加载全部完整对话供您从头到尾自由框选"><input type="checkbox" id="lcmAllMsgs" checked>显示全部对话</label>
           <label><input type="checkbox" id="lcmKeepTop" checked>保留顶栏</label>
           <label><input type="checkbox" id="lcmKeepCard" checked>保留资料卡</label>
           <label><input type="checkbox" id="lcmKeepBottom" checked>保留底部输入栏</label>
         </div>
-        <span class="lcm-dim-info" id="lcmDimInfo">预计高清尺寸：计算中…</span>
+        <div class="lcm-zoom-ctl">
+          <span class="lcm-z-lbl">画面缩放</span>
+          <button type="button" class="lcm-z-btn" id="lcmZoomOutBtn" title="缩小画面">－</button>
+          <input type="range" id="lcmZoomRng" min="45" max="240" step="5" value="100" aria-label="长图缩放比例">
+          <span class="lcm-z-val" id="lcmZoomVal">100%</span>
+          <button type="button" class="lcm-z-btn" id="lcmZoomInBtn" title="放大画面看清每句话细节">＋</button>
+          <button type="button" class="lcm-z-btn" id="lcmBtnFitToggle" title="切换一屏总览整张长图或高清滚动">🖼 一屏看全图</button>
+          <button type="button" class="lcm-loupe-topbtn" id="lcmToolbarLoupeBtn" title="打开放大镜全屏查看已框选区域的成品大图">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+            <span>查看大图</span>
+          </button>
+        </div>
       </div>
+
       <div class="lcm-sliders-bar">
         <div class="lcm-sl-grp">
-          <span>▲ 起点位置</span>
-          <input type="range" id="lcmRngTop" min="0" max="94" step="0.5" value="0">
+          <span>▲ 起点</span>
+          <input type="range" id="lcmRngTop" min="0" max="95" step="0.5" value="0">
           <span class="lcm-sl-val" id="lcmValTop">0%</span>
         </div>
         <div class="lcm-sl-grp">
-          <span>▼ 终点位置</span>
-          <input type="range" id="lcmRngBot" min="6" max="100" step="0.5" value="100">
+          <span>▼ 终点</span>
+          <input type="range" id="lcmRngBot" min="5" max="100" step="0.5" value="100">
           <span class="lcm-sl-val" id="lcmValBot">100%</span>
         </div>
-        <div class="lcm-view-btns">
-          <button type="button" class="lcm-vbtn" id="lcmBtnFitToggle" title="切换右侧视图为高清原宽滚动或一屏完整缩放">🔎 右侧：高清滚动视图</button>
-        </div>
+        <div class="lcm-click-zoom-tip" id="lcmClickZoomTip">💡 点击长图可放大 165% 精修（再点缩回 100%）</div>
       </div>
+
       <div class="lcm-dual-wrap">
         <!-- 左栏：无论多长的截图都 100% 装在一屏高度内的全景导航框选条 -->
         <div class="lcm-minimap-col" id="lcmMinimapCol">
-          <div class="lcm-mm-title">🗺️ 全景总览<br><span style="font-size:11.5px;color:#cbd5e1;font-weight:600;">(一屏框选头尾)</span></div>
+          <div class="lcm-mm-title">🗺️ 全景总览<br><span style="font-size:12px;color:#cbd5e1;font-weight:600;">(一屏快速拉头尾)</span></div>
           <div class="lcm-mm-track">
             <div class="lcm-mm-box" id="lcmMmBox" style="display:none;">
               <img id="lcmMmImg" alt="全景缩略">
@@ -2448,28 +2699,74 @@ body.theme-light .mx-io-btn{background:#f1f5f9;color:#1e293b;border-color:#cbd5e
             </div>
           </div>
         </div>
-        <!-- 右栏：完整展开到底的高清大图（支持上下无限滚动与边缘自动滚屏） -->
+        <!-- 右栏：完整展开到底的高清大图（点击图片即可定点放大/缩小 + 拖动上下裁切线 + 悬浮放大镜一键看成品大图） -->
         <div class="lcm-stage-wrap" id="lcmStageWrap">
-          <div class="lcm-loading" id="lcmLoading">正在生成整张完整超长图预览，请稍候…</div>
-          <div class="lcm-canvas-box" id="lcmCanvasBox" style="display:none;">
-            <img id="lcmPreviewImg" alt="长图预览">
-            <div class="lcm-mask-top" id="lcmMaskTop"></div>
-            <div class="lcm-mask-bot" id="lcmMaskBot"></div>
-            <div class="lcm-active-frame" id="lcmActiveFrame"></div>
-            <div class="lcm-handle" id="lcmHandleTop" style="top:0%;"><span class="lcm-h-pill">▲ 拖动调整起点</span></div>
-            <div class="lcm-handle" id="lcmHandleBot" style="top:100%;"><span class="lcm-h-pill">▼ 拖动调整终点</span></div>
+          <div class="lcm-loading" id="lcmLoading">正在生成整张完整高清长图预览，请稍候…</div>
+          <div class="lcm-stage-inner">
+            <div class="lcm-canvas-box" id="lcmCanvasBox" style="display:none;">
+              <img id="lcmPreviewImg" alt="长图预览">
+              <div class="lcm-mask-top" id="lcmMaskTop"></div>
+              <div class="lcm-mask-bot" id="lcmMaskBot"></div>
+              <div class="lcm-active-frame" id="lcmActiveFrame"></div>
+              <button type="button" class="lcm-float-loupe" id="lcmFloatLoupeBtn" title="点击放大镜查看当前框选区域的纯净成品大图">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+                <span>放大镜查看大图</span>
+              </button>
+              <div class="lcm-handle near-top" id="lcmHandleTop" style="top:0%;"><span class="lcm-h-pill">▲ 拖动调整起点</span></div>
+              <div class="lcm-handle near-bot" id="lcmHandleBot" style="top:100%;"><span class="lcm-h-pill">▼ 拖动调整终点</span></div>
+            </div>
           </div>
         </div>
       </div>
+
       <div class="lcm-foot">
-        <button type="button" class="lcm-btn" id="lcmResetBtn">↺ 恢复整张 0% ~ 100% 全选</button>
+        <div class="lcm-foot-left">
+          <button type="button" class="lcm-btn" id="lcmResetBtn">↺ 恢复 0%~100% 全选</button>
+          <button type="button" class="lcm-btn sub-dl" id="lcmSavePngBtn" title="确认选区并立即下载长图 PNG">↓ 直接存 PNG</button>
+          <button type="button" class="lcm-btn sub-dl" id="lcmSaveMp4Btn" title="确认选区并立即合成含动态视频的长图 MP4">🎬 直接导 MP4</button>
+        </div>
         <div class="lcm-foot-right">
-          <button type="button" class="lcm-btn pri" id="lcmOkBtn">✓ 确认选区</button>
-          <button type="button" class="lcm-btn dl" id="lcmSavePngBtn">↓ 直接存为长图 PNG</button>
-          <button type="button" class="lcm-btn vid" id="lcmSaveMp4Btn">🎬 导出含视频长图 MP4</button>
+          <button type="button" class="lcm-btn loupe" id="lcmInspectBtn" title="用放大镜查看已框选区域的纯净成品大图">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+            <span>放大镜查看大图</span>
+          </button>
+          <button type="button" class="lcm-btn done-main" id="lcmOkBtn" title="保存截取区域并关闭此弹窗，即可导出图片或视频">✓ 选好了</button>
         </div>
       </div>
     </div>
+  </div>
+</div>
+
+<!-- ============ 🔍 放大镜：已框选成品大图独立全屏检视层 ============ -->
+<div class="lzv-mask" id="lcmZoomPreviewMask" aria-hidden="true">
+  <div class="lzv-top">
+    <div class="lzv-title-grp">
+      <div class="lzv-title">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fcd34d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6M8 11h6"/></svg>
+        <span>所选区域成品大图预览</span>
+      </div>
+      <span class="lzv-meta" id="lzvMetaTxt">成品高清尺寸计算中…</span>
+    </div>
+    <div class="lzv-controls">
+      <button type="button" class="lzv-cbtn" id="lzvZoomOut" title="缩小大图">🔍－</button>
+      <span class="lzv-zlabel" id="lzvZoomLabel">100%</span>
+      <button type="button" class="lzv-cbtn" id="lzvZoomIn" title="放大检查字迹与头像细节">🔍＋</button>
+      <button type="button" class="lzv-cbtn" id="lzvZoomFit" title="将整张已选成品缩放到一屏内查看整体构图">🖼 一屏看全貌</button>
+      <button type="button" class="lzv-close-x" id="lzvCloseX" title="关闭大图预览返回">×</button>
+    </div>
+  </div>
+  <div class="lzv-body" id="lzvBody">
+    <div class="lzv-tip-pill" id="lzvTipPill">💡 此画面即为您框选后的最终导出效果（点击图片可放大 175% 检查细节，再点恢复 100%）</div>
+    <div class="lzv-loading" id="lzvLoading" style="display:none;">正在生成高清裁切大图…</div>
+    <div class="lzv-stage-row">
+      <div class="lzv-img-wrap" id="lzvImgWrap" style="width:620px;max-width:92vw;">
+        <img id="lzvImg" alt="已框选区域成品大图">
+      </div>
+    </div>
+  </div>
+  <div class="lzv-foot">
+    <button type="button" class="lzv-back-btn" id="lzvBackBtn">← 返回继续调整框选</button>
+    <button type="button" class="lzv-done-btn" id="lzvDoneBtn">✓ 选好了</button>
   </div>
 </div>
 
@@ -2904,7 +3201,10 @@ body.theme-light .mx-io-btn{background:#f1f5f9;color:#1e293b;border-color:#cbd5e
       <div class="long-area-box" id="longAreaBox">
         <div class="la-head">
           <div class="la-stat" id="lcStatTxt">已选：<b>全部完整对话</b></div>
-          <button type="button" class="btn-visual-crop" id="btnVisualCrop" title="可视化上下拖动裁切线，想截哪段就框哪段">✂️ 拖动画面裁切线自由选区</button>
+          <div class="la-head-btns">
+            <button type="button" class="btn-outside-loupe" id="btnOutsideLoupe" title="点击放大镜直接查看当前选定区域的成品高清大图">🔍 查看大图</button>
+            <button type="button" class="btn-visual-crop" id="btnVisualCrop" title="打开大尺寸预览工作台，点击图片放大缩小并上下拖动裁切线自由选区">✂️ 自由框选截取区域</button>
+          </div>
         </div>
         <div class="la-presets">
           <button type="button" class="la-pre-btn on" id="lcPreAll">📜 全部完整长图</button>
@@ -9387,18 +9687,114 @@ function applyUiBgTheme(mode, quiet){
     });
   }
 
-  /* ---- 4) 可视化超长图自由框选弹窗 (#longCropModal：左侧一屏全景缩略导航条 + 右侧完整高清滚动联动 + 边缘自动滚屏 + 百分比滑块) ---- */
+  /* ---- 4) 可视化超长图自由框选巨幕工作台 (#longCropModal：大视野 + 点击图片定点放大缩小 + 🔍放大镜看成品大图 + ✓选好了闭环) ---- */
   var lcmStage = $("lcmStageWrap"), lcmLoading = $("lcmLoading"), lcmBox = $("lcmCanvasBox"), lcmImg = $("lcmPreviewImg");
   var lcmMaskTop = $("lcmMaskTop"), lcmMaskBot = $("lcmMaskBot"), lcmFrame = $("lcmActiveFrame");
   var lcmHTop = $("lcmHandleTop"), lcmHBot = $("lcmHandleBot"), lcmDim = $("lcmDimInfo");
+  var lcmFloatLoupe = $("lcmFloatLoupeBtn"), lcmClickTip = $("lcmClickZoomTip");
   var lcmMmBox = $("lcmMmBox"), lcmMmImg = $("lcmMmImg");
   var lcmMmMaskTop = $("lcmMmMaskTop"), lcmMmMaskBot = $("lcmMmMaskBot"), lcmMmFrame = $("lcmMmFrame");
   var lcmMmHTop = $("lcmMmHTop"), lcmMmHBot = $("lcmMmHBot");
   var lcmAllMsgs = $("lcmAllMsgs"), lcmCkTop = $("lcmKeepTop"), lcmCkCard = $("lcmKeepCard"), lcmCkBot = $("lcmKeepBottom");
   var lcmRngTop = $("lcmRngTop"), lcmRngBot = $("lcmRngBot"), lcmValTop = $("lcmValTop"), lcmValBot = $("lcmValBot");
   var lcmBtnFit = $("lcmBtnFitToggle");
-  var _lcmFullW = 1170, _lcmFullH = 2532;
+  var lcmZoomRng = $("lcmZoomRng"), lcmZoomVal = $("lcmZoomVal"), lcmZoomInBtn = $("lcmZoomInBtn"), lcmZoomOutBtn = $("lcmZoomOutBtn");
+
+  /* 放大镜大图预览层 DOM */
+  var lzvMask = $("lcmZoomPreviewMask"), lzvBody = $("lzvBody"), lzvWrap = $("lzvImgWrap"), lzvImg = $("lzvImg");
+  var lzvMeta = $("lzvMetaTxt"), lzvLoading = $("lzvLoading"), lzvTip = $("lzvTipPill");
+  var lzvZoomLabel = $("lzvZoomLabel"), lzvZoomFitBtn = $("lzvZoomFit");
+
+  var _LCM_BASE_W = 560;
+  var _lcmZoomPct = 100;
   var _lcmFitAllMode = false;
+  var _lcmFullW = 1170, _lcmFullH = 2532;
+  var _lcmSourceCanvas = null;
+  var _lcmSourceKey = "";
+  var _lcmRenderSeq = 0;
+  var _lcmPreviewBlobUrl = "";
+  var _lzvBlobUrl = "";
+  var _lzvOpenedFromOutside = false;
+
+  /* 计算排除上下百分比裁切线后的源画布状态签名，确保修改任何文字/头像/媒体尺寸/主题后点外部放大镜自动重绘最新底图 */
+  function getLcmSourceSig(){
+    var lc = getNormLongCfg();
+    var lcBase = [lc.keepTop ? 1 : 0, lc.keepCard ? 1 : 0, lc.keepBottom ? 1 : 0, lc.rangeAll ? 1 : 0, lc.fromIdx, lc.toIdx].join(",");
+    var msgPart = (st.messages || []).map(function(m, i){
+      if(!m) return i;
+      return [i, m.type, m.side, m.text, m.bt, m.read, m.dur, m.lang, m.mediaScale || 100, m.img ? m.img.length : 0];
+    });
+    return shellSignature() + "|gm:" + (st.globalMediaScale || 100) + "|lcb:" + lcBase + "|m:" + JSON.stringify(msgPart);
+  }
+
+  /* 设置右侧长图画卷缩放比例（支持以点击位置为锚点丝滑缩放，点击的那句话稳停在鼠标原高度不乱跳） */
+  function applyLcmZoom(nextPct, anchor){
+    var pct = Math.max(45, Math.min(240, Math.round(Number(nextPct) || 100)));
+    _lcmZoomPct = pct;
+    if(_lcmFitAllMode && !(anchor && anchor.keepFit)){
+      _lcmFitAllMode = false;
+    }
+    if(lcmBox){
+      if(_lcmFitAllMode && lcmStage){
+        var fitH = Math.max(180, (lcmStage.clientHeight || 520) - 48);
+        lcmBox.style.setProperty("--lcm-fit-h", fitH + "px");
+      }
+      lcmBox.classList.toggle("fit-all-mode", _lcmFitAllMode);
+      lcmBox.classList.toggle("is-zoomed-in", !_lcmFitAllMode && pct > 115);
+      if(!_lcmFitAllMode){
+        lcmBox.style.width = Math.round(_LCM_BASE_W * pct / 100) + "px";
+      } else {
+        lcmBox.style.width = "";
+        if(lcmStage) lcmStage.scrollTop = 0;
+      }
+    }
+    if(lcmZoomRng) lcmZoomRng.value = pct;
+    if(lcmZoomVal) lcmZoomVal.textContent = _lcmFitAllMode ? "全览" : (pct + "%");
+    if(lcmBtnFit){
+      lcmBtnFit.classList.toggle("on", _lcmFitAllMode);
+      lcmBtnFit.textContent = _lcmFitAllMode ? "🔎 切回高清滚动" : "🖼 一屏看全图";
+    }
+    if(lcmClickTip){
+      lcmClickTip.textContent = (!_lcmFitAllMode && pct > 115)
+        ? ("🔍 已放大至 " + pct + "%（可精细拉线 · 再点长图缩回 100%）")
+        : "💡 点击长图可放大 165% 精修（再点缩回 100%）";
+    }
+    if(anchor && lcmStage && lcmBox && !_lcmFitAllMode){
+      var newH = lcmBox.offsetHeight || 0;
+      var newW = lcmBox.offsetWidth || 0;
+      if(newH > 0 && typeof anchor.ratioY === "number"){
+        var boxTopInStage = lcmBox.offsetTop || 20;
+        var desiredTop = boxTopInStage + (newH * anchor.ratioY) - anchor.stageOffsetY;
+        lcmStage.scrollTop = Math.max(0, Math.round(desiredTop));
+      }
+      if(newW > lcmStage.clientWidth && typeof anchor.ratioX === "number"){
+        var desiredLeft = (newW * anchor.ratioX) - (lcmStage.clientWidth * 0.5);
+        lcmStage.scrollLeft = Math.max(0, Math.round(desiredLeft));
+      }
+    }
+  }
+
+  function updateFloatLoupePos(){
+    if(!lcmFloatLoupe || !lcmBox) return;
+    var lc = getNormLongCfg();
+    var ct = lc.cropTopPct, cb = lc.cropBotPct;
+    var boxH = lcmBox.offsetHeight || 0;
+    if(boxH < 80 || _lcmFitAllMode){
+      lcmFloatLoupe.style.top = "calc(" + ct.toFixed(2) + "% + 14px)";
+      return;
+    }
+    var selTopPx = boxH * ct / 100;
+    var selBotPx = boxH * cb / 100;
+    var visTopPx = lcmStage ? Math.max(0, lcmStage.scrollTop - (lcmBox.offsetTop || 20) + 16) : 0;
+    var targetPx = Math.max(selTopPx + 18, visTopPx);
+    targetPx = Math.min(targetPx, Math.max(selTopPx + 6, selBotPx - 48));
+    lcmFloatLoupe.style.top = Math.round(targetPx) + "px";
+  }
+  if(lcmStage){
+    lcmStage.addEventListener("scroll", function(){
+      if(!_lcmFitAllMode) updateFloatLoupePos();
+    }, { passive: true });
+  }
 
   function syncLcmHandles(scrollTargetWhich){
     var lc = getNormLongCfg();
@@ -9408,8 +9804,15 @@ function applyUiBgTheme(mode, quiet){
     if(lcmMaskTop) lcmMaskTop.style.height = ctStr;
     if(lcmMaskBot) lcmMaskBot.style.height = cbInvStr;
     if(lcmFrame){ lcmFrame.style.top = ctStr; lcmFrame.style.bottom = cbInvStr; }
-    if(lcmHTop) lcmHTop.style.top = ctStr;
-    if(lcmHBot) lcmHBot.style.top = cbStr;
+    if(lcmHTop){
+      lcmHTop.style.top = ctStr;
+      lcmHTop.classList.toggle("near-top", ct < 3.5);
+    }
+    if(lcmHBot){
+      lcmHBot.style.top = cbStr;
+      lcmHBot.classList.toggle("near-bot", cb > 96.5);
+    }
+    updateFloatLoupePos();
     /* 左侧一屏全景总览遮罩与裁切线同步 */
     if(lcmMmMaskTop) lcmMmMaskTop.style.height = ctStr;
     if(lcmMmMaskBot) lcmMmMaskBot.style.height = cbInvStr;
@@ -9423,7 +9826,7 @@ function applyUiBgTheme(mode, quiet){
     if(lcmValBot) lcmValBot.textContent = Math.round(cb) + "%";
     if(lcmDim){
       var estH = Math.max(60, Math.round(_lcmFullH * (cb - ct) / 100));
-      lcmDim.textContent = "预计导出高清尺寸：" + _lcmFullW + " × " + estH + " px（已选 " + Math.round(ct) + "% ~ " + Math.round(cb) + "%）";
+      lcmDim.textContent = "预计成品尺寸：" + _lcmFullW + " × " + estH + " px（已选 " + Math.round(ct) + "% ~ " + Math.round(cb) + "%）";
     }
     /* 当在左侧全景条或顶部滑块拖动时，右侧高清大图自动同步跟随滚到当前裁切线位置，看清具体切在哪句话 */
     if(scrollTargetWhich && lcmStage && lcmBox && !_lcmFitAllMode){
@@ -9431,39 +9834,71 @@ function applyUiBgTheme(mode, quiet){
       var stageH = lcmStage.clientHeight || 0;
       if(boxH > stageH){
         var targetPct = (scrollTargetWhich === "top") ? ct : cb;
-        var targetY = (boxH * targetPct / 100) - (stageH * 0.48);
-        lcmStage.scrollTop = Math.max(0, Math.min(boxH - stageH + 44, Math.round(targetY)));
+        var boxTop = lcmBox.offsetTop || 20;
+        var targetY = boxTop + (boxH * targetPct / 100) - (stageH * 0.48);
+        lcmStage.scrollTop = Math.max(0, Math.min(boxH - stageH + 80, Math.round(targetY)));
       }
     }
   }
 
+  function renderLcmSourceCanvas(){
+    var expectedKey = getLcmSourceSig();
+    return capturePhoneCanvas({ forceLong: true, ignoreCrop: true, previewScale: 2.2 }).then(function(cv){
+      var expSc = cv._exportedScale || 2.2;
+      var rawDomH = cv.height / expSc;
+      var formalSc = Math.min(3, Math.max(0.55, Math.floor((14800 / Math.max(1, rawDomH)) * 100) / 100));
+      _lcmFullW = Math.round((cv.width / expSc) * formalSc);
+      _lcmFullH = Math.round(rawDomH * formalSc);
+      _lcmSourceCanvas = cv;
+      _lcmSourceKey = expectedKey;
+      return cv;
+    });
+  }
+
   function refreshLcmPreview(){
     if(!lcmLoading || !lcmBox || !lcmImg) return;
+    var reqId = ++_lcmRenderSeq;
     var lc = getNormLongCfg();
     if(lcmAllMsgs) lcmAllMsgs.checked = !!lc.rangeAll;
     if(lcmCkTop) lcmCkTop.checked = lc.keepTop;
     if(lcmCkCard) lcmCkCard.checked = lc.keepCard;
     if(lcmCkBot) lcmCkBot.checked = lc.keepBottom;
     lcmLoading.style.display = "";
-    lcmLoading.textContent = "正在生成整张完整超长图预览，请稍候…";
+    lcmLoading.textContent = "正在生成整张完整高清长图预览，请稍候…";
     lcmBox.style.display = "none";
     if(lcmMmBox) lcmMmBox.style.display = "none";
-    capturePhoneCanvas({ forceLong: true, ignoreCrop: true, previewScale: 1.5 }).then(function(cv){
-      var expSc = cv._exportedScale || 1.5;
-      var rawDomH = cv.height / expSc;
-      var formalSc = Math.min(3, Math.max(0.55, Math.floor((14800 / Math.max(1, rawDomH)) * 100) / 100));
-      _lcmFullW = Math.round((cv.width / expSc) * formalSc);
-      _lcmFullH = Math.round(rawDomH * formalSc);
-      var dataUrl = cv.toDataURL("image/jpeg", 0.86);
-      if(lcmMmImg) lcmMmImg.src = dataUrl;
-      lcmImg.onload = function(){
-        lcmLoading.style.display = "none";
-        lcmBox.style.display = "inline-block";
-        if(lcmMmBox) lcmMmBox.style.display = "";
-        syncLcmHandles(null);
-      };
-      lcmImg.src = dataUrl;
+    renderLcmSourceCanvas().then(function(cv){
+      if(reqId !== _lcmRenderSeq) return;
+      function mountUrl(url, isBlobUrl){
+        if(reqId !== _lcmRenderSeq){
+          if(isBlobUrl){ try{ URL.revokeObjectURL(url); }catch(e){} }
+          return;
+        }
+        if(_lcmPreviewBlobUrl && _lcmPreviewBlobUrl !== url){
+          try{ URL.revokeObjectURL(_lcmPreviewBlobUrl); }catch(e){}
+        }
+        _lcmPreviewBlobUrl = isBlobUrl ? url : "";
+        if(lcmMmImg) lcmMmImg.src = url;
+        lcmImg.onload = function(){
+          if(reqId !== _lcmRenderSeq) return;
+          lcmLoading.style.display = "none";
+          lcmBox.style.display = "inline-block";
+          if(lcmMmBox) lcmMmBox.style.display = "";
+          applyLcmZoom(_lcmZoomPct, { keepFit: _lcmFitAllMode });
+          syncLcmHandles(null);
+        };
+        lcmImg.src = url;
+      }
+      if(cv.toBlob){
+        cv.toBlob(function(blob){
+          if(blob) mountUrl(URL.createObjectURL(blob), true);
+          else mountUrl(cv.toDataURL("image/jpeg", 0.90), false);
+        }, "image/jpeg", 0.90);
+      } else {
+        mountUrl(cv.toDataURL("image/jpeg", 0.90), false);
+      }
     }).catch(function(err){
+      if(reqId !== _lcmRenderSeq) return;
       lcmLoading.textContent = "预览加载失败：" + (err && err.message ? err.message : "请关闭后重试");
     });
   }
@@ -9472,7 +9907,7 @@ function applyUiBgTheme(mode, quiet){
     if(!st.longShot){
       st.longShot = true;
     }
-    /* 若用户之前在迷你消息条上只点了一半（单条未选终点），打开自由框选时自动恢复展示全部完整消息，避免只看到一小截！ */
+    /* 若用户之前在迷你消息条上只点了一半（单条未选终点），打开自由框选时自动恢复展示全部完整消息 */
     var cfg = ensureLongCfgObj();
     if(_pickFirstIdx !== null || (cfg.fromIdx === cfg.toIdx && (st.messages || []).length > 1)){
       _pickFirstIdx = null;
@@ -9481,13 +9916,303 @@ function applyUiBgTheme(mode, quiet){
       cfg.toIdx = Math.max(0, (st.messages || []).length - 1);
       if(clickHint) clickHint.textContent = "";
     }
+    _lcmFitAllMode = false;
+    /* 根据视口宽度智能确定 100% 舒适大画卷基准宽（窄屏手机自适应收窄以免溢出，大屏保持 560px 宽敞高清） */
+    _lcmZoomPct = 100;
     syncLongAreaUI();
     save();
     openModal("longCropModal");
+    var vw = window.innerWidth || 1280;
+    var stageAvailW = (lcmStage && lcmStage.clientWidth) ? (lcmStage.clientWidth - 24) : (vw - 90);
+    _LCM_BASE_W = Math.min(560, Math.max(210, stageAvailW));
+    applyLcmZoom(100, null);
+    syncLcmHandles(null);
     refreshLcmPreview();
   }
   if($("btnOpenLongCrop")) $("btnOpenLongCrop").addEventListener("click", openLongVisualCropper);
   if($("btnVisualCrop")) $("btnVisualCrop").addEventListener("click", openLongVisualCropper);
+
+  /* ---- 点击右侧长图直接定点放大 / 缩小进行精细截取 ---- */
+  var _imgTapDown = null;
+  if(lcmBox){
+    lcmBox.addEventListener("pointerdown", function(e){
+      if(e.button !== 0 && e.pointerType === "mouse") return;
+      if(e.target && e.target.closest && (e.target.closest(".lcm-handle") || e.target.closest(".lcm-float-loupe"))) return;
+      _imgTapDown = {
+        x: e.clientX,
+        y: e.clientY,
+        t: Date.now(),
+        scrollTop: lcmStage ? lcmStage.scrollTop : 0,
+        scrollLeft: lcmStage ? lcmStage.scrollLeft : 0
+      };
+    });
+    lcmBox.addEventListener("pointerup", function(e){
+      if(!_imgTapDown) return;
+      var d = _imgTapDown;
+      _imgTapDown = null;
+      if(_dragState) return;
+      if(e.target && e.target.closest && (e.target.closest(".lcm-handle") || e.target.closest(".lcm-float-loupe"))) return;
+      var dx = Math.abs(e.clientX - d.x), dy = Math.abs(e.clientY - d.y), dt = Date.now() - d.t;
+      var sDiff = lcmStage ? Math.abs(lcmStage.scrollTop - d.scrollTop) : 0;
+      if(dx > 7 || dy > 7 || dt > 650 || sDiff > 10) return;
+      var rect = lcmBox.getBoundingClientRect();
+      var stRect = lcmStage ? lcmStage.getBoundingClientRect() : rect;
+      var ratioY = rect.height > 0 ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
+      var ratioX = rect.width > 0 ? Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) : 0.5;
+      var stageLocalH = lcmStage ? lcmStage.clientHeight : stRect.height;
+      var stageOffsetY = stRect.height > 0 ? ((e.clientY - stRect.top) / stRect.height) * stageLocalH : (stageLocalH * 0.5);
+      /* 若当前在全览模式或未放大(<=115%)，点击即定点放大至 165%；若已放大，再点即定点缩回 100% */
+      var targetZoom = (_lcmFitAllMode || _lcmZoomPct <= 115) ? 165 : 100;
+      _lcmFitAllMode = false;
+      applyLcmZoom(targetZoom, { ratioY: ratioY, ratioX: ratioX, stageOffsetY: stageOffsetY });
+    });
+  }
+
+  /* 工具栏缩放按钮、滑块、一屏看全图 & Ctrl+滚轮无级定点缩放 */
+  if(lcmZoomRng){
+    lcmZoomRng.addEventListener("input", function(){
+      _lcmFitAllMode = false;
+      var stH = lcmStage ? lcmStage.clientHeight : 400;
+      var curMidRatio = 0.35;
+      if(lcmStage && lcmBox && lcmBox.offsetHeight > 0){
+        curMidRatio = Math.max(0, Math.min(1, (lcmStage.scrollTop + stH * 0.5 - (lcmBox.offsetTop || 20)) / lcmBox.offsetHeight));
+      }
+      applyLcmZoom(parseInt(this.value, 10) || 100, { ratioY: curMidRatio, ratioX: 0.5, stageOffsetY: stH * 0.5 });
+    });
+  }
+  function stepLcmZoom(delta){
+    var base = _lcmFitAllMode ? 100 : _lcmZoomPct;
+    _lcmFitAllMode = false;
+    var stH = lcmStage ? lcmStage.clientHeight : 400;
+    var curMidRatio = 0.35;
+    if(lcmStage && lcmBox && lcmBox.offsetHeight > 0){
+      curMidRatio = Math.max(0, Math.min(1, (lcmStage.scrollTop + stH * 0.5 - (lcmBox.offsetTop || 20)) / lcmBox.offsetHeight));
+    }
+    applyLcmZoom(base + delta, { ratioY: curMidRatio, ratioX: 0.5, stageOffsetY: stH * 0.5 });
+  }
+  if(lcmZoomInBtn) lcmZoomInBtn.addEventListener("click", function(){ stepLcmZoom(25); });
+  if(lcmZoomOutBtn) lcmZoomOutBtn.addEventListener("click", function(){ stepLcmZoom(-25); });
+  if(lcmStage){
+    lcmStage.addEventListener("wheel", function(e){
+      if(!e.ctrlKey && !e.metaKey) return;
+      e.preventDefault();
+      var rect = lcmBox ? lcmBox.getBoundingClientRect() : null;
+      var stRect = lcmStage.getBoundingClientRect();
+      var ratioY = (rect && rect.height > 0) ? Math.max(0, Math.min(1, (e.clientY - rect.top) / rect.height)) : 0.5;
+      var stageLocalH = lcmStage.clientHeight || stRect.height;
+      var stageOffsetY = stRect.height > 0 ? ((e.clientY - stRect.top) / stRect.height) * stageLocalH : (stageLocalH * 0.5);
+      _lcmFitAllMode = false;
+      applyLcmZoom(_lcmZoomPct + (e.deltaY < 0 ? 15 : -15), { ratioY: ratioY, ratioX: 0.5, stageOffsetY: stageOffsetY });
+    }, { passive: false });
+  }
+
+  if(lcmBtnFit){
+    lcmBtnFit.addEventListener("click", function(){
+      _lcmFitAllMode = !_lcmFitAllMode;
+      applyLcmZoom(_lcmZoomPct, { keepFit: _lcmFitAllMode });
+    });
+  }
+
+  /* ---- 🔍 放大镜：查看已框选区域的纯净成品大图 (#lcmZoomPreviewMask) ---- */
+  var _lzvZoomPct = 100;
+  var _lzvFitScreen = false;
+  var _LZV_BASE_W = 620;
+
+  function applyLzvZoom(pct, fitMode, anchor){
+    _lzvFitScreen = !!fitMode;
+    _lzvZoomPct = Math.max(45, Math.min(250, Math.round(Number(pct) || 100)));
+    if(lzvWrap){
+      lzvWrap.classList.toggle("fit-screen", _lzvFitScreen);
+      lzvWrap.classList.toggle("is-zoomed", !_lzvFitScreen && _lzvZoomPct > 115);
+      if(_lzvFitScreen){
+        if(lzvBody){
+          var lfitH = Math.max(240, (lzvBody.clientHeight || 580) - 72);
+          lzvWrap.style.setProperty("--lzv-fit-h", lfitH + "px");
+          lzvBody.scrollTop = 0;
+        }
+        lzvWrap.style.width = "";
+        lzvWrap.style.maxWidth = "94vw";
+      } else {
+        var w = Math.round(_LZV_BASE_W * _lzvZoomPct / 100);
+        lzvWrap.style.width = w + "px";
+        lzvWrap.style.maxWidth = _lzvZoomPct > 105 ? "none" : "100%";
+      }
+    }
+    if(lzvZoomLabel) lzvZoomLabel.textContent = _lzvFitScreen ? "全貌" : (_lzvZoomPct + "%");
+    if(lzvZoomFitBtn){
+      lzvZoomFitBtn.classList.toggle("on", _lzvFitScreen);
+      lzvZoomFitBtn.textContent = _lzvFitScreen ? "🔎 切回 100% 高清" : "🖼 一屏看全貌";
+    }
+    if(lzvTip){
+      lzvTip.textContent = (!_lzvFitScreen && _lzvZoomPct > 115)
+        ? ("🔍 已放大至 " + _lzvZoomPct + "% 检视成品细节（再次点击大图可缩回 100%）")
+        : "💡 此画面即为您框选后的最终导出效果（点击图片可放大 175% 检查细节，满意直接点下方「✓ 选好了」）";
+    }
+    if(anchor && lzvBody && lzvWrap && !_lzvFitScreen){
+      var nh = lzvWrap.offsetHeight || 0;
+      if(nh > 0 && typeof anchor.ratioY === "number"){
+        var topOff = lzvWrap.offsetTop || 40;
+        lzvBody.scrollTop = Math.max(0, Math.round(topOff + nh * anchor.ratioY - anchor.bodyOffsetY));
+      }
+    }
+  }
+
+  function buildCroppedPreviewFromSource(srcCv){
+    var lc = getNormLongCfg();
+    var ct = lc.cropTopPct, cb = lc.cropBotPct;
+    var y0 = Math.max(0, Math.round(srcCv.height * ct / 100));
+    var y1 = Math.min(srcCv.height, Math.round(srcCv.height * cb / 100));
+    var ch = Math.max(36, y1 - y0);
+    var out = document.createElement("canvas");
+    out.width = srcCv.width;
+    out.height = ch;
+    out.getContext("2d").drawImage(srcCv, 0, y0, srcCv.width, ch, 0, 0, srcCv.width, ch);
+    return { canvas: out, ct: ct, cb: cb };
+  }
+
+  function openLzvLightbox(fromOutside){
+    if(!lzvMask || !lzvImg || !lzvWrap) return;
+    _lzvOpenedFromOutside = !!fromOutside;
+    if(!st.longShot){
+      st.longShot = true;
+      syncLongAreaUI();
+      save();
+    }
+    var vw = window.innerWidth || 1280;
+    _LZV_BASE_W = vw < 680 ? Math.max(240, vw - 36) : 620;
+    lzvMask.classList.add("show");
+    lzvMask.setAttribute("aria-hidden", "false");
+    if($("lzvBackBtn")){
+      $("lzvBackBtn").textContent = fromOutside ? "✂️ 打开自由框选微调" : "← 返回继续调整框选";
+    }
+    applyLzvZoom(100, false, null);
+
+    function showCroppedFrom(srcCv){
+      var res = buildCroppedPreviewFromSource(srcCv);
+      var estH = Math.max(60, Math.round(_lcmFullH * (res.cb - res.ct) / 100));
+      if(lzvMeta){
+        lzvMeta.textContent = "成品高清尺寸：" + _lcmFullW + " × " + estH + " px · 已截取 " + Math.round(res.ct) + "% ~ " + Math.round(res.cb) + "%";
+      }
+      function mountCropped(url, isBlob){
+        if(_lzvBlobUrl && _lzvBlobUrl !== url){
+          try{ URL.revokeObjectURL(_lzvBlobUrl); }catch(e){}
+        }
+        _lzvBlobUrl = isBlob ? url : "";
+        lzvImg.onload = function(){
+          if(lzvLoading) lzvLoading.style.display = "none";
+          lzvWrap.style.display = "inline-block";
+          if(lzvBody) lzvBody.scrollTop = 0;
+        };
+        lzvImg.src = url;
+      }
+      if(res.canvas.toBlob){
+        res.canvas.toBlob(function(blob){
+          if(blob) mountCropped(URL.createObjectURL(blob), true);
+          else mountCropped(res.canvas.toDataURL("image/png"), false);
+        }, "image/png");
+      } else {
+        mountCropped(res.canvas.toDataURL("image/png"), false);
+      }
+    }
+
+    var curSig = getLcmSourceSig();
+    if(_lcmSourceCanvas && _lcmSourceKey === curSig){
+      if(lzvLoading) lzvLoading.style.display = "none";
+      lzvWrap.style.display = "inline-block";
+      showCroppedFrom(_lcmSourceCanvas);
+    } else {
+      lzvWrap.style.display = "none";
+      if(lzvLoading){
+        lzvLoading.style.display = "";
+        lzvLoading.textContent = "正在生成所选区域高清成品大图，请稍候…";
+      }
+      renderLcmSourceCanvas().then(function(cv){
+        showCroppedFrom(cv);
+      }).catch(function(err){
+        if(lzvLoading) lzvLoading.textContent = "大图生成失败：" + (err && err.message ? err.message : "请重试");
+      });
+    }
+  }
+
+  function closeLzvLightbox(){
+    if(!lzvMask) return;
+    lzvMask.classList.remove("show");
+    lzvMask.setAttribute("aria-hidden", "true");
+  }
+
+  /* 三个放大镜入口：选区右上角悬浮放大镜 / 工具栏放大镜 / 底栏放大镜 / 主页面导出面板外部放大镜 */
+  if(lcmFloatLoupe){
+    lcmFloatLoupe.addEventListener("click", function(e){
+      e.preventDefault(); e.stopPropagation();
+      openLzvLightbox(false);
+    });
+  }
+  if($("lcmToolbarLoupeBtn")){
+    $("lcmToolbarLoupeBtn").addEventListener("click", function(){ openLzvLightbox(false); });
+  }
+  if($("lcmInspectBtn")){
+    $("lcmInspectBtn").addEventListener("click", function(){ openLzvLightbox(false); });
+  }
+  if($("btnOutsideLoupe")){
+    $("btnOutsideLoupe").addEventListener("click", function(){ openLzvLightbox(true); });
+  }
+  if($("lzvCloseX")) $("lzvCloseX").addEventListener("click", closeLzvLightbox);
+  if($("lzvBackBtn")){
+    $("lzvBackBtn").addEventListener("click", function(){
+      var wasOutside = _lzvOpenedFromOutside;
+      closeLzvLightbox();
+      if(wasOutside){
+        var modalEl = $("longCropModal");
+        if(!modalEl || !modalEl.classList.contains("show")){
+          openLongVisualCropper();
+        }
+      }
+    });
+  }
+  if(lzvMask){
+    lzvMask.addEventListener("click", function(e){
+      if(e.target === lzvMask || e.target === lzvBody) closeLzvLightbox();
+    });
+  }
+
+  /* 在放大镜大图层内点击图片同样支持 100% ↔ 175% 定点放大/缩小检视 */
+  var _lzvTap = null;
+  if(lzvWrap){
+    lzvWrap.addEventListener("pointerdown", function(e){
+      if(e.button !== 0 && e.pointerType === "mouse") return;
+      _lzvTap = { x: e.clientX, y: e.clientY, t: Date.now() };
+    });
+    lzvWrap.addEventListener("pointerup", function(e){
+      if(!_lzvTap) return;
+      var d = _lzvTap; _lzvTap = null;
+      if(Math.abs(e.clientX - d.x) > 7 || Math.abs(e.clientY - d.y) > 7 || (Date.now() - d.t) > 650) return;
+      var r = lzvWrap.getBoundingClientRect();
+      var br = lzvBody ? lzvBody.getBoundingClientRect() : r;
+      var ratioY = r.height > 0 ? Math.max(0, Math.min(1, (e.clientY - r.top) / r.height)) : 0.5;
+      var bodyLocalH = lzvBody ? lzvBody.clientHeight : br.height;
+      var bodyOffsetY = br.height > 0 ? ((e.clientY - br.top) / br.height) * bodyLocalH : (bodyLocalH * 0.5);
+      var nextZ = (_lzvFitScreen || _lzvZoomPct <= 115) ? 175 : 100;
+      applyLzvZoom(nextZ, false, { ratioY: ratioY, bodyOffsetY: bodyOffsetY });
+    });
+  }
+  if($("lzvZoomIn")) $("lzvZoomIn").addEventListener("click", function(){ applyLzvZoom((_lzvFitScreen ? 100 : _lzvZoomPct) + 30, false, null); });
+  if($("lzvZoomOut")) $("lzvZoomOut").addEventListener("click", function(){ applyLzvZoom((_lzvFitScreen ? 100 : _lzvZoomPct) - 30, false, null); });
+  if(lzvZoomFitBtn){
+    lzvZoomFitBtn.addEventListener("click", function(){
+      if(_lzvFitScreen) applyLzvZoom(100, false, null);
+      else applyLzvZoom(_lzvZoomPct, true, null);
+    });
+  }
+
+  /* Esc 键捕获阶段分层关闭：放大镜大图打开时按 Esc 仅退回框选工作台，不误关下层框选弹窗 */
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" && lzvMask && lzvMask.classList.contains("show")){
+      e.stopPropagation();
+      e.stopImmediatePropagation();
+      e.preventDefault();
+      closeLzvLightbox();
+    }
+  }, true);
 
   if(lcmAllMsgs){
     lcmAllMsgs.addEventListener("change", function(){
@@ -9514,14 +10239,6 @@ function applyUiBgTheme(mode, quiet){
       refreshLcmPreview();
     });
   });
-
-  if(lcmBtnFit){
-    lcmBtnFit.addEventListener("click", function(){
-      _lcmFitAllMode = !_lcmFitAllMode;
-      if(lcmBox) lcmBox.classList.toggle("fit-all-mode", _lcmFitAllMode);
-      lcmBtnFit.textContent = _lcmFitAllMode ? "🔎 右侧：一屏全景视图" : "🔎 右侧：高清滚动视图";
-    });
-  }
 
   /* 顶部起止百分比滑块实时联动 */
   if(lcmRngTop){
@@ -9569,12 +10286,12 @@ function applyUiBgTheme(mode, quiet){
       }
       var sr = lcmStage.getBoundingClientRect();
       var y = _dragState.lastY;
-      var edgeZone = 54;
+      var edgeZone = 58;
       var delta = 0;
       if(y < sr.top + edgeZone){
-        delta = -Math.max(4, Math.round((sr.top + edgeZone - y) * 0.42));
+        delta = -Math.max(4, Math.round((sr.top + edgeZone - y) * 0.45));
       } else if(y > sr.bottom - edgeZone){
-        delta = Math.max(4, Math.round((y - (sr.bottom - edgeZone)) * 0.42));
+        delta = Math.max(4, Math.round((y - (sr.bottom - edgeZone)) * 0.45));
       }
       if(delta !== 0){
         lcmStage.scrollTop += delta;
@@ -9641,25 +10358,52 @@ function applyUiBgTheme(mode, quiet){
       cfg.rangeAll = true; cfg.keepTop = true; cfg.keepCard = true; cfg.keepBottom = true;
       syncLcmHandles(); syncLongAreaUI(); save();
       refreshLcmPreview();
-      toast("已恢复整张长图 100% 范围");
+      toast("已恢复整张长图 0% ~ 100% 完整范围");
     });
   }
-  if($("lcmOkBtn")){
-    $("lcmOkBtn").addEventListener("click", function(){
-      closeModal("longCropModal");
-      syncLongAreaUI();
-      toast("长图截取区域已确认，点击保存或扫码即可导出所选区域");
+
+  /* 「✓ 选好了」闭环：一键关闭大图层与框选弹窗，保存所选区域，定位并高亮导出按钮引导立即导出 */
+  function confirmCropSelectionAndClose(){
+    closeLzvLightbox();
+    closeModal("longCropModal");
+    syncLongAreaUI();
+    save();
+    var btnP = $("btnPNG"), btnR = $("btnREC");
+    if(btnP){
+      try{
+        var r = btnP.getBoundingClientRect();
+        if(r.top < 60 || r.bottom > window.innerHeight){
+          btnP.scrollIntoView({ behavior: "smooth", block: "center" });
+        }
+      }catch(e){}
+    }
+    [btnP, btnR].forEach(function(b){
+      if(!b) return;
+      b.classList.remove("export-ready-pulse");
+      void b.offsetWidth;
+      b.classList.add("export-ready-pulse");
+      clearTimeout(b._epTm);
+      b._epTm = setTimeout(function(){ b.classList.remove("export-ready-pulse"); }, 2700);
     });
+    var lc = getNormLongCfg();
+    toast("✓ 截取区域已选好（" + Math.round(lc.cropTopPct) + "% ~ " + Math.round(lc.cropBotPct) + "%）！点击下方「保存为 PNG 长图」或「导出长图 MP4」即可立即导出");
   }
+  if($("lcmOkBtn")) $("lcmOkBtn").addEventListener("click", confirmCropSelectionAndClose);
+  if($("lzvDoneBtn")) $("lzvDoneBtn").addEventListener("click", confirmCropSelectionAndClose);
+
   if($("lcmSavePngBtn")){
     $("lcmSavePngBtn").addEventListener("click", function(){
+      closeLzvLightbox();
       closeModal("longCropModal");
+      syncLongAreaUI(); save();
       exportLongPngNow($("btnPNG"));
     });
   }
   if($("lcmSaveMp4Btn")){
     $("lcmSaveMp4Btn").addEventListener("click", function(){
+      closeLzvLightbox();
       closeModal("longCropModal");
+      syncLongAreaUI(); save();
       exportLongDynamicVideo(false);
     });
   }
