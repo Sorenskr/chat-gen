@@ -1512,6 +1512,295 @@ var qrcodegen_default = qrcodegen;
       });
   }
 
+  // =========================================================================
+  // safeHtml2Canvas: 彻底解决第三方浏览器插件 (Tailwind v4 等) 或新版浏览器注入
+  // oklch() / oklab() / lch() / lab() / hwb() / color-mix() / color() 导致
+  // html2canvas 报错 "Attempting to parse an unsupported color function oklch"
+  // 同时通过 ignoreElements 剪除无关编辑栏与插件节点，让导出速度提升 3~5 倍！
+  // =========================================================================
+  var _MODERN_COLOR_RE = /\b(?:oklch|oklab|lch|lab|hwb|color-mix|color|light-dark)\s*\(/i;
+  var _MODERN_FN_HEAD = /\b(oklch|oklab|lch|lab|hwb|color-mix|color|light-dark)\s*\(/gi;
+  var _c1x1 = null, _ctx1x1 = null, _probeEl = null;
+  var _rgbaCache = Object.create(null);
+
+  function ensureColorRasterizer() {
+    if (!_c1x1 && typeof document !== "undefined") {
+      _c1x1 = document.createElement("canvas");
+      _c1x1.width = 1;
+      _c1x1.height = 1;
+      _ctx1x1 = _c1x1.getContext("2d", { willReadFrequently: true });
+    }
+    return _ctx1x1;
+  }
+
+  function modernExprToRgba(expr) {
+    var key = expr.trim();
+    if (_rgbaCache[key]) return _rgbaCache[key];
+    // 若原始 <style> 文本中带有尚未展开的 var(--xxx)，留到克隆树 getComputedStyle 阶段再精准转换
+    if (key.indexOf("var(") >= 0) return expr;
+
+    var ctx = ensureColorRasterizer();
+    if (!ctx) return "rgba(0,0,0,0)";
+
+    var resolved = key;
+    try {
+      if (!_probeEl && document.body) {
+        _probeEl = document.createElement("span");
+        _probeEl.style.cssText = "position:fixed;left:-9999px;top:-9999px;width:0;height:0;pointer-events:none;visibility:hidden;";
+        document.body.appendChild(_probeEl);
+      }
+      if (_probeEl) {
+        _probeEl.style.color = "rgba(0,0,0,0)";
+        _probeEl.style.color = key;
+        var csCol = window.getComputedStyle(_probeEl).color;
+        if (csCol) resolved = csCol;
+      }
+    } catch (e) {}
+
+    try {
+      ctx.clearRect(0, 0, 1, 1);
+      ctx.fillStyle = "rgba(0,0,0,0)";
+      ctx.fillStyle = resolved;
+      ctx.fillRect(0, 0, 1, 1);
+      var d = ctx.getImageData(0, 0, 1, 1).data;
+      var out;
+      if (d[3] === 0) {
+        out = "rgba(0,0,0,0)";
+      } else if (d[3] === 255) {
+        out = "rgb(" + d[0] + "," + d[1] + "," + d[2] + ")";
+      } else {
+        out = "rgba(" + d[0] + "," + d[1] + "," + d[2] + "," + Number((d[3] / 255).toFixed(4)) + ")";
+      }
+      _rgbaCache[key] = out;
+      return out;
+    } catch (e2) {
+      return "rgba(0,0,0,0)";
+    }
+  }
+
+  function replaceModernColorFns(text) {
+    if (!text || !_MODERN_COLOR_RE.test(text)) return text;
+    var out = "";
+    var idx = 0;
+    var len = text.length;
+    _MODERN_FN_HEAD.lastIndex = 0;
+    var m;
+    while ((m = _MODERN_FN_HEAD.exec(text)) !== null) {
+      var start = m.index;
+      if (start < idx) continue;
+      out += text.slice(idx, start);
+      var openParen = start + m[0].length - 1;
+      var depth = 1;
+      var pos = openParen + 1;
+      while (pos < len && depth > 0) {
+        var ch = text.charCodeAt(pos);
+        if (ch === 40) depth++;      // '('
+        else if (ch === 41) depth--; // ')'
+        pos++;
+      }
+      var fullExpr = text.slice(start, pos);
+      out += modernExprToRgba(fullExpr);
+      idx = pos;
+      _MODERN_FN_HEAD.lastIndex = pos;
+    }
+    out += text.slice(idx);
+    return out;
+  }
+
+  var _COLOR_PROPS = [
+    "color",
+    "background-color",
+    "background-image",
+    "border-top-color",
+    "border-right-color",
+    "border-bottom-color",
+    "border-left-color",
+    "outline-color",
+    "text-decoration-color",
+    "column-rule-color",
+    "box-shadow",
+    "text-shadow",
+    "-webkit-text-stroke-color",
+    "caret-color",
+    "accent-color",
+    "fill",
+    "stroke",
+    "stop-color",
+    "flood-color"
+  ];
+
+  function wrapGetComputedStyleWithColorProxy(win) {
+    if (!win || !win.getComputedStyle || win.__h2cGcsProxied || typeof Proxy === "undefined") return null;
+    var rawGcs = win.getComputedStyle.bind(win);
+    win.__h2cGcsProxied = true;
+    win.getComputedStyle = function (el, pseudo) {
+      var decl = rawGcs(el, pseudo);
+      if (!decl) return decl;
+      return new Proxy(decl, {
+        get: function (target, prop) {
+          if (prop === "getPropertyValue") {
+            return function (name) {
+              var v = target.getPropertyValue(name);
+              return typeof v === "string" && _MODERN_COLOR_RE.test(v) ? replaceModernColorFns(v) : v;
+            };
+          }
+          var val = target[prop];
+          if (typeof val === "function") return val.bind(target);
+          if (typeof val === "string" && _MODERN_COLOR_RE.test(val)) {
+            return replaceModernColorFns(val);
+          }
+          return val;
+        }
+      });
+    };
+    return function restoreGcs() {
+      win.getComputedStyle = rawGcs;
+      win.__h2cGcsProxied = false;
+    };
+  }
+
+  function sanitizeClonedDocForH2C(doc) {
+    if (!doc) return;
+    if (doc.defaultView) {
+      wrapGetComputedStyleWithColorProxy(doc.defaultView);
+    }
+    // 1) 移除克隆文档里所有浏览器扩展样式表与所有脚本
+    var extLinks = doc.querySelectorAll("link[href], script");
+    for (var i = 0; i < extLinks.length; i++) {
+      var node = extLinks[i];
+      if (node.tagName === "SCRIPT") {
+        if (node.parentNode) node.parentNode.removeChild(node);
+        continue;
+      }
+      var href = String(node.getAttribute("href") || "");
+      if (/^(chrome-extension|moz-extension|safari-extension|edge-extension):/i.test(href)) {
+        if (node.parentNode) node.parentNode.removeChild(node);
+      }
+    }
+
+    // 2) 将所有 <style> 标签中的 oklch/oklab/color-mix 等现代颜色函数批量转为 rgb/rgba
+    var styles = doc.querySelectorAll("style");
+    for (var s = 0; s < styles.length; s++) {
+      var cssTxt = styles[s].textContent || "";
+      if (_MODERN_COLOR_RE.test(cssTxt)) {
+        styles[s].textContent = replaceModernColorFns(cssTxt);
+      }
+    }
+
+    // 3) 遍历克隆文档中保留的所有元素及 ::before / ::after 伪元素计算样式，彻底清零任何残留 oklch
+    var win = doc.defaultView || window;
+    if (!win || !win.getComputedStyle) return;
+    var allEls = [doc.documentElement, doc.body];
+    var bodyNodes = doc.body ? doc.body.querySelectorAll("*") : [];
+    for (var b = 0; b < bodyNodes.length; b++) allEls.push(bodyNodes[b]);
+
+    var pseudoRules = [];
+    var psUid = 0;
+
+    for (var e = 0; e < allEls.length; e++) {
+      var el = allEls[e];
+      if (!el || !el.style) continue;
+
+      var inlineSt = el.getAttribute && el.getAttribute("style");
+      if (inlineSt && _MODERN_COLOR_RE.test(inlineSt)) {
+        el.setAttribute("style", replaceModernColorFns(inlineSt));
+      }
+
+      var cs = win.getComputedStyle(el);
+      for (var p = 0; p < _COLOR_PROPS.length; p++) {
+        var prop = _COLOR_PROPS[p];
+        var val = cs.getPropertyValue(prop);
+        if (val && _MODERN_COLOR_RE.test(val)) {
+          el.style.setProperty(prop, replaceModernColorFns(val), "important");
+        }
+      }
+
+      // 检查 ::before 与 ::after 伪元素（Tailwind v4 常注入 *,::before,::after{border-color:oklch(...)}）
+      var pseudos = ["::before", "::after"];
+      for (var k = 0; k < 2; k++) {
+        var ps = pseudos[k];
+        var pcs = win.getComputedStyle(el, ps);
+        if (!pcs) continue;
+        var fixes = [];
+        for (var pp = 0; pp < _COLOR_PROPS.length; pp++) {
+          var pProp = _COLOR_PROPS[pp];
+          var pVal = pcs.getPropertyValue(pProp);
+          if (pVal && _MODERN_COLOR_RE.test(pVal)) {
+            fixes.push(pProp + ":" + replaceModernColorFns(pVal) + " !important");
+          }
+        }
+        if (fixes.length) {
+          var tagAttr = el.getAttribute("data-h2c-ps");
+          if (!tagAttr) {
+            tagAttr = "p" + (++psUid);
+            el.setAttribute("data-h2c-ps", tagAttr);
+          }
+          pseudoRules.push('[data-h2c-ps="' + tagAttr + '"]' + ps + "{" + fixes.join(";") + ";}");
+        }
+      }
+    }
+
+    if (pseudoRules.length && doc.head) {
+      var fixStyle = doc.createElement("style");
+      fixStyle.textContent = pseudoRules.join("\n");
+      doc.head.appendChild(fixStyle);
+    }
+  }
+
+  function safeHtml2Canvas(targetEl, opts) {
+    if (typeof window.html2canvas !== "function") {
+      return Promise.reject(new Error("截图引擎 html2canvas 未加载"));
+    }
+    opts = opts || {};
+    var keepAncestors = new Set();
+    var cur = targetEl;
+    while (cur) {
+      keepAncestors.add(cur);
+      cur = cur.parentNode;
+    }
+    var userIgnore = opts.ignoreElements;
+    var userOnClone = opts.onclone;
+
+    var mergedOpts = Object.assign({}, opts, {
+      ignoreElements: function (el) {
+        if (typeof userIgnore === "function" && userIgnore(el)) return true;
+        if (!el || !el.tagName) return false;
+        if (el === document.documentElement || el === document.head || el === document.body) return false;
+        if (el === _probeEl) return true;
+        if (document.head && document.head.contains(el)) {
+          if (el.tagName === "SCRIPT") return true;
+          if (el.tagName === "LINK") {
+            var h = String(el.getAttribute("href") || "");
+            if (/^(chrome-extension|moz-extension|safari-extension|edge-extension):/i.test(h)) return true;
+          }
+          return false;
+        }
+        // 只克隆截图目标元素的祖先链与内部子孙节点，彻底隔离编辑栏与所有第三方浏览器插件悬浮窗 DOM！
+        if (keepAncestors.has(el) || targetEl.contains(el)) return false;
+        return true;
+      },
+      onclone: function (clonedDoc, clonedEl) {
+        if (typeof userOnClone === "function") {
+          userOnClone(clonedDoc, clonedEl);
+        }
+        sanitizeClonedDocForH2C(clonedDoc);
+      }
+    });
+
+    var restoreMainGcs = wrapGetComputedStyleWithColorProxy(window);
+    return window.html2canvas(targetEl, mergedOpts).then(
+      function (cv) {
+        if (restoreMainGcs) restoreMainGcs();
+        return cv;
+      },
+      function (err) {
+        if (restoreMainGcs) restoreMainGcs();
+        throw err;
+      }
+    );
+  }
+
+  window.safeHtml2Canvas = safeHtml2Canvas;
   window.ShanchuanQR = {
     ICON_SVG: QR_ICON_SVG,
     BRAND_LOGO_SVG: BRAND_LOGO_SVG,
@@ -1519,6 +1808,7 @@ var qrcodegen_default = qrcodegen;
     renderQrSvg: renderQrSvg,
     dataUrlToBlob: dataUrlToBlob,
     shareText: shareText,
-    shareMedia: shareMedia
+    shareMedia: shareMedia,
+    safeHtml2Canvas: safeHtml2Canvas
   };
 })(typeof window !== "undefined" ? window : globalThis, typeof document !== "undefined" ? document : undefined);

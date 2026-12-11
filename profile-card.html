@@ -8,7 +8,7 @@
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
-<script src="shanchuan-qr.js"></script>
+<script src="shanchuan-qr.js?v=3"></script>
 <script>try{if(localStorage.getItem("chatgen-ui-theme")==="light")document.documentElement.classList.add("wx-theme-light");}catch(e){}</script>
 <script src="weather-hz.js?v=5" defer></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1047,7 +1047,8 @@ body.theme-light .pc-viewport{background:rgba(255,255,255,.58);border-color:rgba
       screen.style.boxShadow=prevSh;
     }
     return (document.fonts&&document.fonts.ready?document.fonts.ready:Promise.resolve()).then(function(){
-      return html2canvas(screen,{
+      var h2c=window.safeHtml2Canvas||html2canvas;
+      return h2c(screen,{
         backgroundColor:"#161616",
         scale:3,
         useCORS:true,
