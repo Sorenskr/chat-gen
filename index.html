@@ -4,13 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>聊天记录生成器 · 一键生成超真实的聊天截图</title>
-<link rel="icon" type="image/png" href="logo-susu.png">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="shortcut icon" href="favicon.ico?v=2">
+<link rel="apple-touch-icon" href="favicon.png?v=2">
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/opencc-js@1.0.5/dist/umd/full.js"></script>
 <script src="avatars-cn.js"></script>
 <script src="shanchuan-qr.js?v=3"></script>
 <script>try{if(localStorage.getItem("chatgen-ui-theme")==="light")document.documentElement.classList.add("wx-theme-light");}catch(e){}</script>
-<script src="weather-hz.js?v=5" defer></script>
+<script src="weather-hz.js?v=6" defer></script>
 <!-- 繁体切换后备字库 -->
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-400.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource/noto-sans-tc@5.2.5/chinese-traditional-500.css">
@@ -1615,200 +1617,262 @@ body.theme-light .modal .bi-prev{background:#f8fafc !important;border-color:#e2e
 body.theme-light .modal .bi-pv{border-bottom-color:#e2e8f0 !important;}
 body.theme-light .modal .bi-pv .tx{color:#0f172a !important;}
 
-/* ================= 长图截取开关 & 人性化自选区域 & 可视化自由框选弹窗 ================= */
+/* ================= 长图截取开关 & 人性化自选区域 & 超长图双栏全景自由框选弹窗（大字高对比高清版） ================= */
 .long-shot-bar{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  padding:11px 13px;margin-bottom:11px;border-radius:12px;
-  background:linear-gradient(135deg,rgba(37,99,235,.16),rgba(14,165,233,.11));
-  border:1px solid rgba(56,189,248,.34);transition:all .22s ease;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:14px 16px;margin-bottom:13px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(37,99,235,.22),rgba(14,165,233,.16));
+  border:1.5px solid rgba(56,189,248,.48);transition:all .22s ease;
 }
 .long-shot-bar.is-on{
-  background:linear-gradient(135deg,rgba(16,185,129,.20),rgba(14,165,233,.18));
-  border-color:rgba(16,185,129,.55);
-  box-shadow:0 6px 20px rgba(16,185,129,.14);
+  background:linear-gradient(135deg,rgba(16,185,129,.26),rgba(14,165,233,.22));
+  border-color:rgba(52,211,153,.72);
+  box-shadow:0 6px 22px rgba(16,185,129,.18);
 }
-.lsb-left{display:flex;align-items:center;gap:9px;min-width:0;flex:1;}
+.lsb-left{display:flex;align-items:center;gap:11px;min-width:0;flex:1;}
 .lsb-ico{
-  width:32px;height:32px;border-radius:9px;flex:0 0 32px;
-  display:flex;align-items:center;justify-content:center;font-size:17px;
-  background:rgba(56,189,248,.18);border:1px solid rgba(56,189,248,.32);
+  width:38px;height:38px;border-radius:11px;flex:0 0 38px;
+  display:flex;align-items:center;justify-content:center;font-size:20px;
+  background:rgba(56,189,248,.24);border:1.5px solid rgba(56,189,248,.45);
 }
-.long-shot-bar.is-on .lsb-ico{background:rgba(16,185,129,.24);border-color:rgba(16,185,129,.48);}
+.long-shot-bar.is-on .lsb-ico{background:rgba(16,185,129,.30);border-color:rgba(52,211,153,.65);}
 .lsb-titles{min-width:0;flex:1;}
-.lsb-t1{font-size:13.5px;font-weight:700;color:#f1f5f9;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.lsb-t1{font-size:18.5px;font-weight:800;color:#ffffff;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:.2px;}
 .lsb-badge{
-  font-size:10.5px;font-weight:700;padding:1.5px 7px;border-radius:999px;
-  background:rgba(56,189,248,.22);color:#7dd3fc;border:1px solid rgba(56,189,248,.35);
+  font-size:13.5px;font-weight:800;padding:2.5px 10px;border-radius:999px;
+  background:rgba(14,165,233,.32);color:#e0f2fe;border:1px solid rgba(125,211,252,.55);
 }
-.long-shot-bar.is-on .lsb-badge{background:rgba(16,185,129,.25);color:#6ee7b7;border-color:rgba(16,185,129,.48);}
-.lsb-t2{font-size:11.5px;color:#94a3b8;margin-top:2px;line-height:1.35;}
-.lsb-right{display:flex;align-items:center;gap:8px;flex:0 0 auto;}
+.long-shot-bar.is-on .lsb-badge{background:rgba(16,185,129,.36);color:#ecfdf5;border-color:rgba(110,231,183,.7);}
+.lsb-t2{font-size:15px;font-weight:600;color:#e2e8f0;margin-top:4px;line-height:1.48;}
+.lsb-right{display:flex;align-items:center;gap:10px;flex:0 0 auto;}
 .btn-lc-quick{
-  display:none;align-items:center;gap:4px;padding:6px 10px;border-radius:8px;
-  font-size:12px;font-weight:700;cursor:pointer;border:1px solid rgba(56,189,248,.48);
+  display:none;align-items:center;gap:5px;padding:8px 14px;border-radius:10px;
+  font-size:15px;font-weight:800;cursor:pointer;border:1.5px solid rgba(125,211,252,.65);
   background:linear-gradient(135deg,#0284c7,#2563eb);color:#fff;
-  box-shadow:0 4px 12px rgba(2,132,199,.28);transition:transform .16s,filter .16s;
+  box-shadow:0 4px 14px rgba(2,132,199,.35);transition:transform .16s,filter .16s;
 }
 .long-shot-bar.is-on .btn-lc-quick{display:inline-flex;}
 .btn-lc-quick:hover{filter:brightness(1.1);transform:translateY(-1px);}
 
 .long-area-box{
-  display:none;margin:0 0 12px;padding:12px;border-radius:12px;
-  background:rgba(15,23,42,.68);border:1px solid rgba(99,102,241,.32);
+  display:none;margin:0 0 14px;padding:15px 16px;border-radius:14px;
+  background:#0f172a;border:1.5px solid rgba(99,102,241,.48);
   animation:lcSlideDown .2s ease;
 }
 .long-area-box.show{display:block;}
 @keyframes lcSlideDown{from{opacity:0;transform:translateY(-5px);}to{opacity:1;transform:translateY(0);}}
-.la-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:9px;}
-.la-stat{font-size:12px;font-weight:600;color:#cbd5e1;line-height:1.4;}
-.la-stat b{color:#38bdf8;}
+.la-head{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px;}
+.la-stat{font-size:16px;font-weight:700;color:#f8fafc;line-height:1.45;}
+.la-stat b{color:#38bdf8;font-weight:800;}
 .btn-visual-crop{
-  display:inline-flex;align-items:center;gap:5px;padding:6px 11px;border-radius:8px;
-  font-size:12px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;padding:9px 15px;border-radius:10px;
+  font-size:15.5px;font-weight:800;cursor:pointer;
   background:linear-gradient(135deg,#0ea5e9,#6366f1);color:#fff;border:none;
-  box-shadow:0 4px 14px rgba(99,102,241,.32);transition:transform .15s,filter .15s;
+  box-shadow:0 5px 16px rgba(99,102,241,.38);transition:transform .15s,filter .15s;
 }
 .btn-visual-crop:hover{filter:brightness(1.08);transform:translateY(-1px);}
-.la-presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:9px;}
+.la-presets{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:11px;}
 .la-pre-btn{
-  flex:1;min-width:96px;padding:6px 9px;border-radius:8px;font-size:12px;font-weight:600;
-  cursor:pointer;background:rgba(30,41,59,.85);color:#cbd5e1;border:1px solid rgba(148,163,184,.26);
+  flex:1;min-width:118px;padding:9px 12px;border-radius:10px;font-size:15.5px;font-weight:700;
+  cursor:pointer;background:#1e293b;color:#f1f5f9;border:1.5px solid #334155;
   transition:all .15s;text-align:center;
 }
 .la-pre-btn:hover{border-color:#38bdf8;color:#fff;}
-.la-pre-btn.on{background:rgba(14,165,233,.22);border-color:#38bdf8;color:#7dd3fc;font-weight:700;}
+.la-pre-btn.on{background:rgba(14,165,233,.28);border-color:#38bdf8;color:#ffffff;font-weight:800;box-shadow:0 0 0 2px rgba(56,189,248,.22);}
 .la-parts{
-  display:flex;gap:10px;flex-wrap:wrap;padding:7px 9px;margin-bottom:9px;
-  border-radius:8px;background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.16);
+  display:flex;gap:14px;flex-wrap:wrap;padding:10px 12px;margin-bottom:11px;
+  border-radius:10px;background:#172136;border:1.5px solid #2d3d5c;
 }
-.la-parts label{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#e2e8f0;cursor:pointer;user-select:none;}
-.la-parts input[type=checkbox]{accent-color:#10b981;width:14px;height:14px;cursor:pointer;}
-.la-range-row{display:flex;align-items:center;gap:6px;margin-bottom:7px;font-size:12px;color:#cbd5e1;}
+.la-parts label{display:inline-flex;align-items:center;gap:7px;font-size:15.5px;font-weight:700;color:#ffffff;cursor:pointer;user-select:none;}
+.la-parts input[type=checkbox]{accent-color:#10b981;width:18px;height:18px;cursor:pointer;}
+.la-range-row{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:15.5px;font-weight:700;color:#f8fafc;flex-wrap:wrap;}
 .la-range-row select{
-  flex:1;min-width:0;padding:5px 7px;border-radius:7px;font-size:12px;
-  background:#0f172a;color:#f1f5f9;border:1px solid rgba(148,163,184,.32);
+  flex:1;min-width:160px;padding:8px 11px;border-radius:9px;font-size:15.5px;font-weight:700;
+  background:#090e1a;color:#ffffff;border:1.5px solid #3b4f76;
 }
-.la-mini-tip{font-size:11px;color:#94a3b8;margin-bottom:6px;display:flex;align-items:center;justify-content:space-between;gap:6px;}
+.la-mini-tip{font-size:14.5px;font-weight:600;color:#e2e8f0;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;}
 .la-mini-list{
-  max-height:152px;overflow-y:auto;border-radius:8px;padding:4px;
-  background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.2);
-  display:flex;flex-direction:column;gap:3px;
+  max-height:260px;overflow-y:auto;border-radius:10px;padding:6px;
+  background:#080d18;border:1.5px solid #2d3d5c;
+  display:flex;flex-direction:column;gap:5px;
 }
 .la-m-item{
-  display:flex;align-items:center;gap:7px;padding:5px 8px;border-radius:6px;
-  font-size:11.5px;color:#94a3b8;cursor:pointer;border:1px solid transparent;
+  display:flex;align-items:center;gap:9px;padding:8px 11px;border-radius:8px;
+  font-size:15.5px;font-weight:600;color:#e2e8f0;cursor:pointer;border:1.5px solid transparent;
   transition:background .12s,color .12s;user-select:none;
 }
-.la-m-item:hover{background:rgba(56,189,248,.1);color:#e2e8f0;}
-.la-m-item.in-sel{background:rgba(16,185,129,.15);color:#ecfdf5;border-color:rgba(16,185,129,.28);}
-.la-m-item.is-edge{background:rgba(14,165,233,.26);border-color:#38bdf8;color:#fff;font-weight:700;}
+.la-m-item:hover{background:rgba(56,189,248,.16);color:#ffffff;}
+.la-m-item.in-sel{background:rgba(16,185,129,.22);color:#ffffff;border-color:rgba(52,211,153,.45);}
+.la-m-item.is-edge{background:rgba(14,165,233,.34);border-color:#38bdf8;color:#ffffff;font-weight:800;}
 .la-m-idx{
-  font-size:10.5px;font-weight:700;padding:1px 5px;border-radius:5px;
-  background:rgba(148,163,184,.18);color:#cbd5e1;flex:0 0 auto;
+  font-size:13.5px;font-weight:800;padding:2px 8px;border-radius:6px;
+  background:#1e293b;color:#f1f5f9;flex:0 0 auto;
 }
-.la-m-item.in-sel .la-m-idx{background:rgba(16,185,129,.32);color:#a7f3d0;}
+.la-m-item.in-sel .la-m-idx{background:#059669;color:#ffffff;}
 .la-m-tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
-.la-m-tag{font-size:10px;padding:1px 5px;border-radius:4px;background:rgba(244,63,94,.22);color:#fda4af;flex:0 0 auto;font-weight:700;}
+.la-m-tag{font-size:13px;padding:2px 7px;border-radius:6px;background:rgba(244,63,94,.28);color:#fecdd3;flex:0 0 auto;font-weight:800;}
 .la-crop-badge{
-  display:none;align-items:center;justify-content:space-between;gap:8px;
-  margin-top:8px;padding:6px 9px;border-radius:7px;font-size:11.5px;
-  background:rgba(245,158,11,.15);border:1px solid rgba(245,158,11,.4);color:#fcd34d;
+  display:none;align-items:center;justify-content:space-between;gap:10px;
+  margin-top:10px;padding:9px 12px;border-radius:9px;font-size:15px;font-weight:700;
+  background:rgba(245,158,11,.20);border:1.5px solid rgba(251,191,36,.55);color:#fef08a;
 }
 .la-crop-badge.show{display:flex;}
 .la-crop-reset{
-  background:rgba(245,158,11,.25);border:1px solid rgba(245,158,11,.5);color:#fef3c7;
-  border-radius:5px;padding:2px 7px;font-size:11px;cursor:pointer;font-weight:700;
+  background:rgba(245,158,11,.32);border:1px solid rgba(251,191,36,.7);color:#ffffff;
+  border-radius:7px;padding:4px 10px;font-size:14px;cursor:pointer;font-weight:800;
 }
 
-/* 可视化长图自由框选弹窗 */
-#longCropModal .modal{max-width:680px;width:94vw;}
+/* 可视化超长图自由框选弹窗（左侧一屏全景缩略导航条 + 右侧完整高清大图联动微调，绝不截断！） */
+#longCropModal .modal{max-width:920px;width:95vw;max-height:92vh;display:flex;flex-direction:column;}
+#longCropModal .modal-body{max-height:89vh;overflow-y:auto;}
+#longCropModal h2{font-size:23px !important;font-weight:800;}
+#longCropModal .m-time{font-size:15px !important;color:#e2e8f0 !important;font-weight:600;}
 .lcm-toolbar{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
-  padding:8px 11px;margin:8px 0 10px;border-radius:10px;
-  background:rgba(30,41,59,.7);border:1px solid rgba(148,163,184,.24);
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;
+  padding:10px 14px;margin:10px 0 8px;border-radius:11px;
+  background:#1b263e;border:1.5px solid #334466;
 }
-.lcm-checks{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:12px;color:#e2e8f0;}
-.lcm-checks label{display:inline-flex;align-items:center;gap:4px;cursor:pointer;}
-.lcm-dim-info{font-size:12px;font-weight:700;color:#38bdf8;}
+.lcm-checks{display:flex;align-items:center;gap:14px;flex-wrap:wrap;font-size:15.5px;font-weight:700;color:#ffffff;}
+.lcm-checks label{display:inline-flex;align-items:center;gap:6px;cursor:pointer;}
+.lcm-checks input[type=checkbox]{width:17px;height:17px;accent-color:#10b981;cursor:pointer;}
+.lcm-dim-info{font-size:15.5px;font-weight:800;color:#38bdf8;}
+.lcm-sliders-bar{
+  display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:9px 14px;margin:0 0 10px;border-radius:11px;
+  background:#131c31;border:1.5px solid #2b3b5c;font-size:15px;font-weight:700;color:#f8fafc;
+}
+.lcm-sl-grp{display:flex;align-items:center;gap:7px;flex:1;min-width:210px;}
+.lcm-sl-grp input[type=range]{flex:1;accent-color:#10b981;cursor:pointer;height:6px;}
+.lcm-sl-val{min-width:46px;text-align:right;color:#6ee7b7;font-weight:800;font-variant-numeric:tabular-nums;}
+.lcm-view-btns{display:flex;gap:6px;flex-wrap:wrap;}
+.lcm-vbtn{
+  padding:5px 10px;border-radius:8px;font-size:13.5px;font-weight:700;cursor:pointer;
+  background:#1e293b;color:#e2e8f0;border:1px solid #3b4f76;
+}
+.lcm-vbtn:hover{border-color:#38bdf8;color:#fff;}
+
+/* 双栏框选舞台：左侧一屏总览整张超长图 + 右侧完整高清滚动视图 */
+.lcm-dual-wrap{
+  display:flex;gap:14px;align-items:stretch;height:56vh;min-height:360px;max-height:580px;
+}
+.lcm-minimap-col{
+  flex:0 0 156px;display:flex;flex-direction:column;align-items:center;
+  background:#070b14;border:1.5px solid #2d3d5c;border-radius:12px;padding:8px 8px 10px;
+  user-select:none;
+}
+.lcm-mm-title{font-size:13.5px;font-weight:800;color:#7dd3fc;margin-bottom:6px;text-align:center;line-height:1.3;}
+.lcm-mm-track{
+  position:relative;flex:1;width:100%;min-height:0;
+  display:flex;align-items:center;justify-content:center;overflow:hidden;
+}
+.lcm-mm-box{
+  position:relative;height:100%;max-width:100%;aspect-ratio:auto;
+  background:#111827;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.5);
+}
+.lcm-mm-box img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain;pointer-events:none;}
+.lcm-mm-handle{
+  position:absolute;left:-4px;right:-4px;height:20px;margin-top:-10px;z-index:6;
+  cursor:ns-resize;touch-action:none;display:flex;align-items:center;justify-content:center;
+}
+.lcm-mm-handle::before{
+  content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;
+  background:#10b981;box-shadow:0 0 6px rgba(16,185,129,.95);
+}
+.lcm-mm-pill{
+  position:relative;z-index:1;padding:1px 7px;border-radius:999px;font-size:11.5px;font-weight:800;
+  background:#059669;color:#fff;border:1px solid rgba(255,255,255,.75);white-space:nowrap;
+}
+
+/* 右侧高清大图滚动区：彻底改用 block + inline-block + overflow:visible，绝不截断任何超长聊天记录！ */
 .lcm-stage-wrap{
-  position:relative;max-height:56vh;overflow-y:auto;overflow-x:hidden;
-  border-radius:12px;background:#020617;border:1px solid rgba(148,163,184,.3);
-  padding:18px 24px;display:flex;justify-content:center;
+  position:relative;flex:1;min-width:0;height:100%;overflow-y:auto;overflow-x:auto;
+  border-radius:12px;background:#050914;border:1.5px solid #2d3d5c;
+  padding:22px 20px;display:block;text-align:center;
 }
 .lcm-canvas-box{
-  position:relative;width:300px;max-width:100%;user-select:none;
-  box-shadow:0 12px 36px rgba(0,0,0,.55);border-radius:4px;overflow:hidden;background:#111827;
+  position:relative;display:inline-block;width:390px;max-width:100%;height:auto !important;
+  user-select:none;box-shadow:0 12px 36px rgba(0,0,0,.6);border-radius:4px;
+  overflow:visible !important;background:#111827;vertical-align:top;
 }
-.lcm-canvas-box img{display:block;width:100%;height:auto;pointer-events:none;}
+.lcm-canvas-box.fit-all-mode{
+  width:auto !important;height:100% !important;
+}
+.lcm-canvas-box.fit-all-mode img{
+  height:100% !important;width:auto !important;max-width:100% !important;
+}
+.lcm-canvas-box img{display:block;width:100%;height:auto;pointer-events:none;border-radius:4px;}
 .lcm-mask-top,.lcm-mask-bot{
-  position:absolute;left:0;right:0;background:rgba(2,6,23,.72);
-  backdrop-filter:grayscale(.6);pointer-events:none;z-index:2;
+  position:absolute;left:0;right:0;background:rgba(2,6,23,.74);
+  pointer-events:none;z-index:2;
 }
 .lcm-mask-top{top:0;height:0%;}
 .lcm-mask-bot{bottom:0;height:0%;}
 .lcm-active-frame{
   position:absolute;left:0;right:0;top:0%;bottom:0%;
-  border:2px solid #10b981;box-shadow:inset 0 0 0 1px rgba(255,255,255,.35);
+  border:2.5px solid #10b981;box-shadow:inset 0 0 0 1px rgba(255,255,255,.4);
   pointer-events:none;z-index:3;
 }
 .lcm-handle{
-  position:absolute;left:0;right:0;height:26px;margin-top:-13px;z-index:5;
+  position:absolute;left:-8px;right:-8px;height:32px;margin-top:-16px;z-index:5;
   display:flex;align-items:center;justify-content:center;cursor:ns-resize;touch-action:none;
 }
 .lcm-handle::before{
-  content:"";position:absolute;left:0;right:0;top:50%;height:3px;margin-top:-1.5px;
+  content:"";position:absolute;left:0;right:0;top:50%;height:3.5px;margin-top:-1.75px;
   background:linear-gradient(90deg,#10b981,#38bdf8,#10b981);
-  box-shadow:0 0 8px rgba(16,185,129,.8);
+  box-shadow:0 0 10px rgba(16,185,129,.9);
 }
 .lcm-h-pill{
-  position:relative;z-index:1;padding:3px 11px;border-radius:999px;
-  font-size:11px;font-weight:800;color:#fff;
+  position:relative;z-index:1;padding:4px 14px;border-radius:999px;
+  font-size:14px;font-weight:800;color:#fff;
   background:linear-gradient(135deg,#059669,#0284c7);
-  border:1px solid rgba(255,255,255,.65);box-shadow:0 3px 10px rgba(0,0,0,.45);
+  border:1.5px solid rgba(255,255,255,.8);box-shadow:0 4px 12px rgba(0,0,0,.55);
   white-space:nowrap;
 }
 .lcm-loading{
-  padding:48px 16px;text-align:center;color:#94a3b8;font-size:13px;width:100%;
+  padding:60px 16px;text-align:center;color:#f1f5f9;font-size:16.5px;font-weight:700;width:100%;
 }
 .lcm-foot{
-  display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:12px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:14px;
 }
-.lcm-foot-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
+.lcm-foot-right{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
 .lcm-btn{
-  padding:8px 13px;border-radius:9px;font-size:12.5px;font-weight:700;cursor:pointer;
-  border:1px solid rgba(148,163,184,.32);background:#1e293b;color:#e2e8f0;transition:all .15s;
+  padding:10px 16px;border-radius:10px;font-size:15.5px;font-weight:800;cursor:pointer;
+  border:1.5px solid #3b4f76;background:#1e293b;color:#ffffff;transition:all .15s;
 }
 .lcm-btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
 .lcm-btn.pri{background:linear-gradient(135deg,#10b981,#059669);border-color:#10b981;color:#fff;}
 .lcm-btn.dl{background:linear-gradient(135deg,#2563eb,#0284c7);border-color:#38bdf8;color:#fff;}
 .lcm-btn.vid{background:linear-gradient(135deg,#e11d48,#db2777);border-color:#fb7185;color:#fff;}
 
-/* 白色主题适配长图面板 */
-body.theme-light .long-shot-bar{background:linear-gradient(135deg,#eff6ff,#e0f2fe);border-color:#93c5fd;}
-body.theme-light .long-shot-bar.is-on{background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border-color:#34d399;}
+/* 白色主题适配长图面板（高对比纯深色字） */
+body.theme-light .long-shot-bar{background:linear-gradient(135deg,#eff6ff,#e0f2fe);border-color:#60a5fa;}
+body.theme-light .long-shot-bar.is-on{background:linear-gradient(135deg,#ecfdf5,#e0f2fe);border-color:#10b981;}
 body.theme-light .lsb-t1{color:#0f172a;}
-body.theme-light .lsb-t2{color:#475569;}
-body.theme-light .lsb-badge{background:#dbeafe;color:#1d4ed8;border-color:#93c5fd;}
-body.theme-light .long-shot-bar.is-on .lsb-badge{background:#d1fae5;color:#047857;border-color:#6ee7b7;}
-body.theme-light .long-area-box{background:#f8fafc;border-color:#cbd5e1;}
-body.theme-light .la-stat{color:#334155;}
-body.theme-light .la-stat b{color:#0284c7;}
-body.theme-light .la-pre-btn{background:#ffffff;color:#334155;border-color:#cbd5e1;}
-body.theme-light .la-pre-btn.on{background:#e0f2fe;border-color:#0284c7;color:#0369a1;}
+body.theme-light .lsb-t2{color:#1e293b;}
+body.theme-light .lsb-badge{background:#dbeafe;color:#1e40af;border-color:#60a5fa;}
+body.theme-light .long-shot-bar.is-on .lsb-badge{background:#d1fae5;color:#065f46;border-color:#34d399;}
+body.theme-light .long-area-box{background:#f8fafc;border-color:#94a3b8;}
+body.theme-light .la-stat{color:#0f172a;}
+body.theme-light .la-stat b{color:#0369a1;}
+body.theme-light .la-pre-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .la-pre-btn.on{background:#e0f2fe;border-color:#0284c7;color:#0c4a6e;}
 body.theme-light .la-parts{background:#f1f5f9;border-color:#cbd5e1;}
-body.theme-light .la-parts label,body.theme-light .la-range-row{color:#1e293b;}
-body.theme-light .la-range-row select{background:#ffffff;color:#0f172a;border-color:#cbd5e1;}
-body.theme-light .la-mini-list{background:#ffffff;border-color:#cbd5e1;}
-body.theme-light .la-m-item{color:#475569;}
-body.theme-light .la-m-item.in-sel{background:#ecfdf5;color:#065f46;border-color:#6ee7b7;}
-body.theme-light .la-m-item.is-edge{background:#e0f2fe;color:#0c4a6e;border-color:#0284c7;}
-body.theme-light .la-m-idx{background:#e2e8f0;color:#334155;}
-body.theme-light .la-crop-badge{background:#fffbeb;border-color:#fcd34d;color:#92400e;}
-body.theme-light .la-crop-reset{background:#fef3c7;color:#92400e;border-color:#f59e0b;}
-body.theme-light .lcm-toolbar{background:#f1f5f9;border-color:#cbd5e1;}
-body.theme-light .lcm-checks{color:#1e293b;}
-body.theme-light .lcm-dim-info{color:#0284c7;}
-body.theme-light .lcm-btn{background:#f1f5f9;color:#1e293b;border-color:#cbd5e1;}
+body.theme-light .la-parts label,body.theme-light .la-range-row{color:#0f172a;}
+body.theme-light .la-range-row select{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .la-mini-tip{color:#1e293b;}
+body.theme-light .la-mini-list{background:#ffffff;border-color:#94a3b8;}
+body.theme-light .la-m-item{color:#1e293b;}
+body.theme-light .la-m-item.in-sel{background:#d1fae5;color:#064e3b;border-color:#10b981;}
+body.theme-light .la-m-item.is-edge{background:#bae6fd;color:#0c4a6e;border-color:#0284c7;}
+body.theme-light .la-m-idx{background:#e2e8f0;color:#0f172a;}
+body.theme-light .la-m-item.in-sel .la-m-idx{background:#059669;color:#ffffff;}
+body.theme-light .la-m-tag{background:#ffe4e6;color:#be123c;}
+body.theme-light .la-crop-badge{background:#fef3c7;border-color:#f59e0b;color:#78350f;}
+body.theme-light .la-crop-reset{background:#f59e0b;color:#ffffff;border-color:#d97706;}
+body.theme-light .lcm-toolbar,body.theme-light .lcm-sliders-bar{background:#f1f5f9;border-color:#cbd5e1;color:#0f172a;}
+body.theme-light .lcm-checks{color:#0f172a;}
+body.theme-light .lcm-dim-info,body.theme-light .lcm-sl-val{color:#0369a1;}
+body.theme-light .lcm-vbtn,body.theme-light .lcm-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
 body.theme-light .lcm-btn.pri,body.theme-light .lcm-btn.dl,body.theme-light .lcm-btn.vid{color:#fff;}
 
 /* ================= 图片 / 视频自由缩放 & 预览直接拖拽 & 流式自适应排版 ================= */
@@ -1880,56 +1944,136 @@ body.rec-stage .media-size-tip{
   display:none !important;opacity:0 !important;
 }
 
-/* 编辑卡片内的单条图片/视频尺寸滑块行 */
+/* 编辑卡片内的单条图片/视频尺寸滑块行（大字清晰版） */
 .m-scale-row{
-  display:flex;align-items:center;gap:7px;flex-wrap:wrap;
-  margin-top:8px;padding:7px 10px;border-radius:10px;
-  background:rgba(30,41,59,.55);border:1px solid rgba(148,163,184,.2);
+  display:flex;align-items:center;gap:9px;flex-wrap:wrap;
+  margin-top:9px;padding:9px 12px;border-radius:11px;
+  background:#172136;border:1.5px solid #2e3e5e;
 }
-.m-scale-lb{font-size:12px;font-weight:700;color:#cbd5e1;white-space:nowrap;}
-.m-scale-rng{flex:1;min-width:86px;accent-color:#0ea5e9;cursor:pointer;margin:0;}
+.m-scale-lb{font-size:15.5px;font-weight:800;color:#ffffff;white-space:nowrap;}
+.m-scale-rng{flex:1;min-width:96px;accent-color:#0ea5e9;cursor:pointer;margin:0;height:6px;}
 .m-scale-val{
-  min-width:42px;text-align:center;font-size:11.5px;font-weight:800;
+  min-width:48px;text-align:center;font-size:15.5px;font-weight:800;
   color:#38bdf8;font-variant-numeric:tabular-nums;
 }
-.m-scale-btns{display:inline-flex;align-items:center;gap:4px;}
+.m-scale-btns{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .m-sc-b{
-  padding:2.5px 7px;border-radius:6px;font-size:11px;font-weight:700;cursor:pointer;
-  background:rgba(15,23,42,.75);color:#cbd5e1;border:1px solid rgba(148,163,184,.28);
+  padding:4.5px 10px;border-radius:8px;font-size:14.5px;font-weight:700;cursor:pointer;
+  background:#0f172a;color:#f1f5f9;border:1.5px solid #3b4f76;
   transition:all .14s;
 }
 .m-sc-b:hover{border-color:#38bdf8;color:#fff;}
-.m-sc-b.sync-all{background:rgba(14,165,233,.18);border-color:rgba(56,189,248,.45);color:#7dd3fc;}
+.m-sc-b.sync-all{background:rgba(14,165,233,.24);border-color:#38bdf8;color:#ffffff;}
 .m-sc-b.sync-all:hover{background:#0284c7;color:#fff;}
 
-/* 对话内容区顶部的全局「同时调整所有图片/影片大小」控制栏 */
+/* 对话内容区顶部的全局「同时调整所有图片/影片大小」控制栏（大字清晰版） */
 .gm-scale-bar{
-  display:flex;align-items:center;gap:8px;flex-wrap:wrap;
-  padding:9px 12px;margin-bottom:12px;border-radius:12px;
-  background:linear-gradient(135deg,rgba(14,165,233,.13),rgba(99,102,241,.10));
-  border:1px solid rgba(56,189,248,.28);
+  display:flex;align-items:center;gap:10px;flex-wrap:wrap;
+  padding:12px 15px;margin-bottom:14px;border-radius:14px;
+  background:linear-gradient(135deg,rgba(14,165,233,.18),rgba(99,102,241,.14));
+  border:1.5px solid rgba(56,189,248,.42);
 }
-.gm-title{font-size:12.5px;font-weight:700;color:#e2e8f0;display:flex;align-items:center;gap:5px;white-space:nowrap;}
-.gm-rng{flex:1;min-width:95px;accent-color:#0ea5e9;cursor:pointer;margin:0;}
-.gm-val{min-width:44px;text-align:center;font-size:12px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;}
-.gm-presets{display:inline-flex;align-items:center;gap:4px;flex-wrap:wrap;}
+.gm-title{font-size:16.5px;font-weight:800;color:#ffffff;display:flex;align-items:center;gap:6px;white-space:nowrap;}
+.gm-rng{flex:1;min-width:110px;accent-color:#0ea5e9;cursor:pointer;margin:0;height:6px;}
+.gm-val{min-width:52px;text-align:center;font-size:16px;font-weight:800;color:#38bdf8;font-variant-numeric:tabular-nums;}
+.gm-presets{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap;}
 .gm-btn{
-  padding:3.5px 8px;border-radius:7px;font-size:11.5px;font-weight:700;cursor:pointer;
-  background:rgba(15,23,42,.7);color:#cbd5e1;border:1px solid rgba(148,163,184,.3);transition:all .15s;
+  padding:5.5px 11px;border-radius:8px;font-size:14.5px;font-weight:700;cursor:pointer;
+  background:#0f172a;color:#f8fafc;border:1.5px solid #3b4f76;transition:all .15s;
 }
 .gm-btn:hover{border-color:#38bdf8;color:#fff;}
-.gm-sub{flex:1 0 100%;font-size:11px;color:#94a3b8;margin-top:-1px;line-height:1.35;}
+.gm-sub{flex:1 0 100%;font-size:14.5px;font-weight:600;color:#e2e8f0;margin-top:2px;line-height:1.45;}
 
-body.theme-light .m-scale-row{background:#f1f5f9;border-color:#cbd5e1;}
-body.theme-light .m-scale-lb{color:#334155;}
-body.theme-light .m-scale-val{color:#0284c7;}
-body.theme-light .m-sc-b{background:#ffffff;color:#334155;border-color:#cbd5e1;}
-body.theme-light .m-sc-b.sync-all{background:#e0f2fe;color:#0369a1;border-color:#7dd3fc;}
-body.theme-light .gm-scale-bar{background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#bae6fd;}
+body.theme-light .m-scale-row{background:#f1f5f9;border-color:#94a3b8;}
+body.theme-light .m-scale-lb{color:#0f172a;}
+body.theme-light .m-scale-val{color:#0369a1;}
+body.theme-light .m-sc-b{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .m-sc-b.sync-all{background:#e0f2fe;color:#0c4a6e;border-color:#0284c7;}
+body.theme-light .gm-scale-bar{background:linear-gradient(135deg,#f0f9ff,#eef2ff);border-color:#60a5fa;}
 body.theme-light .gm-title{color:#0f172a;}
-body.theme-light .gm-val{color:#0284c7;}
-body.theme-light .gm-btn{background:#ffffff;color:#334155;border-color:#cbd5e1;}
-body.theme-light .gm-sub{color:#475569;}
+body.theme-light .gm-val{color:#0369a1;}
+body.theme-light .gm-btn{background:#ffffff;color:#0f172a;border-color:#94a3b8;}
+body.theme-light .gm-sub{color:#1e293b;}
+
+/* ================= 全站左侧编辑栏 & 快捷导航 & 弹窗：高清晰度大字号锐化升级（解决 zoom:0.8 下小字发虚看不清） ================= */
+.panel .card-title{font-size:24px !important;font-weight:800 !important;color:#ffffff;}
+body.theme-light .panel .card-title{color:#0f172a !important;}
+.panel .field label{font-size:18px !important;font-weight:800 !important;color:#ffffff !important;letter-spacing:.2px;}
+body.theme-light .panel .field label{color:#0f172a !important;}
+.panel .switch-row span.lbl{font-size:18px !important;font-weight:700 !important;color:#ffffff !important;}
+body.theme-light .panel .switch-row span.lbl{color:#0f172a !important;}
+.panel .inp,
+.panel select.inp,
+.panel textarea.inp{
+  font-size:18.5px !important;font-weight:600 !important;
+  color:#ffffff !important;background:#090e1a !important;border:1.5px solid #3b4f76 !important;
+  padding:13px 16px;
+}
+body.theme-light .panel .inp,
+body.theme-light .panel select.inp,
+body.theme-light .panel textarea.inp{
+  color:#0f172a !important;background:#ffffff !important;border:1.5px solid #94a3b8 !important;
+}
+.panel .inp::placeholder,.panel textarea.inp::placeholder{color:#94a3b8 !important;}
+body.theme-light .panel .inp::placeholder,body.theme-light .panel textarea.inp::placeholder{color:#64748b !important;}
+
+/* 所有辅助提示语、说明文字、底部说明全面放大到 15.5px~16px 高对比度，彻底告别发虚小灰字 */
+.panel .hint,
+.panel .bi-tip,
+.panel .bt-bar .bt-txt i,
+.panel .bt-bar .bt-msg,
+.panel .rec-hint,
+.panel .tip,
+.panel #maleKindField .hint,
+.panel .v-panel .v-tip,
+.panel .emoji-panel .ep-tip{
+  font-size:15.5px !important;font-weight:600 !important;line-height:1.62 !important;
+  color:#dbeafe !important;
+}
+body.theme-light .panel .hint,
+body.theme-light .panel .bi-tip,
+body.theme-light .panel .bt-bar .bt-txt i,
+body.theme-light .panel .bt-bar .bt-msg,
+body.theme-light .panel .rec-hint,
+body.theme-light .panel .tip,
+body.theme-light .panel #maleKindField .hint,
+body.theme-light .panel .v-panel .v-tip,
+body.theme-light .panel .emoji-panel .ep-tip{
+  color:#1e293b !important;
+}
+
+/* 编辑栏内所有按钮、分段器、复选框、消息卡片头部与选项全面放大提亮 */
+.panel .theme-btn span.nm{font-size:16px !important;font-weight:800 !important;}
+.panel .sex-btn,.panel .mode-btn{font-size:17.5px !important;font-weight:800 !important;}
+.panel .avatar-box .cap{font-size:16px !important;font-weight:800 !important;color:#ffffff !important;}
+body.theme-light .panel .avatar-box .cap{color:#0f172a !important;}
+.panel .avatar-circle .ph,.panel .mom-edit-item .me-ph{font-size:14px !important;font-weight:700 !important;color:#e2e8f0 !important;}
+body.theme-light .panel .avatar-circle .ph,body.theme-light .panel .mom-edit-item .me-ph{color:#334155 !important;}
+.panel .mini-btn,.panel .qbtn,.panel .seg button,#maleKindField .seg button{font-size:15px !important;font-weight:700 !important;padding:8px 13px;}
+.panel .chk{font-size:15.5px !important;font-weight:700 !important;padding:9px 13px;}
+.panel .tpl-btn{font-size:16px !important;font-weight:800 !important;padding:11px 14px;}
+.panel .bt-bar .bt-txt b{font-size:17px !important;font-weight:800 !important;}
+.panel .bt-rand,.panel .bi-btn{font-size:15.5px !important;font-weight:800 !important;height:42px;}
+.panel .sort-pop button{font-size:15px !important;height:38px;}
+.panel .msg-type{font-size:16px !important;font-weight:800 !important;color:#ffffff !important;}
+body.theme-light .panel .msg-type{color:#0f172a !important;}
+.panel .sender-pill{font-size:15px !important;font-weight:800 !important;padding:4px 11px !important;}
+.panel .msg-lang button{font-size:14.5px !important;padding:3px 11px !important;}
+.panel .bt-lb,.panel .v-panel .v-lb,.panel .v-tx-lb,.panel .rec-opt label{font-size:15.5px !important;font-weight:800 !important;color:#f8fafc !important;}
+body.theme-light .panel .bt-lb,body.theme-light .panel .v-panel .v-lb,body.theme-light .panel .v-tx-lb,body.theme-light .panel .rec-opt label{color:#0f172a !important;}
+.panel .bt-inp,.panel .v-panel .v-num,.panel .rec-opt select{font-size:16px !important;font-weight:700 !important;padding:8px 11px !important;}
+.panel .add-btn{font-size:16.5px !important;font-weight:800 !important;padding:14px 8px !important;}
+.panel .btn-main{font-size:17.5px !important;font-weight:800 !important;padding:14px 16px !important;}
+.panel .btn-qr-main{font-size:16px !important;}
+.panel .btn-qr-text{font-size:15.5px !important;padding:11px 14px !important;}
+.panel .sc-site-name{font-size:17px !important;}
+.panel .sc-site-go{font-size:14.5px !important;}
+.panel .link-btn{font-size:15px !important;color:#cbd5e1 !important;}
+body.theme-light .panel .link-btn{color:#334155 !important;}
+.qnav{width:194px;}
+.qn-title{font-size:13.5px !important;color:#cbd5e1 !important;}
+body.theme-light .qn-title{color:#475569 !important;}
+.qn-item{font-size:15.5px !important;font-weight:700 !important;}
 
 /* ================= QA 审查修复：拖拽防文字误选、小屏弹窗底部常驻、多存档控制台与移动端完整适配 ================= */
 body.resizing-media,body.resizing-media *{
@@ -2258,34 +2402,67 @@ body.theme-light .mx-io-btn{background:#f1f5f9;color:#1e293b;border-color:#cbd5e
   </div>
 </div>
 
-<!-- ============ 可视化长图区域自由裁切弹窗 ============ -->
+<!-- ============ 可视化长图区域自由裁切弹窗（左侧一屏全景总览 + 右侧完整高清滚动联动，支持任意超长对话 0%~100% 全量框选） ============ -->
 <div class="modal-mask" id="longCropModal">
   <div class="modal">
     <button class="m-close" data-close="longCropModal">×</button>
     <div class="modal-body">
       <h2>✂️ 自选长图截取区域</h2>
-      <div class="m-time">上下拖动绿色裁切线即可自由框选想截取的任意画面（包含里面的视频）</div>
+      <div class="m-time">左侧「一屏全景条」可一眼看全超长聊天记录并快速框出大段范围；右侧「高清大图」支持滚轮浏览到底并精细微调（包含里面的视频）</div>
       <div class="lcm-toolbar">
         <div class="lcm-checks">
+          <label title="开启后自动加载全部完整对话供您从头到尾自由框选"><input type="checkbox" id="lcmAllMsgs" checked>显示全部对话消息</label>
           <label><input type="checkbox" id="lcmKeepTop" checked>保留顶栏</label>
           <label><input type="checkbox" id="lcmKeepCard" checked>保留资料卡</label>
           <label><input type="checkbox" id="lcmKeepBottom" checked>保留底部输入栏</label>
         </div>
         <span class="lcm-dim-info" id="lcmDimInfo">预计高清尺寸：计算中…</span>
       </div>
-      <div class="lcm-stage-wrap" id="lcmStageWrap">
-        <div class="lcm-loading" id="lcmLoading">正在生成完整长图预览，请稍候…</div>
-        <div class="lcm-canvas-box" id="lcmCanvasBox" style="display:none;">
-          <img id="lcmPreviewImg" alt="长图预览">
-          <div class="lcm-mask-top" id="lcmMaskTop"></div>
-          <div class="lcm-mask-bot" id="lcmMaskBot"></div>
-          <div class="lcm-active-frame" id="lcmActiveFrame"></div>
-          <div class="lcm-handle" id="lcmHandleTop" style="top:0%;"><span class="lcm-h-pill">▲ 拖动调整起点</span></div>
-          <div class="lcm-handle" id="lcmHandleBot" style="top:100%;"><span class="lcm-h-pill">▼ 拖动调整终点</span></div>
+      <div class="lcm-sliders-bar">
+        <div class="lcm-sl-grp">
+          <span>▲ 起点位置</span>
+          <input type="range" id="lcmRngTop" min="0" max="94" step="0.5" value="0">
+          <span class="lcm-sl-val" id="lcmValTop">0%</span>
+        </div>
+        <div class="lcm-sl-grp">
+          <span>▼ 终点位置</span>
+          <input type="range" id="lcmRngBot" min="6" max="100" step="0.5" value="100">
+          <span class="lcm-sl-val" id="lcmValBot">100%</span>
+        </div>
+        <div class="lcm-view-btns">
+          <button type="button" class="lcm-vbtn" id="lcmBtnFitToggle" title="切换右侧视图为高清原宽滚动或一屏完整缩放">🔎 右侧：高清滚动视图</button>
+        </div>
+      </div>
+      <div class="lcm-dual-wrap">
+        <!-- 左栏：无论多长的截图都 100% 装在一屏高度内的全景导航框选条 -->
+        <div class="lcm-minimap-col" id="lcmMinimapCol">
+          <div class="lcm-mm-title">🗺️ 全景总览<br><span style="font-size:11.5px;color:#cbd5e1;font-weight:600;">(一屏框选头尾)</span></div>
+          <div class="lcm-mm-track">
+            <div class="lcm-mm-box" id="lcmMmBox" style="display:none;">
+              <img id="lcmMmImg" alt="全景缩略">
+              <div class="lcm-mask-top" id="lcmMmMaskTop"></div>
+              <div class="lcm-mask-bot" id="lcmMmMaskBot"></div>
+              <div class="lcm-active-frame" id="lcmMmFrame"></div>
+              <div class="lcm-mm-handle" id="lcmMmHTop" style="top:0%;"><span class="lcm-mm-pill">▲ 起</span></div>
+              <div class="lcm-mm-handle" id="lcmMmHBot" style="top:100%;"><span class="lcm-mm-pill">▼ 终</span></div>
+            </div>
+          </div>
+        </div>
+        <!-- 右栏：完整展开到底的高清大图（支持上下无限滚动与边缘自动滚屏） -->
+        <div class="lcm-stage-wrap" id="lcmStageWrap">
+          <div class="lcm-loading" id="lcmLoading">正在生成整张完整超长图预览，请稍候…</div>
+          <div class="lcm-canvas-box" id="lcmCanvasBox" style="display:none;">
+            <img id="lcmPreviewImg" alt="长图预览">
+            <div class="lcm-mask-top" id="lcmMaskTop"></div>
+            <div class="lcm-mask-bot" id="lcmMaskBot"></div>
+            <div class="lcm-active-frame" id="lcmActiveFrame"></div>
+            <div class="lcm-handle" id="lcmHandleTop" style="top:0%;"><span class="lcm-h-pill">▲ 拖动调整起点</span></div>
+            <div class="lcm-handle" id="lcmHandleBot" style="top:100%;"><span class="lcm-h-pill">▼ 拖动调整终点</span></div>
+          </div>
         </div>
       </div>
       <div class="lcm-foot">
-        <button type="button" class="lcm-btn" id="lcmResetBtn">↺ 恢复整张全选</button>
+        <button type="button" class="lcm-btn" id="lcmResetBtn">↺ 恢复整张 0% ~ 100% 全选</button>
         <div class="lcm-foot-right">
           <button type="button" class="lcm-btn pri" id="lcmOkBtn">✓ 确认选区</button>
           <button type="button" class="lcm-btn dl" id="lcmSavePngBtn">↓ 直接存为长图 PNG</button>
@@ -7281,13 +7458,18 @@ function capturePhoneCanvas(opts){
   stopVoicePlay();
 
   var phone = $("phone");
+  var stageEl = $("previewStage");
   var panWrap = $("phonePanWrap");
   var scr = phone.querySelector(".screen");
+  var chatInner = document.getElementById("chatInner");
   var island = phone.querySelector(".island"), punch = phone.querySelector(".punch");
   var dim = phone.querySelector("#dimOverlay");
   var prevT = phone.style.transform, prevZ = phone.style.zoom, prevPhoneH = phone.style.height;
+  var prevStageCss = stageEl ? (stageEl.getAttribute("style") || "") : "";
   var prevScrCss = scr.getAttribute("style") || "";
   var prevCsCss = csNow ? (csNow.getAttribute("style") || "") : "";
+  var prevFlowCss = "";
+  var prevInnerCss = chatInner ? (chatInner.getAttribute("style") || "") : "";
   var prevPanT = panWrap ? panWrap.style.transform : "";
   var dI = island ? island.style.display : "", dP = punch ? punch.style.display : "";
   var dO = dim ? dim.style.opacity : "";
@@ -7305,9 +7487,15 @@ function capturePhoneCanvas(opts){
   phone.style.zoom = "1";
   scr.style.borderRadius = "0";
 
-  var csFlow = document.getElementById("chatFlow") || document.getElementById("chatInner");
+  var csFlow = document.getElementById("chatFlow") || chatInner;
+  if(csFlow) prevFlowCss = csFlow.getAttribute("style") || "";
   if(useLong){
-    /* 长图模式：完整展开高度，不施加单屏滚动负偏移，并按用户自选区域过滤首尾与消息区间 */
+    /* 长图模式：解除右侧 sticky 舞台的视口吸附偏移，完整展开所有内部容器高度，确保任意超长对话从第 1 条到最后 1 条 100% 完整渲染不截断 */
+    if(stageEl){
+      stageEl.style.setProperty("position", "static", "important");
+      stageEl.style.setProperty("top", "auto", "important");
+      stageEl.style.setProperty("transform", "none", "important");
+    }
     if(csNow) csNow.scrollTop = 0;
     phone.style.height = "auto";
     scr.style.setProperty("height", "auto", "important");
@@ -7319,6 +7507,16 @@ function capturePhoneCanvas(opts){
       csNow.style.setProperty("max-height", "none", "important");
       csNow.style.setProperty("overflow", "visible", "important");
       csNow.style.setProperty("flex", "none", "important");
+    }
+    if(csFlow){
+      csFlow.style.setProperty("height", "auto", "important");
+      csFlow.style.setProperty("max-height", "none", "important");
+      csFlow.style.setProperty("overflow", "visible", "important");
+    }
+    if(chatInner){
+      chatInner.style.setProperty("height", "auto", "important");
+      chatInner.style.setProperty("max-height", "none", "important");
+      chatInner.style.setProperty("overflow", "visible", "important");
     }
     if(!lc.keepTop){
       scr.querySelectorAll(".statusbar, .navbar").forEach(tempHide);
@@ -7333,7 +7531,7 @@ function capturePhoneCanvas(opts){
       var hiEl = scr.querySelector(".home-indicator");
       if(hiEl) tempHide(hiEl);
     }
-    if(!lc.rangeAll && lc.total > 0){
+    if(!opts.ignoreRange && !lc.rangeAll && lc.total > 0){
       var msgNodes = scr.querySelectorAll("#chatInner > [data-mi]");
       for(var ni = 0; ni < msgNodes.length; ni++){
         var nd = msgNodes[ni];
@@ -7362,6 +7560,9 @@ function capturePhoneCanvas(opts){
       else rec.el.style.removeProperty("display");
     }
     document.body.classList.remove("capturing-png");
+    if(stageEl){
+      if(prevStageCss) stageEl.setAttribute("style", prevStageCss); else stageEl.removeAttribute("style");
+    }
     if(panWrap) panWrap.style.transform = prevPanT;
     phone.style.transform = prevT;
     phone.style.zoom = prevZ;
@@ -7369,6 +7570,12 @@ function capturePhoneCanvas(opts){
     if(prevScrCss) scr.setAttribute("style", prevScrCss); else scr.removeAttribute("style");
     if(csNow){
       if(prevCsCss) csNow.setAttribute("style", prevCsCss); else csNow.removeAttribute("style");
+    }
+    if(csFlow){
+      if(prevFlowCss) csFlow.setAttribute("style", prevFlowCss); else csFlow.removeAttribute("style");
+    }
+    if(chatInner){
+      if(prevInnerCss) chatInner.setAttribute("style", prevInnerCss); else chatInner.removeAttribute("style");
     }
     if(csNow && csFlow){ csFlow.style.transform = ""; csFlow.style.transition = ""; }
     if(csNow) csNow.scrollTop = prevCsTop;
@@ -7379,10 +7586,13 @@ function capturePhoneCanvas(opts){
 
   return (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function(){
     var fullW = Math.max(200, scr.offsetWidth || 390);
-    var fullH = useLong ? Math.max(100, Math.ceil(scr.scrollHeight || scr.offsetHeight || 200)) : Math.max(100, scr.offsetHeight || 844);
-    /* 超长图防浏览器 Canvas 16384px 硬上限崩溃保护 */
+    var flowH = csFlow ? (csFlow.scrollHeight || csFlow.offsetHeight || 0) : 0;
+    var measuredH = Math.max(scr.scrollHeight || 0, scr.offsetHeight || 0, flowH);
+    var fullH = useLong ? Math.max(100, Math.ceil(measuredH || 200)) : Math.max(100, scr.offsetHeight || 844);
+    /* 超长图防浏览器 Canvas 16384px 硬上限崩溃保护（预览态最高 11000px 极速出图，正式导出最高 14800px 超清） */
     var reqScale = opts.previewScale || 3;
-    var safeScale = Math.min(reqScale, Math.max(1, Math.floor((14400 / Math.max(1, fullH)) * 100) / 100));
+    var maxPx = opts.previewScale ? 11000 : 14800;
+    var safeScale = Math.min(reqScale, Math.max(0.55, Math.floor((maxPx / Math.max(1, fullH)) * 100) / 100));
 
     /* 若需要合成动态视频长图 MP4，提前测量所有可见真实视频气泡在展开画面中的精确坐标 */
     var rawVidRects = [];
@@ -7414,13 +7624,15 @@ function capturePhoneCanvas(opts){
     var h2c = window.safeHtml2Canvas || html2canvas;
     return h2c(scr, {
       scale: safeScale, useCORS: true, backgroundColor: null, logging: false,
+      x: 0, y: 0, scrollX: 0, scrollY: 0,
       width: fullW, height: fullH,
-      windowWidth: Math.max(window.innerWidth, fullW + 120),
-      windowHeight: Math.max(window.innerHeight, fullH + 200),
+      windowWidth: Math.max(window.innerWidth, fullW + 160),
+      windowHeight: Math.max(window.innerHeight, fullH + 240),
       onclone: function(doc){
         doc.body.style.zoom = "1";
         var s = doc.createElement("style");
-        s.textContent = "*,*::before,*::after{animation:none !important;transition:none !important;} .media-resize-grip,.media-size-tip{display:none !important;}";
+        s.textContent = "*,*::before,*::after{animation:none !important;transition:none !important;} .media-resize-grip,.media-size-tip{display:none !important;}" +
+          (useLong ? " #previewStage{position:static !important;top:auto !important;transform:none !important;} #phone,#screen,#chatScroll,#chatFlow,#chatInner{height:auto !important;max-height:none !important;overflow:visible !important;}" : "");
         doc.head.appendChild(s);
         if(!useLong){
           var cs0 = document.getElementById("chatScroll"), cs1 = doc.getElementById("chatScroll");
@@ -9175,49 +9387,82 @@ function applyUiBgTheme(mode, quiet){
     });
   }
 
-  /* ---- 4) 可视化上下拖动裁切线弹窗 (#longCropModal) ---- */
-  var lcmLoading = $("lcmLoading"), lcmBox = $("lcmCanvasBox"), lcmImg = $("lcmPreviewImg");
+  /* ---- 4) 可视化超长图自由框选弹窗 (#longCropModal：左侧一屏全景缩略导航条 + 右侧完整高清滚动联动 + 边缘自动滚屏 + 百分比滑块) ---- */
+  var lcmStage = $("lcmStageWrap"), lcmLoading = $("lcmLoading"), lcmBox = $("lcmCanvasBox"), lcmImg = $("lcmPreviewImg");
   var lcmMaskTop = $("lcmMaskTop"), lcmMaskBot = $("lcmMaskBot"), lcmFrame = $("lcmActiveFrame");
   var lcmHTop = $("lcmHandleTop"), lcmHBot = $("lcmHandleBot"), lcmDim = $("lcmDimInfo");
-  var lcmCkTop = $("lcmKeepTop"), lcmCkCard = $("lcmKeepCard"), lcmCkBot = $("lcmKeepBottom");
+  var lcmMmBox = $("lcmMmBox"), lcmMmImg = $("lcmMmImg");
+  var lcmMmMaskTop = $("lcmMmMaskTop"), lcmMmMaskBot = $("lcmMmMaskBot"), lcmMmFrame = $("lcmMmFrame");
+  var lcmMmHTop = $("lcmMmHTop"), lcmMmHBot = $("lcmMmHBot");
+  var lcmAllMsgs = $("lcmAllMsgs"), lcmCkTop = $("lcmKeepTop"), lcmCkCard = $("lcmKeepCard"), lcmCkBot = $("lcmKeepBottom");
+  var lcmRngTop = $("lcmRngTop"), lcmRngBot = $("lcmRngBot"), lcmValTop = $("lcmValTop"), lcmValBot = $("lcmValBot");
+  var lcmBtnFit = $("lcmBtnFitToggle");
   var _lcmFullW = 1170, _lcmFullH = 2532;
+  var _lcmFitAllMode = false;
 
-  function syncLcmHandles(){
+  function syncLcmHandles(scrollTargetWhich){
     var lc = getNormLongCfg();
     var ct = lc.cropTopPct, cb = lc.cropBotPct;
-    if(lcmMaskTop) lcmMaskTop.style.height = ct.toFixed(2) + "%";
-    if(lcmMaskBot) lcmMaskBot.style.height = (100 - cb).toFixed(2) + "%";
-    if(lcmFrame){
-      lcmFrame.style.top = ct.toFixed(2) + "%";
-      lcmFrame.style.bottom = (100 - cb).toFixed(2) + "%";
-    }
-    if(lcmHTop) lcmHTop.style.top = ct.toFixed(2) + "%";
-    if(lcmHBot) lcmHBot.style.top = cb.toFixed(2) + "%";
+    var ctStr = ct.toFixed(2) + "%", cbInvStr = (100 - cb).toFixed(2) + "%", cbStr = cb.toFixed(2) + "%";
+    /* 右侧高清大图遮罩与裁切线 */
+    if(lcmMaskTop) lcmMaskTop.style.height = ctStr;
+    if(lcmMaskBot) lcmMaskBot.style.height = cbInvStr;
+    if(lcmFrame){ lcmFrame.style.top = ctStr; lcmFrame.style.bottom = cbInvStr; }
+    if(lcmHTop) lcmHTop.style.top = ctStr;
+    if(lcmHBot) lcmHBot.style.top = cbStr;
+    /* 左侧一屏全景总览遮罩与裁切线同步 */
+    if(lcmMmMaskTop) lcmMmMaskTop.style.height = ctStr;
+    if(lcmMmMaskBot) lcmMmMaskBot.style.height = cbInvStr;
+    if(lcmMmFrame){ lcmMmFrame.style.top = ctStr; lcmMmFrame.style.bottom = cbInvStr; }
+    if(lcmMmHTop) lcmMmHTop.style.top = ctStr;
+    if(lcmMmHBot) lcmMmHBot.style.top = cbStr;
+    /* 顶部滑块与百分比数值同步 */
+    if(lcmRngTop) lcmRngTop.value = ct;
+    if(lcmRngBot) lcmRngBot.value = cb;
+    if(lcmValTop) lcmValTop.textContent = Math.round(ct) + "%";
+    if(lcmValBot) lcmValBot.textContent = Math.round(cb) + "%";
     if(lcmDim){
       var estH = Math.max(60, Math.round(_lcmFullH * (cb - ct) / 100));
-      lcmDim.textContent = "预计导出高清尺寸：" + _lcmFullW + " × " + estH + " px（已框选 " + Math.round(cb - ct) + "%）";
+      lcmDim.textContent = "预计导出高清尺寸：" + _lcmFullW + " × " + estH + " px（已选 " + Math.round(ct) + "% ~ " + Math.round(cb) + "%）";
+    }
+    /* 当在左侧全景条或顶部滑块拖动时，右侧高清大图自动同步跟随滚到当前裁切线位置，看清具体切在哪句话 */
+    if(scrollTargetWhich && lcmStage && lcmBox && !_lcmFitAllMode){
+      var boxH = lcmBox.offsetHeight || 0;
+      var stageH = lcmStage.clientHeight || 0;
+      if(boxH > stageH){
+        var targetPct = (scrollTargetWhich === "top") ? ct : cb;
+        var targetY = (boxH * targetPct / 100) - (stageH * 0.48);
+        lcmStage.scrollTop = Math.max(0, Math.min(boxH - stageH + 44, Math.round(targetY)));
+      }
     }
   }
 
   function refreshLcmPreview(){
     if(!lcmLoading || !lcmBox || !lcmImg) return;
     var lc = getNormLongCfg();
+    if(lcmAllMsgs) lcmAllMsgs.checked = !!lc.rangeAll;
     if(lcmCkTop) lcmCkTop.checked = lc.keepTop;
     if(lcmCkCard) lcmCkCard.checked = lc.keepCard;
     if(lcmCkBot) lcmCkBot.checked = lc.keepBottom;
     lcmLoading.style.display = "";
+    lcmLoading.textContent = "正在生成整张完整超长图预览，请稍候…";
     lcmBox.style.display = "none";
+    if(lcmMmBox) lcmMmBox.style.display = "none";
     capturePhoneCanvas({ forceLong: true, ignoreCrop: true, previewScale: 1.5 }).then(function(cv){
-      /* 换算正式导出时的 3x 安全尺寸用于实时提示 */
-      var ratio3 = Math.min(3, Math.max(1, 14400 / Math.max(1, cv.height / (cv._exportedScale || 1.5)))) / (cv._exportedScale || 1.5);
-      _lcmFullW = Math.round(cv.width * ratio3);
-      _lcmFullH = Math.round(cv.height * ratio3);
+      var expSc = cv._exportedScale || 1.5;
+      var rawDomH = cv.height / expSc;
+      var formalSc = Math.min(3, Math.max(0.55, Math.floor((14800 / Math.max(1, rawDomH)) * 100) / 100));
+      _lcmFullW = Math.round((cv.width / expSc) * formalSc);
+      _lcmFullH = Math.round(rawDomH * formalSc);
+      var dataUrl = cv.toDataURL("image/jpeg", 0.86);
+      if(lcmMmImg) lcmMmImg.src = dataUrl;
       lcmImg.onload = function(){
         lcmLoading.style.display = "none";
-        lcmBox.style.display = "";
-        syncLcmHandles();
+        lcmBox.style.display = "inline-block";
+        if(lcmMmBox) lcmMmBox.style.display = "";
+        syncLcmHandles(null);
       };
-      lcmImg.src = cv.toDataURL("image/jpeg", 0.86);
+      lcmImg.src = dataUrl;
     }).catch(function(err){
       lcmLoading.textContent = "预览加载失败：" + (err && err.message ? err.message : "请关闭后重试");
     });
@@ -9226,14 +9471,37 @@ function applyUiBgTheme(mode, quiet){
   function openLongVisualCropper(){
     if(!st.longShot){
       st.longShot = true;
-      syncLongAreaUI();
-      save();
     }
+    /* 若用户之前在迷你消息条上只点了一半（单条未选终点），打开自由框选时自动恢复展示全部完整消息，避免只看到一小截！ */
+    var cfg = ensureLongCfgObj();
+    if(_pickFirstIdx !== null || (cfg.fromIdx === cfg.toIdx && (st.messages || []).length > 1)){
+      _pickFirstIdx = null;
+      cfg.rangeAll = true;
+      cfg.fromIdx = 0;
+      cfg.toIdx = Math.max(0, (st.messages || []).length - 1);
+      if(clickHint) clickHint.textContent = "";
+    }
+    syncLongAreaUI();
+    save();
     openModal("longCropModal");
     refreshLcmPreview();
   }
   if($("btnOpenLongCrop")) $("btnOpenLongCrop").addEventListener("click", openLongVisualCropper);
   if($("btnVisualCrop")) $("btnVisualCrop").addEventListener("click", openLongVisualCropper);
+
+  if(lcmAllMsgs){
+    lcmAllMsgs.addEventListener("change", function(){
+      var cfg = ensureLongCfgObj();
+      cfg.rangeAll = !!this.checked;
+      if(cfg.rangeAll){
+        cfg.fromIdx = 0;
+        cfg.toIdx = Math.max(0, (st.messages || []).length - 1);
+      }
+      _pickFirstIdx = null;
+      syncLongAreaUI(); save();
+      refreshLcmPreview();
+    });
+  }
 
   [lcmCkTop, lcmCkCard, lcmCkBot].forEach(function(ck){
     if(!ck) return;
@@ -9247,36 +9515,119 @@ function applyUiBgTheme(mode, quiet){
     });
   });
 
-  /* 绑定上下两根裁切线的丝滑拖拽 */
-  var _dragWhich = null;
-  function bindCropHandle(el, which){
+  if(lcmBtnFit){
+    lcmBtnFit.addEventListener("click", function(){
+      _lcmFitAllMode = !_lcmFitAllMode;
+      if(lcmBox) lcmBox.classList.toggle("fit-all-mode", _lcmFitAllMode);
+      lcmBtnFit.textContent = _lcmFitAllMode ? "🔎 右侧：一屏全景视图" : "🔎 右侧：高清滚动视图";
+    });
+  }
+
+  /* 顶部起止百分比滑块实时联动 */
+  if(lcmRngTop){
+    lcmRngTop.addEventListener("input", function(){
+      var cfg = ensureLongCfgObj(), cur = getNormLongCfg();
+      cfg.cropTopPct = Math.max(0, Math.min(cur.cropBotPct - 3, parseFloat(this.value) || 0));
+      syncLcmHandles("top");
+    });
+    lcmRngTop.addEventListener("change", function(){ syncLongAreaUI(); save(); });
+  }
+  if(lcmRngBot){
+    lcmRngBot.addEventListener("input", function(){
+      var cfg = ensureLongCfgObj(), cur = getNormLongCfg();
+      cfg.cropBotPct = Math.min(100, Math.max(cur.cropTopPct + 3, parseFloat(this.value) || 100));
+      syncLcmHandles("bot");
+    });
+    lcmRngBot.addEventListener("change", function(){ syncLongAreaUI(); save(); });
+  }
+
+  /* 绑定右侧高清大图 & 左侧全景缩略条的四根裁切线丝滑拖拽（含右侧上下边缘自动匀速滚屏！） */
+  var _dragState = null; /* { which: 'top'|'bot', source: 'main'|'mm', lastY: number } */
+  var _autoScrollRAF = null;
+
+  function updateCropFromPointer(clientY, boxEl, which, scrollFollow){
+    if(!boxEl) return;
+    var r = boxEl.getBoundingClientRect();
+    if(!r.height) return;
+    var pct = Math.max(0, Math.min(100, ((clientY - r.top) / r.height) * 100));
+    var cfg = ensureLongCfgObj();
+    var cur = getNormLongCfg();
+    if(which === "top"){
+      cfg.cropTopPct = Math.max(0, Math.min(cur.cropBotPct - 3, Math.round(pct * 10) / 10));
+    } else {
+      cfg.cropBotPct = Math.min(100, Math.max(cur.cropTopPct + 3, Math.round(pct * 10) / 10));
+    }
+    syncLcmHandles(scrollFollow ? which : null);
+  }
+
+  function startEdgeAutoScrollLoop(){
+    if(_autoScrollRAF) return;
+    function step(){
+      if(!_dragState || _dragState.source !== "main" || !lcmStage || !lcmBox || _lcmFitAllMode){
+        _autoScrollRAF = null;
+        return;
+      }
+      var sr = lcmStage.getBoundingClientRect();
+      var y = _dragState.lastY;
+      var edgeZone = 54;
+      var delta = 0;
+      if(y < sr.top + edgeZone){
+        delta = -Math.max(4, Math.round((sr.top + edgeZone - y) * 0.42));
+      } else if(y > sr.bottom - edgeZone){
+        delta = Math.max(4, Math.round((y - (sr.bottom - edgeZone)) * 0.42));
+      }
+      if(delta !== 0){
+        lcmStage.scrollTop += delta;
+        updateCropFromPointer(y, lcmBox, _dragState.which, false);
+      }
+      _autoScrollRAF = requestAnimationFrame(step);
+    }
+    _autoScrollRAF = requestAnimationFrame(step);
+  }
+
+  function bindCropHandle(el, which, source){
     if(!el) return;
     el.addEventListener("pointerdown", function(e){
       if(e.button !== 0 && e.pointerType === "mouse") return;
       e.preventDefault(); e.stopPropagation();
-      _dragWhich = which;
+      _dragState = { which: which, source: source, lastY: e.clientY };
       try{ el.setPointerCapture(e.pointerId); }catch(err){}
+      if(source === "main") startEdgeAutoScrollLoop();
     });
   }
-  bindCropHandle(lcmHTop, "top");
-  bindCropHandle(lcmHBot, "bot");
+  bindCropHandle(lcmHTop, "top", "main");
+  bindCropHandle(lcmHBot, "bot", "main");
+  bindCropHandle(lcmMmHTop, "top", "mm");
+  bindCropHandle(lcmMmHBot, "bot", "mm");
+
+  /* 支持直接在左侧全景条空白处点击/拖动快速定位最近的那根裁切线 */
+  if(lcmMmBox){
+    lcmMmBox.addEventListener("pointerdown", function(e){
+      if(e.target && e.target.closest && e.target.closest(".lcm-mm-handle")) return;
+      var r = lcmMmBox.getBoundingClientRect();
+      if(!r.height) return;
+      var clickPct = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
+      var cur = getNormLongCfg();
+      var which = (Math.abs(clickPct - cur.cropTopPct) <= Math.abs(clickPct - cur.cropBotPct)) ? "top" : "bot";
+      _dragState = { which: which, source: "mm", lastY: e.clientY };
+      updateCropFromPointer(e.clientY, lcmMmBox, which, true);
+      try{ lcmMmBox.setPointerCapture(e.pointerId); }catch(err){}
+    });
+  }
+
   window.addEventListener("pointermove", function(e){
-    if(!_dragWhich || !lcmBox) return;
-    var r = lcmBox.getBoundingClientRect();
-    if(!r.height) return;
-    var pct = Math.max(0, Math.min(100, ((e.clientY - r.top) / r.height) * 100));
-    var cfg = ensureLongCfgObj();
-    var cur = getNormLongCfg();
-    if(_dragWhich === "top"){
-      cfg.cropTopPct = Math.max(0, Math.min(cur.cropBotPct - 6, Math.round(pct * 10) / 10));
+    if(!_dragState) return;
+    _dragState.lastY = e.clientY;
+    if(_dragState.source === "mm"){
+      updateCropFromPointer(e.clientY, lcmMmBox, _dragState.which, true);
     } else {
-      cfg.cropBotPct = Math.min(100, Math.max(cur.cropTopPct + 6, Math.round(pct * 10) / 10));
+      updateCropFromPointer(e.clientY, lcmBox, _dragState.which, false);
     }
-    syncLcmHandles();
   });
   function endCropDrag(){
-    if(!_dragWhich) return;
-    _dragWhich = null;
+    if(!_dragState) return;
+    _dragState = null;
+    if(_autoScrollRAF){ cancelAnimationFrame(_autoScrollRAF); _autoScrollRAF = null; }
     syncLongAreaUI();
     save();
   }

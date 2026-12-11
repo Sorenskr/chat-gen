@@ -2,7 +2,7 @@
  * Hangzhou Live Atmospheric Weather Engine v2 (weather-hz.js)
  * 1) 精准杭州实况：中国中央气象台杭州国家站 (nmc.cn HIieJ) + Open-Meteo 实时云量/降水双源融合，精准区分「阴雨 / 阴天 / 下雪 / 晴朗」
  * 2) 高级图形美学（全 HiDPI 离屏纹理预渲染 + 物理景深粒子，零廉价贴纸）：
- *    - ❄️ 下雪：三层景深（离屏高精度六角分枝冰晶 3D 翻转 + 近景柔焦散景雪团 + 远景星尘）+ 卡片顶边真实高度场物理柔和积雪
+ *    - ❄️ 下雪：三层景深（离屏高精度六角分枝冰晶 3D 翻转 + 近景柔焦散景雪团 + 远景星尘）自然轻盈飘落（无积雪遮挡）
  *    - 🌧️ 阴雨：烟雨江南顶雾 + 双层线性渐变雨丝 + 卡片/地面碰撞晶莹水珠与水冠 + 底部镜面双环椭圆涟漪
  *    - ☁️ 阴天：温润流云薄雾 + 细腻空气水汽微粒浮动
  *    - 🌿 晴朗：柔和丁达尔暖阳光束 + 3D 翻滚双瓣凹口樱花瓣/阳光散景 + 窗口底边水彩柔焦微风细草（支持鼠标微风拂动）
@@ -891,10 +891,8 @@
     var navEl = document.querySelector(".topnav");
     if (navEl) navBottom = navEl.getBoundingClientRect().bottom;
 
-    // -------- 1. 电影级三层景深雪景 + 高度场柔和积雪 --------
+    // -------- 1. 电影级三层景深雪花飘落（已按用户要求彻底移除卡片与地面积雪，仅保留纯粹唯美的雪花自然飘落） --------
     if (kind === "snow") {
-      drawOrganicCardSnowcaps(isLight);
-
       var globalWind = Math.sin(clock * 0.00045) * 0.38;
       for (var i = 0; i < particles.length; i++) {
         var p = particles[i];
@@ -913,27 +911,8 @@
           pushY = (dy / dist) * force * 0.5;
         }
 
-        var prevY = p.y;
         p.x += (p.vx + globalWind + Math.sin(p.phase) * p.swayAmp + pushX) * dt;
         p.y += (p.vy + pushY) * dt;
-
-        // 检测中景雪花落到编辑卡片顶边 -> 融入真实高度场积雪
-        var landed = false;
-        if (p.depth === 1) {
-          for (var ci = 0; ci < cardTrackers.length; ci++) {
-            var tr = cardTrackers[ci];
-            var cr = tr.rect;
-            if (cr.top > navBottom + 6 && prevY <= cr.top && p.y >= cr.top && p.x >= cr.left + 16 && p.x <= cr.right - 16) {
-              depositSnowOnCard(tr, p.x, 0.42);
-              landed = true;
-              break;
-            }
-          }
-        }
-        if (landed) {
-          particles[i] = spawnParticle("snow", w, h, false);
-          continue;
-        }
 
         ctx.save();
         ctx.globalAlpha = isOverPhoneScreen(p.x, p.y) ? p.alpha * 0.22 : p.alpha;
@@ -1157,7 +1136,7 @@
         "</div>" +
         '<button type="button" class="hz-wx-opt" data-wxmode="auto">📡 <span id="hzLiveSummary">跟随中国杭州实时天气</span></button>' +
         '<button type="button" class="hz-wx-opt" data-wxmode="rain">🌧️ 阴雨模式（烟雨渐变雨丝 + 水珠涟漪）</button>' +
-        '<button type="button" class="hz-wx-opt" data-wxmode="snow">❄️ 下雪模式（六角分枝冰晶 + 真实积雪）</button>' +
+        '<button type="button" class="hz-wx-opt" data-wxmode="snow">❄️ 下雪模式（六角分枝冰晶雪花轻盈飘落）</button>' +
         '<button type="button" class="hz-wx-opt" data-wxmode="overcast">☁️ 阴天模式（江南流云薄雾 + 水汽微尘）</button>' +
         '<button type="button" class="hz-wx-opt" data-wxmode="sunny">🌿 晴朗模式（暖阳樱瓣 + 底边柔焦细草）</button>' +
         '<div class="hz-wx-note">数据源：中国中央气象台杭州国家站实况 · 特效绝不进入导出的截图与录屏。</div>' +
